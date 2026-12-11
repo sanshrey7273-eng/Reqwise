@@ -12,16 +12,16 @@
 - [x] **INIT-04**: Minimal `.env.example` created with required placeholder keys only
 
 ### AI & Verification Engine (Phase 1)
-- [ ] **AI-01**: `POST /api/analyze` accepts untrusted client requests, validates with Zod, enforces size limits, and applies abuse protection
-- [ ] **AI-02**: Google Gemini Flash integration via `@google/genai` SDK with `GEMINI_MODEL` env configuration and structured JSON output
-- [ ] **AI-03**: Deterministic TypeScript evidence verification engine matches quotes against original text, calculates character offsets, handles repeated phrases, rejects fabricated evidence, flags unsupported interpretations, detects vague terms and explicit exclusions, identifies missing decisions, and deduplicates requirements
-- [ ] **AI-04**: Safe error handling for empty input, oversized input, Gemini API errors, quota exhaustion, invalid JSON, and network failures (never fabricating fallback outputs)
+- [x] **AI-01**: `POST /api/analyze` accepts untrusted client requests, validates with Zod, enforces size limits, and applies abuse protection
+- [x] **AI-02**: Google Gemini Flash integration via `@google/genai` SDK with `GEMINI_MODEL` env configuration and structured JSON output
+- [x] **AI-03**: Deterministic TypeScript evidence verification engine matches quotes against original text, calculates character offsets, handles repeated phrases, rejects fabricated evidence, flags unsupported interpretations, detects vague terms and explicit exclusions, identifies missing decisions, and deduplicates requirements
+- [x] **AI-04**: Safe error handling for empty input, oversized input, Gemini API errors, quota exhaustion, invalid JSON, and network failures (never fabricating fallback outputs)
 
 ### Core Functional Workspace (Phase 2)
-- [ ] **WORK-01**: Guest-accessible `/workspace/new` with project title, request textarea, character counter, sample selector, clear, analyse button, loading and error states
-- [ ] **WORK-02**: Untouched original request viewer with confirmed/unclear highlights, legend, and interactive scroll-to-evidence
-- [ ] **WORK-03**: Requirement counts (Confirmed, Unclear, Missing) and 4 tabs: Requirements (filterable), Editable Project Brief (`"To be confirmed"` for unresolved fields, user edits distinguished), Deliverables Checklist (add/edit/delete/toggle without mutating requirement confirmation), and Client Questions (edit/copy)
-- [ ] **WORK-04**: One-click copy for Brief, Checklist, Questions, Copy All, and Original Request
+- [x] **WORK-01**: Guest-accessible `/workspace/new` with project title, request textarea, character counter, sample selector, clear, analyse button, loading and error states
+- [x] **WORK-02**: Untouched original request viewer with confirmed/unclear highlights, legend, and interactive scroll-to-evidence
+- [x] **WORK-03**: Requirement counts (Confirmed, Unclear, Missing) and 4 tabs: Requirements (filterable), Editable Project Brief (`"To be confirmed"` for unresolved fields, user edits distinguished), Deliverables Checklist (add/edit/delete/toggle without mutating requirement confirmation), and Client Questions (edit/copy)
+- [x] **WORK-04**: One-click copy for Brief, Checklist, Questions, Copy All, and Original Request
 
 ### Persistence & Auth (Phase 3)
 - [ ] **DB-01**: Supabase PostgreSQL schema migrations (`profiles`, `projects`, `requirements`, `deliverables`, `clarification_questions`) with UUID PKs, FKs, constraints, indexes, atomic saves, and RLS enabled
@@ -51,8 +51,8 @@
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | INIT-01 .. INIT-04 | Phase 0 | Complete |
-| AI-01 .. AI-04 | Phase 1 | Pending |
-| WORK-01 .. WORK-04 | Phase 2 | Pending |
+| AI-01 .. AI-04 | Phase 1 | Complete |
+| WORK-01 .. WORK-04 | Phase 2 | Complete |
 | DB-01, AUTH-01, DASH-01 | Phase 3 | Pending |
 | UI-01 .. UI-04 | Phase 4 | Pending |
 | SEC-01 | Phase 5 | Pending |
