@@ -21,3 +21,11 @@ No requirement or phase is marked complete without observed command output run a
 - `npm run typecheck` (`tsc --noEmit`): Passed (exit code 0).
 - `npm run build` (`next build` — Next.js 16.5.1 Turbopack): Passed (exit code 0; `/` and `/_not-found` prerendered).
 - `npm run dev` (`next dev`): Passed (`✓ Ready in 2.5s` on `http://localhost:3000`), cleanly terminated after verification.
+
+## Phase 1 Verification Log
+- Unit & Baseline Dataset Suite (`vitest run`): 4 test files, 30 tests covering input validation, Zod schemas, evidence matching/offsets, repeated quotes, Unicode, fabricated evidence, ambiguity & exclusions, missing decisions, brief/checklist/question formatters, prompt injection warnings, and 10-case Round 2 baseline dataset (mocked deterministic provider for pipeline tests).
+- Live Gemini Integration (`POST /api/analyze` against `http://localhost:3000/api/analyze` using `gemini-3.5-flash`):
+  - Realistic request ("Build a modern website for my clothing business with login. No payment gateway. Need it ASAP."): HTTP 200, `ALL_EXACT` source offset verification, 3 confirmed (including `No Payment Gateway` exclusion), 2 unclear (`modern`, `ASAP`), 4 missing, 2 deliverables (no payment gateway deliverable), `"To be confirmed"` brief defaults, 6 prioritised questions.
+  - Empty request: HTTP 400 (`VALIDATION_ERROR`).
+  - Invalid JSON: HTTP 400 (`INVALID_JSON`).
+  - Oversized request (8001 chars): HTTP 413 (`PAYLOAD_TOO_LARGE`).
