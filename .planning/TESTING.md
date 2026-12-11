@@ -29,3 +29,12 @@ No requirement or phase is marked complete without observed command output run a
   - Empty request: HTTP 400 (`VALIDATION_ERROR`).
   - Invalid JSON: HTTP 400 (`INVALID_JSON`).
   - Oversized request (8001 chars): HTTP 413 (`PAYLOAD_TOO_LARGE`).
+
+## Phase 2 Verification Log
+- Vitest (`npm run test`): 5 test files, 35 tests passed (including `workspace-helpers.test.ts` covering repeated phrases, Unicode/overlapping spans, invalid offset safety, copy formatting, and 6 sample requests).
+- Playwright E2E (`npm run test:e2e`, mocked `/api/analyze`): 2/2 passed (full desktop interactive flow + 375px mobile zero-overflow check).
+- Live Chromium Browser Verification (real Gemini 3.5 Flash via `/workspace/new`):
+  - Test 1 (Explicit Exclusion): HTTP 200, 3 confirmed / 2 unclear / 5 missing, no payment gateway deliverable, `"To be confirmed"` timeline & content ownership, `mobileOverflow: false`, 0 console/page errors.
+  - Test 2 (Detailed Request): HTTP 200, 4 confirmed (pages, content ownership, 20 December deadline) / 0 unclear / 5 missing, supplied details not flagged missing.
+  - Test 3 (Ambiguous Mobile App): HTTP 200, 1 confirmed (`mobile app for booking appointments`) / 3 unclear (`simple`, `fast`, `easy to use`) / 7 missing (including target platforms & screens).
+- Static & Build Gates (post-final-edit): `npm run lint` PASS, `npm run typecheck` PASS, `npm run build` PASS.

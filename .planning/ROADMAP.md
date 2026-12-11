@@ -8,7 +8,7 @@ Reqwise is built strictly phase-by-phase from foundation through verified AI ana
 
 - [x] **Phase 0: Project Initialization** - Scaffold Next.js + TS + Tailwind + ESLint, Git remote, `.gitignore`, `.env.example`, folder structure, GSD/Gravitas setup, initial build check
 - [x] **Phase 1: AI and Backend Engine** - Implement `POST /api/analyze`, Gemini Flash structured JSON integration, and deterministic evidence verification engine + unit/integration tests
-- [ ] **Phase 2: Core Functional Workspace** - Build guest-ready `/workspace/new` with split-pane original request viewer, interactive evidence highlighting, 4 tabs, editable brief, deliverables checklist, client questions, and copy tools
+- [x] **Phase 2: Core Functional Workspace** - Build guest-ready `/workspace/new` with split-pane original request viewer, interactive evidence highlighting, 4 tabs, editable brief, deliverables checklist, client questions, and copy tools
 - [ ] **Phase 3: Supabase, Authentication and Persistence** - Create PostgreSQL migrations with RLS, Supabase SSR auth flows, `/dashboard`, `/workspace/[id]`, and `/settings`
 - [ ] **Phase 4: Premium UI/UX and How To Use** - Apply Pinterest black-and-green design direction with React Bits & Motion, complete `/`, `/how-to-use`, `/privacy`, and responsive checks
 - [ ] **Phase 5: Security Hardening** - Audit secrets, verify cross-user RLS with two accounts, implement persistent serverless rate limiting, security headers, and privacy controls
@@ -23,7 +23,7 @@ Reqwise is built strictly phase-by-phase from foundation through verified AI ana
 |-------|--------|-----------|
 | 0. Project Initialization | Complete | 2026-12-12 |
 | 1. AI and Backend Engine | Complete | 2026-12-12 |
-| 2. Core Functional Workspace | Not started | - |
+| 2. Core Functional Workspace | Complete | 2026-12-12 |
 | 3. Supabase, Authentication and Persistence | Not started | - |
 | 4. Premium UI/UX and How To Use | Not started | - |
 | 5. Security Hardening | Not started | - |
