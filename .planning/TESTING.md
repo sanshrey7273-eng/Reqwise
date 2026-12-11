@@ -38,3 +38,14 @@ No requirement or phase is marked complete without observed command output run a
   - Test 2 (Detailed Request): HTTP 200, 4 confirmed (pages, content ownership, 20 December deadline) / 0 unclear / 5 missing, supplied details not flagged missing.
   - Test 3 (Ambiguous Mobile App): HTTP 200, 1 confirmed (`mobile app for booking appointments`) / 3 unclear (`simple`, `fast`, `easy to use`) / 7 missing (including target platforms & screens).
 - Static & Build Gates (post-final-edit): `npm run lint` PASS, `npm run typecheck` PASS, `npm run build` PASS.
+
+## Phase 3 Verification Log
+- Vitest (`npm run test`): 6 test files, 40 tests passed (including `auth-and-project-schemas.test.ts` covering timeout coordination, open-redirect sanitization, route protection, and project/profile Zod schemas).
+- Playwright E2E (`npm run test:e2e`, mocked `/api/analyze` regression): 2/2 passed.
+- Live Supabase Migrations & Security Advisors: Applied `202612120001_initial_schema`, `202612120002_rls_and_save_rpc`, `202612120003_revoke_trigger_rpc`; `get_advisors(security)` reported 0 lints.
+- Live Supabase RLS & Cross-User Authorization Verification (2 real accounts, publishable key only):
+  - Anon SELECT returned 0 rows; anon RPC returned `permission denied for function save_project_analysis`.
+  - Atomic rollback on invalid deliverable reference verified (`0` projects left).
+  - Account B cross-user SELECT/UPDATE/DELETE/INSERT/RPC on Account A's project all denied; cross-project FK rejected (`fk_deliverables_same_project_req`); immutable `original_request` trigger verified; cascade delete verified (`0` leftover child rows).
+- Live 23-Step Browser Verification (`next start` + real Gemini `gemini-3.5-flash-lite` + real Supabase Auth & Postgres):
+  - Guest analysis & Guest Save Prompt verified; invalid login rejected; Account A login, live analysis, brief/checklist/question edits, atomic save, dashboard display, reopen (0 Gemini calls), rename + reload persistence, `/settings` profile update, logout redirect, Account B 404/denial, and project deletion all verified (`0` JS `pageErrors`, `mobileDashOverflow: false`).

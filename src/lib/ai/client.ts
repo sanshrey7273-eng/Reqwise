@@ -3,6 +3,11 @@ import "server-only";
 import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
 import {
+  AI_MAX_RETRIES,
+  AI_REQUEST_TIMEOUT_MS,
+  AI_RETRY_BACKOFF_MS,
+} from "@/lib/ai/timeouts";
+import {
   buildAnalyzeUserPrompt,
   REQWISE_SYSTEM_INSTRUCTION,
 } from "@/lib/ai/prompts";
@@ -13,8 +18,8 @@ import {
 import type { RawModelAnalysisOutput } from "@/types/analysis";
 
 export const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash";
-const DEFAULT_TIMEOUT_MS = 35_000;
-const MAX_RETRIES = 1;
+const DEFAULT_TIMEOUT_MS = AI_REQUEST_TIMEOUT_MS;
+const MAX_RETRIES = AI_MAX_RETRIES;
 
 export interface GeminiClientOptions {
   apiKey?: string;
@@ -116,7 +121,7 @@ export async function generateStructuredAnalysisWithGemini(
     } catch (err) {
       lastError = err;
       if (attempt < MAX_RETRIES && isRetryableGeminiError(err)) {
-        await sleep(600);
+        await sleep(AI_RETRY_BACKOFF_MS);
         continue;
       }
       throw err;

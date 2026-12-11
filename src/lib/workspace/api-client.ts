@@ -1,7 +1,8 @@
+import { CLIENT_ANALYSIS_TIMEOUT_MS } from "@/lib/ai/timeouts";
 import { AnalysisResultSchema } from "@/lib/validation/analysis-schema";
 import type { AnalysisResult } from "@/types/analysis";
 
-const CLIENT_TIMEOUT_MS = 45_000;
+const CLIENT_TIMEOUT_MS = CLIENT_ANALYSIS_TIMEOUT_MS;
 
 export interface AnalyzeApiSuccess {
   ok: true;

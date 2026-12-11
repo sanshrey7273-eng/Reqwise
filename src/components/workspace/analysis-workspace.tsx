@@ -2,7 +2,9 @@
 
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, ChevronDown, ChevronUp } from "lucide-react";
+import { LogoutButton } from "@/components/auth/logout-button";
 import { BriefEditor } from "@/components/workspace/brief-editor";
 import { ClientQuestions } from "@/components/workspace/client-questions";
 import { DeliverablesChecklist } from "@/components/workspace/deliverables-checklist";
@@ -22,6 +24,7 @@ import {
 } from "@/lib/formatters/export-text";
 import { analyzeClientRequestViaApi } from "@/lib/workspace/api-client";
 import { copyTextToClipboard } from "@/lib/workspace/clipboard";
+import { saveProjectViaApi } from "@/lib/workspace/project-api";
 import type {
   AnalysisResult,
   ClarificationPriority,
@@ -79,22 +82,55 @@ const TABS: Array<{ id: WorkspaceTab; label: string }> = [
   { id: "questions", label: "Client Questions" },
 ];
 
-export function AnalysisWorkspace() {
-  const [projectTitle, setProjectTitle] = useState("");
-  const [requestText, setRequestText] = useState("");
+interface AnalysisWorkspaceProps {
+  mode?: "new" | "saved";
+  isAuthenticated?: boolean;
+  initialProjectId?: string;
+  initialSession?: WorkspaceAnalysisSession;
+}
+
+export function AnalysisWorkspace({
+  mode = "new",
+  isAuthenticated = false,
+  initialProjectId,
+  initialSession,
+}: AnalysisWorkspaceProps) {
+  const router = useRouter();
+
+  const [projectId, setProjectId] = useState<string | undefined>(
+    initialProjectId
+  );
+  const [savedTitle, setSavedTitle] = useState<string>(
+    initialSession?.originalResult.projectTitle ?? ""
+  );
+  const [projectTitle, setProjectTitle] = useState(
+    initialSession?.originalResult.projectTitle ?? ""
+  );
+  const [requestText, setRequestText] = useState(
+    initialSession?.originalResult.originalRequest ?? ""
+  );
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [retryAfterSeconds, setRetryAfterSeconds] = useState<
     number | undefined
   >(undefined);
 
-  const [session, setSession] = useState<WorkspaceAnalysisSession | null>(null);
+  const [session, setSession] = useState<WorkspaceAnalysisSession | null>(
+    initialSession ?? null
+  );
+  const [dirtySinceSave, setDirtySinceSave] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveStatusMessage, setSaveStatusMessage] = useState<string | null>(
+    initialProjectId ? "Saved to your account." : null
+  );
+  const [saveErrorMessage, setSaveErrorMessage] = useState<string | null>(null);
+
   const [activeTab, setActiveTab] = useState<WorkspaceTab>("requirements");
   const [selectedRequirementId, setSelectedRequirementId] = useState<
     string | null
   >(null);
-  const [isGuideOpen, setIsGuideOpen] = useState(true);
-  const [isInputExpanded, setIsInputExpanded] = useState(true);
+  const [isGuideOpen, setIsGuideOpen] = useState(mode === "new");
+  const [isInputExpanded, setIsInputExpanded] = useState(mode === "new" && !initialSession);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [clipboardFallback, setClipboardFallback] = useState<{
     label: string;
@@ -103,24 +139,28 @@ export function AnalysisWorkspace() {
   } | null>(null);
 
   const inFlightRef = useRef(false);
+  const saveInFlightRef = useRef(false);
   const originalPanelRef = useRef<HTMLDivElement | null>(null);
   const resultsPanelRef = useRef<HTMLDivElement | null>(null);
 
   const hasUnsavedEdits = useMemo(() => {
     if (!session) return false;
-    if (session.briefState.editedFields.length > 0) return true;
-    if (
-      session.deliverables.some(
-        (d) => d.source === "manual" || d.isEdited || d.isCompleted
-      )
-    ) {
-      return true;
-    }
-    if (session.questions.some((q) => q.source === "manual" || q.isEdited)) {
-      return true;
+    if (dirtySinceSave) return true;
+    if (mode === "new" && !projectId) {
+      if (session.briefState.editedFields.length > 0) return true;
+      if (
+        session.deliverables.some(
+          (d) => d.source === "manual" || d.isEdited || d.isCompleted
+        )
+      ) {
+        return true;
+      }
+      if (session.questions.some((q) => q.source === "manual" || q.isEdited)) {
+        return true;
+      }
     }
     return false;
-  }, [session]);
+  }, [session, dirtySinceSave, mode, projectId]);
 
   async function runCopy(key: string, label: string, text: string) {
     const res = await copyTextToClipboard(text);
@@ -157,13 +197,64 @@ export function AnalysisWorkspace() {
         return;
       }
 
+      setProjectId(undefined);
+      setSavedTitle(response.data.projectTitle);
       setSession(createSessionFromResult(response.data));
+      setDirtySinceSave(true);
+      setSaveStatusMessage(null);
+      setSaveErrorMessage(null);
       setActiveTab("requirements");
       setSelectedRequirementId(null);
       setIsInputExpanded(false);
     } finally {
       inFlightRef.current = false;
       setIsLoading(false);
+    }
+  }
+
+  async function handleSaveProject() {
+    if (!session || !isAuthenticated || saveInFlightRef.current) return;
+    saveInFlightRef.current = true;
+    setIsSaving(true);
+    setSaveErrorMessage(null);
+
+    try {
+      const resolvedTitle =
+        (mode === "saved" ? savedTitle : projectTitle).trim() ||
+        session.originalResult.projectTitle;
+
+      const res = await saveProjectViaApi({
+        projectId,
+        title: resolvedTitle,
+        originalRequest: session.originalResult.originalRequest,
+        originalAnalysis: session.originalResult,
+        brief: session.briefState.draft,
+        deliverables: session.deliverables,
+        questions: session.questions,
+      });
+
+      if (!res.ok) {
+        setSaveErrorMessage(res.message);
+        return;
+      }
+
+      const isFirstSave = !projectId;
+      setProjectId(res.projectId);
+      setDirtySinceSave(false);
+      setSaveStatusMessage(
+        `Saved at ${new Date().toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+        })}`
+      );
+
+      if (isFirstSave && mode === "new") {
+        router.push(`/workspace/${res.projectId}`);
+      }
+      router.refresh();
+    } finally {
+      saveInFlightRef.current = false;
+      setIsSaving(false);
     }
   }
 
@@ -182,9 +273,14 @@ export function AnalysisWorkspace() {
   }
 
   function handleNewAnalysis() {
+    setProjectId(undefined);
     setSession(null);
     setProjectTitle("");
+    setSavedTitle("");
     setRequestText("");
+    setDirtySinceSave(false);
+    setSaveStatusMessage(null);
+    setSaveErrorMessage(null);
     setErrorMessage(null);
     setRetryAfterSeconds(undefined);
     setSelectedRequirementId(null);
@@ -205,6 +301,7 @@ export function AnalysisWorkspace() {
     key: BriefFieldKey,
     value: string | string[]
   ) {
+    setDirtySinceSave(true);
     setSession((prev) => {
       if (!prev) return prev;
       const nextEdited = prev.briefState.editedFields.includes(key)
@@ -224,6 +321,7 @@ export function AnalysisWorkspace() {
   }
 
   function handleResetBrief() {
+    setDirtySinceSave(true);
     setSession((prev) => {
       if (!prev) return prev;
       return {
@@ -237,6 +335,7 @@ export function AnalysisWorkspace() {
   }
 
   function handleToggleDeliverable(id: string) {
+    setDirtySinceSave(true);
     setSession((prev) => {
       if (!prev) return prev;
       return {
@@ -249,6 +348,7 @@ export function AnalysisWorkspace() {
   }
 
   function handleAddDeliverable(title: string) {
+    setDirtySinceSave(true);
     setSession((prev) => {
       if (!prev) return prev;
       const newId = `manual-deliv-${Date.now()}`;
@@ -269,6 +369,7 @@ export function AnalysisWorkspace() {
   }
 
   function handleEditDeliverable(id: string, title: string) {
+    setDirtySinceSave(true);
     setSession((prev) => {
       if (!prev) return prev;
       return {
@@ -281,6 +382,7 @@ export function AnalysisWorkspace() {
   }
 
   function handleRemoveDeliverable(id: string) {
+    setDirtySinceSave(true);
     setSession((prev) => {
       if (!prev) return prev;
       return {
@@ -291,6 +393,7 @@ export function AnalysisWorkspace() {
   }
 
   function handleEditQuestion(id: string, nextQuestion: string) {
+    setDirtySinceSave(true);
     setSession((prev) => {
       if (!prev) return prev;
       return {
@@ -306,6 +409,7 @@ export function AnalysisWorkspace() {
     question: string,
     priority: ClarificationPriority
   ) {
+    setDirtySinceSave(true);
     setSession((prev) => {
       if (!prev) return prev;
       const newQuestion: WorkspaceQuestion = {
@@ -324,6 +428,7 @@ export function AnalysisWorkspace() {
   }
 
   function handleRemoveQuestion(id: string) {
+    setDirtySinceSave(true);
     setSession((prev) => {
       if (!prev) return prev;
       return {
@@ -333,37 +438,89 @@ export function AnalysisWorkspace() {
     });
   }
 
+  const displayedTitle =
+    (mode === "saved" ? savedTitle : session?.originalResult.projectTitle) ||
+    "Untitled Project";
+
   return (
     <div className="min-h-screen bg-[#080909] text-[#F4F4F5]">
       <header className="border-b border-[#272B29] bg-[#0E1010]">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
             <Link
-              href="/"
+              href={isAuthenticated ? "/dashboard" : "/"}
               className="text-base font-semibold tracking-tight text-[#F4F4F5] hover:text-[#16D364]"
             >
               Reqwise
             </Link>
             <span className="rounded border border-[#272B29] bg-[#141616] px-2 py-0.5 text-[11px] font-medium text-[#A1A1AA]">
-              Analysis Workspace
+              {mode === "saved" ? "Saved Workspace" : "Analysis Workspace"}
             </span>
           </div>
-          <p className="hidden text-xs text-[#71717A] sm:block">
-            Not Just AI. Verified Requirements.
-          </p>
+
+          <nav className="flex flex-wrap items-center gap-2">
+            {isAuthenticated ? (
+              <>
+                <Link
+                  href="/dashboard"
+                  className="inline-flex min-h-[34px] items-center rounded-lg border border-[#272B29] bg-[#141616] px-3 py-1.5 text-xs font-medium text-[#F4F4F5] hover:border-[#16D364]/50"
+                >
+                  Dashboard
+                </Link>
+                {mode === "saved" && (
+                  <Link
+                    href="/workspace/new"
+                    className="inline-flex min-h-[34px] items-center rounded-lg border border-[#272B29] bg-[#141616] px-3 py-1.5 text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F5]"
+                  >
+                    New Analysis
+                  </Link>
+                )}
+                <Link
+                  href="/settings"
+                  className="inline-flex min-h-[34px] items-center rounded-lg border border-[#272B29] bg-[#141616] px-3 py-1.5 text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F5]"
+                >
+                  Settings
+                </Link>
+                <LogoutButton />
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className="inline-flex min-h-[34px] items-center rounded-lg border border-[#272B29] bg-[#141616] px-3 py-1.5 text-xs font-medium text-[#F4F4F5] hover:border-[#16D364]/50"
+                >
+                  Sign In
+                </Link>
+                <Link
+                  href="/signup"
+                  className="inline-flex min-h-[34px] items-center rounded-lg bg-[#16D364] px-3 py-1.5 text-xs font-semibold text-[#080909] hover:bg-[#12B956]"
+                >
+                  Sign Up
+                </Link>
+              </>
+            )}
+          </nav>
         </div>
       </header>
 
       <main className="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6">
         <WorkspaceActions
+          mode={mode}
+          isAuthenticated={isAuthenticated}
           hasSession={Boolean(session)}
           hasUnsavedEdits={hasUnsavedEdits}
+          isSaving={isSaving}
+          saveStatusMessage={saveStatusMessage}
+          saveErrorMessage={saveErrorMessage}
           copiedKey={copiedKey}
           clipboardFallback={clipboardFallback}
           onCopyAll={() => {
             if (!session) return;
             const formatted = formatCompleteAnalysisForCopy({
-              result: session.originalResult,
+              result: {
+                ...session.originalResult,
+                projectTitle: displayedTitle,
+              },
               brief: session.briefState.draft,
               editedBriefFields: session.briefState.editedFields,
               deliverables: session.deliverables,
@@ -372,8 +529,31 @@ export function AnalysisWorkspace() {
             void runCopy("all", "Complete Analysis", formatted);
           }}
           onNewAnalysis={handleNewAnalysis}
+          onSaveProject={() => void handleSaveProject()}
           onCloseFallback={() => setClipboardFallback(null)}
         />
+
+        {mode === "saved" && session && (
+          <div className="rounded-xl border border-[#272B29] bg-[#0E1010] p-4">
+            <label
+              htmlFor="saved-project-title"
+              className="block text-xs font-medium text-[#A1A1AA]"
+            >
+              Saved Project Title
+            </label>
+            <input
+              id="saved-project-title"
+              type="text"
+              maxLength={120}
+              value={savedTitle}
+              onChange={(e) => {
+                setSavedTitle(e.target.value);
+                setDirtySinceSave(true);
+              }}
+              className="mt-1.5 w-full rounded-lg border border-[#272B29] bg-[#141616] px-3.5 py-2 text-sm font-medium text-[#F4F4F5] focus:border-[#16D364] focus:outline-none sm:max-w-md"
+            />
+          </div>
+        )}
 
         <WorkspaceGuide
           isOpen={isGuideOpen}
@@ -381,58 +561,58 @@ export function AnalysisWorkspace() {
           onReopen={() => setIsGuideOpen(true)}
         />
 
-        {session && !isInputExpanded ? (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#272B29] bg-[#0E1010] px-4 py-3">
-            <span className="text-xs text-[#A1A1AA]">
-              Editing input or running another request?
-            </span>
-            <button
-              type="button"
-              onClick={() => setIsInputExpanded(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#272B29] bg-[#141616] px-3 py-1.5 text-xs font-medium text-[#F4F4F5] hover:border-[#16D364]/50"
-            >
-              <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-              Edit Input / Run New Request
-            </button>
-          </div>
-        ) : (
-          <div className="space-y-2">
-            {session && (
-              <div className="flex justify-end">
-                <button
-                  type="button"
-                  onClick={() => setIsInputExpanded(false)}
-                  className="inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs text-[#A1A1AA] hover:text-[#F4F4F5]"
-                >
-                  <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
-                  Collapse Input
-                </button>
-              </div>
-            )}
-            <RequestInput
-              projectTitle={projectTitle}
-              requestText={requestText}
-              isLoading={isLoading}
-              errorMessage={errorMessage}
-              retryAfterSeconds={retryAfterSeconds}
-              hasExistingResult={Boolean(session)}
-              onProjectTitleChange={setProjectTitle}
-              onRequestTextChange={setRequestText}
-              onSelectSample={handleSelectSample}
-              onClear={handleClearInput}
-              onSubmit={() => {
-                void executeAnalysis();
-              }}
-              onRetry={() => {
-                void executeAnalysis();
-              }}
-            />
-          </div>
-        )}
+        {mode === "new" &&
+          (session && !isInputExpanded ? (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#272B29] bg-[#0E1010] px-4 py-3">
+              <span className="text-xs text-[#A1A1AA]">
+                Editing input or running another request?
+              </span>
+              <button
+                type="button"
+                onClick={() => setIsInputExpanded(true)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#272B29] bg-[#141616] px-3 py-1.5 text-xs font-medium text-[#F4F4F5] hover:border-[#16D364]/50"
+              >
+                <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                Edit Input / Run New Request
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {session && (
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => setIsInputExpanded(false)}
+                    className="inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs text-[#A1A1AA] hover:text-[#F4F4F5]"
+                  >
+                    <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+                    Collapse Input
+                  </button>
+                </div>
+              )}
+              <RequestInput
+                projectTitle={projectTitle}
+                requestText={requestText}
+                isLoading={isLoading}
+                errorMessage={errorMessage}
+                retryAfterSeconds={retryAfterSeconds}
+                hasExistingResult={Boolean(session)}
+                onProjectTitleChange={setProjectTitle}
+                onRequestTextChange={setRequestText}
+                onSelectSample={handleSelectSample}
+                onClear={handleClearInput}
+                onSubmit={() => {
+                  void executeAnalysis();
+                }}
+                onRetry={() => {
+                  void executeAnalysis();
+                }}
+              />
+            </div>
+          ))}
 
         {session && (
           <div className="space-y-4">
-            {/* Mobile quick jump bar */}
             <div className="flex gap-2 lg:hidden">
               <button
                 type="button"
@@ -443,7 +623,10 @@ export function AnalysisWorkspace() {
                 }
                 className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#272B29] bg-[#141616] py-2 text-xs font-medium text-[#F4F4F5]"
               >
-                <ArrowUp className="h-3.5 w-3.5 text-[#16D364]" aria-hidden="true" />
+                <ArrowUp
+                  className="h-3.5 w-3.5 text-[#16D364]"
+                  aria-hidden="true"
+                />
                 Original Request
               </button>
               <button
@@ -455,13 +638,15 @@ export function AnalysisWorkspace() {
                 }
                 className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#272B29] bg-[#141616] py-2 text-xs font-medium text-[#F4F4F5]"
               >
-                <ArrowDown className="h-3.5 w-3.5 text-[#16D364]" aria-hidden="true" />
+                <ArrowDown
+                  className="h-3.5 w-3.5 text-[#16D364]"
+                  aria-hidden="true"
+                />
                 Analysis Results
               </button>
             </div>
 
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
-              {/* Left pane: Original Client Request */}
               <div
                 ref={originalPanelRef}
                 className="lg:sticky lg:top-4 lg:col-span-5"
@@ -482,13 +667,12 @@ export function AnalysisWorkspace() {
                 />
               </div>
 
-              {/* Right pane: Summary + 4 Tabs */}
               <div
                 ref={resultsPanelRef}
                 className="space-y-4 rounded-xl border border-[#272B29] bg-[#0E1010] p-4 sm:p-5 lg:col-span-7"
               >
                 <RequirementSummary
-                  projectTitle={session.originalResult.projectTitle}
+                  projectTitle={displayedTitle}
                   projectSummary={session.originalResult.projectSummary}
                   summaryCounts={session.originalResult.summaryCounts}
                   analysisWarnings={session.originalResult.analysisWarnings}
@@ -558,7 +742,7 @@ export function AnalysisWorkspace() {
                       onResetBrief={handleResetBrief}
                       onCopyBrief={() => {
                         const text = formatBriefForCopy(
-                          session.originalResult.projectTitle,
+                          displayedTitle,
                           session.briefState.draft,
                           session.briefState.editedFields
                         );
@@ -582,7 +766,7 @@ export function AnalysisWorkspace() {
                       }}
                       onCopyChecklist={() => {
                         const text = formatChecklistForCopy(
-                          session.originalResult.projectTitle,
+                          displayedTitle,
                           session.deliverables
                         );
                         void runCopy("checklist", "Deliverables Checklist", text);
@@ -607,7 +791,7 @@ export function AnalysisWorkspace() {
                       }}
                       onCopyAllQuestions={() => {
                         const text = formatQuestionsForCopy(
-                          session.originalResult.projectTitle,
+                          displayedTitle,
                           session.questions
                         );
                         void runCopy("questions-all", "Client Questions", text);

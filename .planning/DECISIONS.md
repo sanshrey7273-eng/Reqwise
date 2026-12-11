@@ -9,3 +9,12 @@
 | DEC-003 | Enforce strict secret and private document exclusions in `.gitignore` (`!.env.example`, private PDFs, test artifacts) | Prevents accidental publication of API keys, `.env.local`, or private submission PDFs to the public GitHub repository. | Active |
 | DEC-004 | Reserve `main` for verified production code and `develop` for active development (after initial commit & approval) | Matches Section 5 branch strategy while keeping initial clean history on `main`. | Active |
 | DEC-005 | Enforce Gravitas engineering discipline (`Inspect -> Plan -> Implement -> Test -> Verify`) and GSD `.planning/` tracking | Ensures verifiable, evidence-backed progress across all 10 phases. | Active |
+
+## Phase 3 — Supabase, Authentication and Persistence
+
+| ID | Decision | Rationale | Status |
+|----|----------|-----------|--------|
+| DEC-006 | Coordinate `CLIENT_ANALYSIS_TIMEOUT_MS` (75s) > `BACKEND_MAX_WAIT_MS` (70.6s) in `src/lib/ai/timeouts.ts` | Prevents the client from aborting legitimate Gemini requests during a backend retry. | Active |
+| DEC-007 | Use Next.js 16 `src/proxy.ts` with `getClaims()` for session refresh and `getVerifiedServerUser()` (`connection()` + `getUser()`) for server authorization | Complies with Next.js 16 `cacheComponents` and Supabase SSR security guidance without trusting unverified session cookies. | Active |
+| DEC-008 | Enforce cross-project reference integrity with composite FK `(requirement_id, project_id)` and atomic writes via `SECURITY INVOKER` `save_project_analysis` RPC | Guarantees database-level isolation, full transaction rollback, and strict RLS enforcement without service-role bypasses. | Active |
+| DEC-009 | Sync `DashboardClient` via `/api/projects` effect + `revalidatePath` | Prevents stale empty/old project lists when navigating back via Next.js 16 `<Activity>` route preservation. | Active |

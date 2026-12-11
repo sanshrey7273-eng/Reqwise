@@ -24,9 +24,9 @@
 - [x] **WORK-04**: One-click copy for Brief, Checklist, Questions, Copy All, and Original Request
 
 ### Persistence & Auth (Phase 3)
-- [ ] **DB-01**: Supabase PostgreSQL schema migrations (`profiles`, `projects`, `requirements`, `deliverables`, `clarification_questions`) with UUID PKs, FKs, constraints, indexes, atomic saves, and RLS enabled
-- [ ] **AUTH-01**: Supabase Auth (`/signup`, `/login`, `/forgot-password`, `/reset-password`, callback) using `@supabase/ssr` and server-side verification
-- [ ] **DASH-01**: Authenticated `/dashboard`, `/workspace/[id]`, `/settings` with real project search, rename, delete, reopen, actual stats, and guest mode preserved
+- [x] **DB-01**: Supabase PostgreSQL schema migrations (`profiles`, `projects`, `requirements`, `deliverables`, `clarification_questions`) with UUID PKs, FKs, constraints, indexes, atomic saves, and RLS enabled
+- [x] **AUTH-01**: Supabase Auth (`/signup`, `/login`, `/forgot-password`, `/reset-password`, callback) using `@supabase/ssr` and server-side verification
+- [x] **DASH-01**: Authenticated `/dashboard`, `/workspace/[id]`, `/settings` with real project search, rename, delete, reopen, actual stats, and guest mode preserved
 
 ### UI/UX & How To Use (Phase 4)
 - [ ] **UI-01**: Black-and-green SaaS design system (`#080909` background, `#16D364` primary green, `#F5B942` unclear, `#EF6464` missing) with Geist/Inter, shadcn/ui, React Bits, and Motion
@@ -53,7 +53,7 @@
 | INIT-01 .. INIT-04 | Phase 0 | Complete |
 | AI-01 .. AI-04 | Phase 1 | Complete |
 | WORK-01 .. WORK-04 | Phase 2 | Complete |
-| DB-01, AUTH-01, DASH-01 | Phase 3 | Pending |
+| DB-01, AUTH-01, DASH-01 | Phase 3 | Complete |
 | UI-01 .. UI-04 | Phase 4 | Pending |
 | SEC-01 | Phase 5 | Pending |
 | QA-01 | Phase 6 | Pending |
