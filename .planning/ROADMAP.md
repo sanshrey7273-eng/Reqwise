@@ -1,0 +1,33 @@
+# Roadmap: Reqwise
+
+## Overview
+
+Reqwise is built strictly phase-by-phase from foundation through verified AI analysis, functional guest workspace, authenticated Supabase persistence, premium black-and-green UI/UX, dedicated security hardening, full QA, Vercel production deployment, documentation with Draw.io diagrams, and final Round 2 submission PDF. Each phase requires explicit approval before proceeding to the next.
+
+## Phases
+
+- [x] **Phase 0: Project Initialization** - Scaffold Next.js + TS + Tailwind + ESLint, Git remote, `.gitignore`, `.env.example`, folder structure, GSD/Gravitas setup, initial build check
+- [ ] **Phase 1: AI and Backend Engine** - Implement `POST /api/analyze`, Gemini Flash structured JSON integration, and deterministic evidence verification engine + unit/integration tests
+- [ ] **Phase 2: Core Functional Workspace** - Build guest-ready `/workspace/new` with split-pane original request viewer, interactive evidence highlighting, 4 tabs, editable brief, deliverables checklist, client questions, and copy tools
+- [ ] **Phase 3: Supabase, Authentication and Persistence** - Create PostgreSQL migrations with RLS, Supabase SSR auth flows, `/dashboard`, `/workspace/[id]`, and `/settings`
+- [ ] **Phase 4: Premium UI/UX and How To Use** - Apply Pinterest black-and-green design direction with React Bits & Motion, complete `/`, `/how-to-use`, `/privacy`, and responsive checks
+- [ ] **Phase 5: Security Hardening** - Audit secrets, verify cross-user RLS with two accounts, implement persistent serverless rate limiting, security headers, and privacy controls
+- [ ] **Phase 6: Complete Testing and Quality Assurance** - Run Vitest unit suite, real Gemini/Supabase integration tests, Playwright E2E, WCAG 2.2 AA and multi-viewport visual verification
+- [ ] **Phase 7: Production Deployment** - Audit repo, deploy unified Next.js app to Vercel, configure production env vars & Supabase URLs, verify live site
+- [ ] **Phase 8: Final Documentation** - Author `README.md`, API/architecture/security docs, and genuine editable Draw.io diagrams (`docs/*.drawio`)
+- [ ] **Phase 9: Round 2 Submission PDF** - Compile verified 6–7 page Round 2 submission PDF upon separate explicit approval
+
+## Progress
+
+| Phase | Status | Completed |
+|-------|--------|-----------|
+| 0. Project Initialization | Complete | 2026-12-12 |
+| 1. AI and Backend Engine | Not started | - |
+| 2. Core Functional Workspace | Not started | - |
+| 3. Supabase, Authentication and Persistence | Not started | - |
+| 4. Premium UI/UX and How To Use | Not started | - |
+| 5. Security Hardening | Not started | - |
+| 6. Complete Testing and Quality Assurance | Not started | - |
+| 7. Production Deployment | Not started | - |
+| 8. Final Documentation | Not started | - |
+| 9. Round 2 Submission PDF | Not started | - |
