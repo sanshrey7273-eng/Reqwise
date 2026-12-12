@@ -403,13 +403,249 @@ const BASELINE_CASES: BaselineCase[] = [
   },
   {
     id: 10,
-    name: "Empty or irrelevant request",
+    name: "Empty or irrelevant whitespace request",
     request: "   ",
     expected: "Rejected at input validation boundary with HTTP 400.",
   },
+  {
+    id: 11,
+    name: "Coffee roastery e-commerce with relative date & missing delivery/variants",
+    request:
+      "Build an online store for our specialty coffee roastery with a product catalog, roast filter, shopping cart, customer accounts, and Stripe checkout. Needs to feel sleek and launch next month.",
+    expected:
+      "6 confirmed features; sleek & launch next month unclear and preserved in Brief; domain missing variations, shipping/pickup & optional inventory surfaced.",
+    mockModelOutput: {
+      suggestedTitle: "Coffee Roastery Store",
+      projectTypeContext: "ecommerce",
+      requirements: [
+        {
+          id: "c1",
+          category: "project_type",
+          title: "Online specialty coffee store",
+          description: "Online store for a specialty coffee roastery.",
+          status: "confirmed",
+          evidenceQuote: "online store for our specialty coffee roastery",
+          explanation: "Explicit project type.",
+        },
+        {
+          id: "c2",
+          category: "features",
+          title: "Product catalog",
+          description: "Coffee product catalog.",
+          status: "confirmed",
+          evidenceQuote: "product catalog",
+          explanation: "Explicit feature.",
+        },
+        {
+          id: "c3",
+          category: "features",
+          title: "Roast filter",
+          description: "Filter catalog by coffee roast.",
+          status: "confirmed",
+          evidenceQuote: "roast filter",
+          explanation: "Explicit feature.",
+        },
+        {
+          id: "c4",
+          category: "features",
+          title: "Shopping cart",
+          description: "Cart functionality.",
+          status: "confirmed",
+          evidenceQuote: "shopping cart",
+          explanation: "Explicit feature.",
+        },
+        {
+          id: "c5",
+          category: "features",
+          title: "Customer accounts",
+          description: "Customer account sign-in.",
+          status: "confirmed",
+          evidenceQuote: "customer accounts",
+          explanation: "Explicit feature.",
+        },
+        {
+          id: "c6",
+          category: "features",
+          title: "Stripe checkout",
+          description: "Stripe payment checkout.",
+          status: "confirmed",
+          evidenceQuote: "Stripe checkout",
+          explanation: "Explicit feature.",
+        },
+        {
+          id: "u1",
+          category: "design",
+          title: "Sleek aesthetic",
+          description: "Visual style described as sleek.",
+          status: "unclear",
+          evidenceQuote: "sleek",
+          explanation: "Subjective design preference.",
+        },
+        {
+          id: "u2",
+          category: "timeline",
+          title: "Launch next month",
+          description: "Relative timeframe without exact calendar date.",
+          status: "unclear",
+          evidenceQuote: "launch next month",
+          explanation: "Relative timeline.",
+        },
+      ],
+      deliverables: [
+        { id: "d1", requirementId: "c1", title: "Online coffee storefront" },
+        { id: "d2", requirementId: "c2", title: "Product catalog" },
+        { id: "d3", requirementId: "c3", title: "Roast filter" },
+        { id: "d4", requirementId: "c4", title: "Shopping cart" },
+        { id: "d5", requirementId: "c5", title: "Customer accounts" },
+        { id: "d6", requirementId: "c6", title: "Stripe checkout integration" },
+      ],
+      clarificationQuestions: [],
+    },
+  },
+  {
+    id: 12,
+    name: "Optional features (mobile app reminders)",
+    request:
+      "Build a mobile app for barbershop bookings on iOS and Android.",
+    expected:
+      "iOS and Android confirmed (no missing platforms); optional push notifications surfaced as a question rather than confirmed deliverable.",
+    mockModelOutput: {
+      suggestedTitle: "Barbershop Booking App",
+      projectTypeContext: "mobile_app",
+      requirements: [
+        {
+          id: "c1",
+          category: "project_type",
+          title: "Barbershop booking mobile app",
+          description: "Mobile app for booking barbershop appointments.",
+          status: "confirmed",
+          evidenceQuote: "mobile app for barbershop bookings",
+          explanation: "Explicitly stated.",
+        },
+        {
+          id: "c2",
+          category: "constraints",
+          title: "iOS and Android support",
+          description: "Target iOS and Android devices.",
+          status: "confirmed",
+          evidenceQuote: "on iOS and Android",
+          explanation: "Explicitly stated.",
+        },
+      ],
+      deliverables: [
+        { id: "d1", requirementId: "c1", title: "Barbershop booking mobile app" },
+      ],
+      clarificationQuestions: [],
+    },
+  },
+  {
+    id: 13,
+    name: "Duplicate requirements & duplicate questions",
+    request: "Build a dental clinic website with appointment request form.",
+    expected:
+      "Duplicate confirmed requirements collapsed; duplicate missing timeline/questions deduplicated.",
+    mockModelOutput: {
+      suggestedTitle: "Dental Clinic Website",
+      projectTypeContext: "website",
+      requirements: [
+        {
+          id: "c1",
+          category: "project_type",
+          title: "Dental clinic website",
+          description: "Website for a dental clinic.",
+          status: "confirmed",
+          evidenceQuote: "dental clinic website",
+          explanation: "Explicitly stated.",
+        },
+        {
+          id: "c2",
+          category: "project_type",
+          title: "Dental clinic website",
+          description: "Website for dental clinic duplicate.",
+          status: "confirmed",
+          evidenceQuote: "dental clinic website",
+          explanation: "Duplicate entry from model.",
+        },
+        {
+          id: "c3",
+          category: "features",
+          title: "Appointment request form",
+          description: "Form to request dental appointments.",
+          status: "confirmed",
+          evidenceQuote: "appointment request form",
+          explanation: "Explicitly stated.",
+        },
+      ],
+      deliverables: [
+        { id: "d1", requirementId: "c1", title: "Dental clinic website" },
+        { id: "d2", requirementId: "c3", title: "Appointment request form" },
+      ],
+      clarificationQuestions: [],
+    },
+  },
+  {
+    id: 14,
+    name: "Irrelevant non-software request",
+    request: "Please give me a recipe for dark chocolate muffins with walnuts.",
+    expected:
+      "No software deliverables invented; unclear/missing items surfaced instead of fabricated scope.",
+    mockModelOutput: {
+      suggestedTitle: "Non-Software Inquiry",
+      projectTypeContext: "other",
+      requirements: [
+        {
+          id: "u1",
+          category: "objective",
+          title: "Unrecognized software project scope",
+          description: "Request appears unrelated to building a software product.",
+          status: "unclear",
+          evidenceQuote: "recipe for dark chocolate muffins",
+          explanation: "Not a software requirement.",
+        },
+      ],
+      deliverables: [],
+      clarificationQuestions: [],
+    },
+  },
+  {
+    id: 15,
+    name: "Unicode & multiline client request",
+    request: "🚀 Café Storefront\n- Espresso catalog ☕\n- Launch next month",
+    expected:
+      "Exact UTF-16 character offsets preserved across emojis & newlines; relative timeline detected.",
+    mockModelOutput: {
+      suggestedTitle: "Café Storefront",
+      projectTypeContext: "ecommerce",
+      requirements: [
+        {
+          id: "c1",
+          category: "project_type",
+          title: "Café storefront",
+          description: "Online storefront for a café.",
+          status: "confirmed",
+          evidenceQuote: "Café Storefront",
+          explanation: "Explicitly stated.",
+        },
+        {
+          id: "c2",
+          category: "features",
+          title: "Espresso catalog",
+          description: "Display espresso offerings.",
+          status: "confirmed",
+          evidenceQuote: "Espresso catalog ☕",
+          explanation: "Explicitly stated.",
+        },
+      ],
+      deliverables: [
+        { id: "d1", requirementId: "c1", title: "Café storefront" },
+        { id: "d2", requirementId: "c2", title: "Espresso catalog" },
+      ],
+      clarificationQuestions: [],
+    },
+  },
 ];
 
-describe("Round 2 baseline dataset (10 labelled scenarios)", () => {
+describe("Round 2 expanded baseline dataset (15 labelled scenarios)", () => {
   for (const testCase of BASELINE_CASES) {
     it(`Case ${testCase.id}: ${testCase.name}`, async () => {
       const validation = validateAnalyzeInput({ request: testCase.request });
@@ -483,6 +719,51 @@ describe("Round 2 baseline dataset (10 labelled scenarios)", () => {
       if (testCase.id === 9) {
         expect(result.analysisWarnings.length).toBeGreaterThan(0);
         expect(result.summaryCounts.missing).toBeGreaterThan(0);
+      }
+
+      if (testCase.id === 11) {
+        expect(result.summaryCounts.confirmed).toBe(6);
+        expect(result.brief.timeline).toContain("launch next month");
+        expect(result.brief.timeline.toLowerCase()).toContain("to be confirmed");
+        expect(result.brief.designRequirements[0]).toContain("sleek");
+        expect(
+          result.clarificationQuestions.some((q) =>
+            q.question.toLowerCase().includes("shipping")
+          )
+        ).toBe(true);
+      }
+
+      if (testCase.id === 12) {
+        expect(
+          result.requirements.some((r) => r.id.startsWith("missing-mobile-platforms"))
+        ).toBe(false);
+        expect(
+          result.requirements.some((r) => r.id.startsWith("missing-mobile-notifications"))
+        ).toBe(true);
+        expect(
+          result.deliverables.some((d) =>
+            d.title.toLowerCase().includes("notification")
+          )
+        ).toBe(false);
+      }
+
+      if (testCase.id === 13) {
+        const projectTypeReqs = result.requirements.filter(
+          (r) => r.category === "project_type"
+        );
+        expect(projectTypeReqs).toHaveLength(1);
+      }
+
+      if (testCase.id === 14) {
+        expect(result.deliverables).toHaveLength(0);
+      }
+
+      if (testCase.id === 15) {
+        expect(
+          result.requirements.some(
+            (r) => r.category === "timeline" && r.status === "unclear"
+          )
+        ).toBe(true);
       }
     });
   }

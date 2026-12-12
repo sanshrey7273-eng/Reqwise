@@ -33,6 +33,7 @@ import {
 } from "@/lib/formatters/export-text";
 import { analyzeClientRequestViaApi } from "@/lib/workspace/api-client";
 import { copyTextToClipboard } from "@/lib/workspace/clipboard";
+import { exportWorkspaceToExcel } from "@/lib/workspace/export-excel-client";
 import { saveProjectViaApi } from "@/lib/workspace/project-api";
 import type {
   AnalysisResult,
@@ -140,6 +141,13 @@ export function AnalysisWorkspace({
     initialProjectId ? "Saved to your account." : null
   );
   const [saveErrorMessage, setSaveErrorMessage] = useState<string | null>(null);
+  const [isExporting, setIsExporting] = useState(false);
+  const [exportStatusMessage, setExportStatusMessage] = useState<string | null>(
+    null
+  );
+  const [exportErrorMessage, setExportErrorMessage] = useState<string | null>(
+    null
+  );
 
   const [activeTab, setActiveTab] = useState<WorkspaceTab>("requirements");
   const [selectedRequirementId, setSelectedRequirementId] = useState<
@@ -156,6 +164,7 @@ export function AnalysisWorkspace({
 
   const inFlightRef = useRef(false);
   const saveInFlightRef = useRef(false);
+  const exportInFlightRef = useRef(false);
   const originalPanelRef = useRef<HTMLDivElement | null>(null);
   const resultsPanelRef = useRef<HTMLDivElement | null>(null);
 
@@ -191,6 +200,44 @@ export function AnalysisWorkspace({
         text: res.text,
         error: res.error ?? "Clipboard unavailable.",
       });
+    }
+  }
+
+  async function handleExportExcel() {
+    if (!session || exportInFlightRef.current) return;
+    exportInFlightRef.current = true;
+    setIsExporting(true);
+    setExportStatusMessage(null);
+    setExportErrorMessage(null);
+
+    try {
+      const res = await exportWorkspaceToExcel({
+        projectTitle: displayedTitle,
+        projectSummary: session.originalResult.projectSummary,
+        originalRequest: session.originalResult.originalRequest,
+        summaryCounts: session.originalResult.summaryCounts,
+        requirements: session.originalResult.requirements,
+        brief: session.briefState.draft,
+        editedBriefFields: session.briefState.editedFields,
+        deliverables: session.deliverables,
+        questions: session.questions,
+        exportedAtIso: new Date().toISOString(),
+      });
+
+      if (!res.ok) {
+        setExportErrorMessage(res.message);
+        return;
+      }
+
+      setExportStatusMessage(`Downloaded ${res.filename}`);
+      setTimeout(() => {
+        setExportStatusMessage((prev) =>
+          prev === `Downloaded ${res.filename}` ? null : prev
+        );
+      }, 4500);
+    } finally {
+      exportInFlightRef.current = false;
+      setIsExporting(false);
     }
   }
 
@@ -549,6 +596,9 @@ export function AnalysisWorkspace({
           isSaving={isSaving}
           saveStatusMessage={saveStatusMessage}
           saveErrorMessage={saveErrorMessage}
+          isExporting={isExporting}
+          exportStatusMessage={exportStatusMessage}
+          exportErrorMessage={exportErrorMessage}
           copiedKey={copiedKey}
           clipboardFallback={clipboardFallback}
           onCopyAll={() => {
@@ -565,6 +615,7 @@ export function AnalysisWorkspace({
             });
             void runCopy("all", "Complete Analysis", formatted);
           }}
+          onExportExcel={() => void handleExportExcel()}
           onNewAnalysis={handleNewAnalysis}
           onSaveProject={() => void handleSaveProject()}
           onCloseFallback={() => setClipboardFallback(null)}

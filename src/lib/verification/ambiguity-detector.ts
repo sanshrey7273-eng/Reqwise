@@ -95,6 +95,14 @@ export const VAGUE_TERM_RULES: VagueTermRule[] = [
     category: "design",
     reason: '"Nice" is subjective and requires concrete visual expectations.',
   },
+  {
+    term: "relative timeline",
+    pattern:
+      /\b(?:next\s+(?:week|month|quarter|year|spring|summer|fall|autumn|winter)|this\s+(?:week|month|quarter)|(?:in\s+(?:a\s+few|several|\d+\s+to\s+\d+)\s+(?:days|weeks|months))|end\s+of\s+(?:the\s+|this\s+|next\s+)?(?:week|month|quarter|year))\b/i,
+    category: "timeline",
+    reason:
+      "Relative timeframes describe expected timing without a specific calendar launch date or milestone.",
+  },
 ];
 
 export interface VagueMatch {

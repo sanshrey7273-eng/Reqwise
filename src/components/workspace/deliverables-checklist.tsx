@@ -185,7 +185,7 @@ export function DeliverablesChecklist({
                           ) : (
                             <>
                               <span className="rounded border border-[#16D364]/40 bg-[#16D364]/10 px-1.5 py-0.5 text-[#16D364]">
-                                AI-verified
+                                Source-backed
                               </span>
                               {item.isEdited && (
                                 <span className="rounded border border-[#272B29] bg-[#0E1010] px-1.5 py-0.5 text-[#A1A1AA]">

@@ -7,6 +7,7 @@ import {
   Check,
   Copy,
   FilePlus2,
+  FileSpreadsheet,
   Info,
   Loader2,
   Save,
@@ -21,9 +22,13 @@ interface WorkspaceActionsProps {
   isSaving: boolean;
   saveStatusMessage: string | null;
   saveErrorMessage: string | null;
+  isExporting: boolean;
+  exportStatusMessage: string | null;
+  exportErrorMessage: string | null;
   copiedKey: string | null;
   clipboardFallback: { label: string; text: string; error: string } | null;
   onCopyAll: () => void;
+  onExportExcel: () => void;
   onNewAnalysis: () => void;
   onSaveProject: () => void;
   onCloseFallback: () => void;
@@ -37,9 +42,13 @@ export function WorkspaceActions({
   isSaving,
   saveStatusMessage,
   saveErrorMessage,
+  isExporting,
+  exportStatusMessage,
+  exportErrorMessage,
   copiedKey,
   clipboardFallback,
   onCopyAll,
+  onExportExcel,
   onNewAnalysis,
   onSaveProject,
   onCloseFallback,
@@ -124,6 +133,25 @@ export function WorkspaceActions({
 
               <button
                 type="button"
+                onClick={onExportExcel}
+                disabled={isExporting}
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#16D364]/60 bg-[#075C32]/40 px-3.5 py-1.5 text-xs font-semibold text-[#F4F4F5] transition-colors hover:bg-[#075C32]/70 disabled:opacity-60"
+              >
+                {isExporting ? (
+                  <>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-[#16D364]" aria-hidden="true" />
+                    Exporting...
+                  </>
+                ) : (
+                  <>
+                    <FileSpreadsheet className="h-3.5 w-3.5 text-[#16D364]" aria-hidden="true" />
+                    Export Excel
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
                 onClick={onCopyAll}
                 className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#16D364] px-3.5 py-1.5 text-xs font-semibold text-[#080909] transition-colors hover:bg-[#12B956]"
               >
@@ -174,6 +202,27 @@ export function WorkspaceActions({
             </div>
           )}
         </div>
+
+        {exportStatusMessage && !exportErrorMessage && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="flex items-center gap-2 rounded-lg border border-[#16D364]/40 bg-[#075C32]/25 px-3.5 py-2 text-xs text-[#16D364]"
+          >
+            <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{exportStatusMessage}</span>
+          </div>
+        )}
+
+        {exportErrorMessage && (
+          <div
+            role="alert"
+            className="flex items-center gap-2 rounded-lg border border-[#EF6464]/40 bg-[#EF6464]/10 px-3.5 py-2.5 text-xs text-[#F4F4F5]"
+          >
+            <AlertCircle className="h-4 w-4 shrink-0 text-[#EF6464]" aria-hidden="true" />
+            <span>{exportErrorMessage}</span>
+          </div>
+        )}
 
         {saveErrorMessage && (
           <div

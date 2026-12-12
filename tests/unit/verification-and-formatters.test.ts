@@ -172,8 +172,9 @@ describe("requirement verification & formatters", () => {
       )
     ).toBe(true);
 
-    // Unresolved brief fields default to "To be confirmed"
-    expect(result.brief.timeline).toBe("To be confirmed");
+    // Unresolved brief timeline preserves client urgency qualifier while staying "to be confirmed"
+    expect(result.brief.timeline).toContain("ASAP");
+    expect(result.brief.timeline.toLowerCase()).toContain("to be confirmed");
     expect(result.brief.contentOwnership).toBe("To be confirmed");
     expect(result.brief.acceptanceCriteria).toBe("To be confirmed");
 
@@ -251,5 +252,147 @@ describe("requirement verification & formatters", () => {
 
     const brief = generateProjectBrief("API Service", reqs);
     expect(brief.timeline).toBe("To be confirmed");
+  });
+
+  it("handles coffee roastery e-commerce regression cleanly: preserves partial preferences and surfaces domain missing decisions", async () => {
+    const request =
+      "Build an online store for our specialty coffee roastery with a product catalog, roast filter, shopping cart, customer accounts, and Stripe checkout. Needs to feel sleek and launch next month.";
+
+    const mockOutput: RawModelAnalysisOutput = {
+      suggestedTitle: "Specialty Coffee Roastery Store",
+      projectTypeContext: "ecommerce",
+      requirements: [
+        {
+          id: "r1",
+          category: "project_type",
+          title: "Online specialty coffee store",
+          description: "Build an e-commerce store for a specialty coffee roastery.",
+          status: "confirmed",
+          evidenceQuote: "online store for our specialty coffee roastery",
+          explanation: "Explicit project domain.",
+        },
+        {
+          id: "r2",
+          category: "features",
+          title: "Product catalog",
+          description: "Display coffee products in a catalog.",
+          status: "confirmed",
+          evidenceQuote: "product catalog",
+          explanation: "Explicitly listed feature.",
+        },
+        {
+          id: "r3",
+          category: "features",
+          title: "Roast filter",
+          description: "Filter catalog products by coffee roast.",
+          status: "confirmed",
+          evidenceQuote: "roast filter",
+          explanation: "Explicitly listed feature.",
+        },
+        {
+          id: "r4",
+          category: "features",
+          title: "Shopping cart",
+          description: "Shopping cart workflow.",
+          status: "confirmed",
+          evidenceQuote: "shopping cart",
+          explanation: "Explicitly listed feature.",
+        },
+        {
+          id: "r5",
+          category: "features",
+          title: "Customer accounts",
+          description: "Support customer account registration and login.",
+          status: "confirmed",
+          evidenceQuote: "customer accounts",
+          explanation: "Explicitly listed feature.",
+        },
+        {
+          id: "r6",
+          category: "features",
+          title: "Stripe checkout",
+          description: "Integrate Stripe for checkout payments.",
+          status: "confirmed",
+          evidenceQuote: "Stripe checkout",
+          explanation: "Explicitly requested payment integration.",
+        },
+        {
+          id: "u1",
+          category: "design",
+          title: "Sleek aesthetic preference",
+          description: "Store should feel sleek.",
+          status: "unclear",
+          evidenceQuote: "sleek",
+          explanation: "Subjective visual term.",
+        },
+        {
+          id: "u2",
+          category: "timeline",
+          title: "Launch next month",
+          description: "Relative timeframe 'next month' without exact target date.",
+          status: "unclear",
+          evidenceQuote: "launch next month",
+          explanation: "Relative date lacks calendar milestone.",
+        },
+      ],
+      deliverables: [
+        { id: "d1", requirementId: "r1", title: "Coffee roastery online storefront" },
+        { id: "d2", requirementId: "r2", title: "Coffee product catalog" },
+        { id: "d3", requirementId: "r3", title: "Roast level product filter" },
+        { id: "d4", requirementId: "r4", title: "Shopping cart" },
+        { id: "d5", requirementId: "r5", title: "Customer account login & profile" },
+        { id: "d6", requirementId: "r6", title: "Stripe checkout integration" },
+      ],
+      clarificationQuestions: [],
+    };
+
+    const result = await runAnalysisPipeline(request, {
+      provider: async () => ({ raw: mockOutput }),
+    });
+
+    // Concrete features remain confirmed (6 confirmed total)
+    expect(result.summaryCounts.confirmed).toBe(6);
+
+    // Partial design & relative timeline preserved without inventing dates
+    expect(result.brief.designRequirements[0]).toContain("sleek");
+    expect(result.brief.designRequirements[0]?.toLowerCase()).toContain(
+      "to be confirmed"
+    );
+    expect(result.brief.timeline).toContain("launch next month");
+    expect(result.brief.timeline.toLowerCase()).toContain("to be confirmed");
+    expect(result.brief.timeline).not.toMatch(/202\d/);
+
+    // No redundant missing timeline emitted
+    const timelineReqs = result.requirements.filter(
+      (r) => r.category === "timeline"
+    );
+    expect(timelineReqs).toHaveLength(1);
+
+    // E-commerce context-aware missing checks surfaced cleanly
+    const titles = result.requirements
+      .filter((r) => r.status === "missing")
+      .map((r) => r.title.toLowerCase());
+    expect(titles.some((t) => t.includes("variations"))).toBe(true);
+    expect(titles.some((t) => t.includes("shipping"))).toBe(true);
+    expect(titles.some((t) => t.includes("inventory"))).toBe(true);
+
+    // Optional inventory must NOT become a confirmed deliverable
+    expect(
+      result.deliverables.some((d) =>
+        d.title.toLowerCase().includes("inventory")
+      )
+    ).toBe(false);
+
+    // Client-friendly questions generated and prioritised
+    expect(
+      result.clarificationQuestions.some((q) =>
+        q.question.toLowerCase().includes("shipping")
+      )
+    ).toBe(true);
+    expect(
+      result.clarificationQuestions.some((q) =>
+        q.question.toLowerCase().includes("inventory")
+      )
+    ).toBe(true);
   });
 });

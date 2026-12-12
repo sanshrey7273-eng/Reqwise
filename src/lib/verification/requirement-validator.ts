@@ -300,16 +300,18 @@ export function validateAndVerifyRequirements(
   }
 
   // Ensure vague timeline/design terms mentioned in the request aren't silently skipped
-  // when neither confirmed nor unclear timeline exists yet.
+  // when neither confirmed nor unclear timeline/design exists yet.
   const requestVagueTerms = detectVagueQualifiers(originalRequest);
   for (const vague of requestVagueTerms) {
     if (vague.category !== "timeline" && vague.category !== "design") continue;
-    const alreadyCovered = verified.some(
-      (r) =>
-        r.category === vague.category ||
-        r.title.toLowerCase().includes(vague.term.toLowerCase()) ||
-        (r.evidenceQuote ?? "").toLowerCase().includes(vague.term.toLowerCase())
-    );
+    const alreadyCovered = verified.some((r) => {
+      if (r.category === vague.category) return true;
+      const inTitle = r.title.toLowerCase().includes(vague.matchedText.toLowerCase());
+      const inQuote = (r.evidenceQuote ?? "")
+        .toLowerCase()
+        .includes(vague.matchedText.toLowerCase());
+      return inTitle || inQuote;
+    });
     if (!alreadyCovered) {
       const match = matchEvidenceQuote(
         originalRequest,
@@ -325,7 +327,10 @@ export function validateAndVerifyRequirements(
         verified.push({
           id: `vague-${vague.term.toLowerCase().replace(/[^a-z0-9]/g, "")}-${verified.length + 1}`,
           category: vague.category,
-          title: `Clarify "${vague.matchedText}"`,
+          title:
+            vague.category === "timeline"
+              ? `Timeline preference ("${vague.matchedText}")`
+              : `Design preference ("${vague.matchedText}")`,
           description: vague.reason,
           status: "unclear",
           evidenceQuote: match.evidenceQuote,

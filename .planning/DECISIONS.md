@@ -25,3 +25,10 @@
 |----|----------|-----------|--------|
 | DEC-010 | Use React Bits `BlurText` and `SpotlightCard` + CSS `.reqwise-grid-bg` instead of WebGL2 `CursorGrid` | Delivers reference-matched grid/emerald-glow aesthetics and `prefers-reduced-motion` safety without heavy WebGL overhead on mobile or software renderers. | Active |
 | DEC-011 | Use `window.location.assign(...)` on Supabase auth transitions (`login`, `signup`, `reset-password`, `logout`) | Eliminates a Next.js 16 `/dashboard?_rsc=...` 404 across `proxy.ts` and clears cached React `<Activity>` private DOM on sign-out. | Active |
+
+## Phase 4.1 — Analysis Accuracy & Client Clarification Excel Export
+
+| ID | Decision | Rationale | Status |
+|----|----------|-----------|--------|
+| DEC-012 | Generate OOXML `.xlsx` workbooks server-side (`POST /api/export/excel` via `exceljs@4.4.0` in-memory `writeBuffer()`) | Supports both guest and authenticated live edits without inflating the client bundle or invoking `exceljs`'s `unzipper` extraction path (`GHSA-2756-j7rr-9464`). | Active |
+| DEC-013 | Replace deterministic post-check contradictions with `reviewAnalysisConsistency()` instead of an extra LLM pass | Avoids doubling latency and Gemini free-tier quota consumption while catching duplicate missing items, exclusion leaks, and invalid links. | Active |
