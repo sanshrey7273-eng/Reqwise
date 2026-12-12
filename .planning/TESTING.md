@@ -49,3 +49,12 @@ No requirement or phase is marked complete without observed command output run a
   - Account B cross-user SELECT/UPDATE/DELETE/INSERT/RPC on Account A's project all denied; cross-project FK rejected (`fk_deliverables_same_project_req`); immutable `original_request` trigger verified; cascade delete verified (`0` leftover child rows).
 - Live 23-Step Browser Verification (`next start` + real Gemini `gemini-3.5-flash-lite` + real Supabase Auth & Postgres):
   - Guest analysis & Guest Save Prompt verified; invalid login rejected; Account A login, live analysis, brief/checklist/question edits, atomic save, dashboard display, reopen (0 Gemini calls), rename + reload persistence, `/settings` profile update, logout redirect, Account B 404/denial, and project deletion all verified (`0` JS `pageErrors`, `mobileDashOverflow: false`).
+
+## Phase 4 Verification Log
+- Static & Build Gates (post-final-edit): `npm run lint` PASS (`eslint`, 0 errors / 0 warnings), `npm run typecheck` PASS (`tsc --noEmit`), `npm run build` PASS (`next build`, 19/19 routes).
+- Vitest (`npm run test`): 6 test files, 41 tests passed (including `ILLUSTRATIVE_SAMPLE_ANALYSIS` source offset & exclusion invariant tests in `tests/unit/workspace-helpers.test.ts`).
+- Playwright E2E (`npm run test:e2e`): 6/6 passed across `tests/e2e/workspace.spec.ts` and `tests/e2e/phase4-ui.spec.ts` (landing `/` navigation, `/how-to-use` zero-quota `Explore Sample Output` + `Try This Example` -> `/workspace/new?example=clothing`, `/privacy`, `/login`, `/signup`, `/forgot-password`, `/reset-password`, zero horizontal overflow across `375px`, `768px`, `1024px`, `1440px`, and `1920px`).
+- Live Production Browser & Visual Verification (`next start` + `gemini-3.5-flash-lite` + Supabase Auth/Dashboard):
+  - Real Gemini smoke test on `/workspace/new` (`"Build a modern website for my clothing business with login. No payment gateway. Need it ASAP."`): HTTP 200 (`3` confirmed, `2` unclear, `4` missing).
+  - Post-fix production check across `/`, `/how-to-use`, `/privacy`, `/workspace/new`, `/login`, `/dashboard`, `/settings`, and logout: `FINAL_ERRORS: []` (`0` console errors, `0` page errors, `0` 404s).
+  - Visual screenshot inspection verified across desktop (`1440x900`) and mobile (`375x812`).

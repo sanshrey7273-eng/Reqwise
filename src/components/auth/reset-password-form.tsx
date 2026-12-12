@@ -2,12 +2,10 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 
 export function ResetPasswordForm() {
-  const router = useRouter();
   const [checkingSession, setCheckingSession] = useState(true);
   const [hasValidSession, setHasValidSession] = useState(false);
 
@@ -67,8 +65,9 @@ export function ResetPasswordForm() {
 
       setSuccess(true);
       setTimeout(() => {
-        router.push("/dashboard");
-        router.refresh();
+        // Full navigation syncs updated session cleanly across the proxy boundary.
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+        window.location.assign("/dashboard");
       }, 1200);
     } catch {
       setErrorMessage("Unable to update password right now.");

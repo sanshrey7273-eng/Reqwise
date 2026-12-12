@@ -9,7 +9,13 @@ export const metadata: Metadata = {
     "Analyse informal client project requests into verified requirements, editable project briefs, deliverables checklists, and prioritised client questions.",
 };
 
-async function NewWorkspaceContent() {
+interface NewWorkspacePageProps {
+  searchParams: Promise<{ example?: string }>;
+}
+
+async function NewWorkspaceContent({
+  searchParams,
+}: NewWorkspacePageProps) {
   let isAuthenticated = false;
   try {
     const auth = await getVerifiedServerUser();
@@ -18,10 +24,20 @@ async function NewWorkspaceContent() {
     isAuthenticated = false;
   }
 
-  return <AnalysisWorkspace mode="new" isAuthenticated={isAuthenticated} />;
+  const resolvedParams = await searchParams;
+  const initialExample =
+    resolvedParams.example === "clothing" ? "clothing" : undefined;
+
+  return (
+    <AnalysisWorkspace
+      mode="new"
+      isAuthenticated={isAuthenticated}
+      initialExample={initialExample}
+    />
+  );
 }
 
-export default function NewWorkspacePage() {
+export default function NewWorkspacePage({ searchParams }: NewWorkspacePageProps) {
   return (
     <Suspense
       fallback={
@@ -30,7 +46,7 @@ export default function NewWorkspacePage() {
         </div>
       }
     >
-      <NewWorkspaceContent />
+      <NewWorkspaceContent searchParams={searchParams} />
     </Suspense>
   );
 }

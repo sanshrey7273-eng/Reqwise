@@ -3,8 +3,16 @@
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowDown, ArrowUp, ChevronDown, ChevronUp } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  BookOpen,
+  ChevronDown,
+  ChevronUp,
+  Sparkles,
+} from "lucide-react";
 import { LogoutButton } from "@/components/auth/logout-button";
+import { ReqwiseLogo } from "@/components/brand/reqwise-logo";
 import { BriefEditor } from "@/components/workspace/brief-editor";
 import { ClientQuestions } from "@/components/workspace/client-questions";
 import { DeliverablesChecklist } from "@/components/workspace/deliverables-checklist";
@@ -15,6 +23,7 @@ import { RequirementsPanel } from "@/components/workspace/requirements-panel";
 import type { SampleProjectRequest } from "@/components/workspace/sample-requests";
 import { WorkspaceActions } from "@/components/workspace/workspace-actions";
 import { WorkspaceGuide } from "@/components/workspace/workspace-guide";
+import { ILLUSTRATIVE_EXAMPLE_REQUEST } from "@/lib/workspace/illustrative-sample";
 import {
   formatBriefForCopy,
   formatChecklistForCopy,
@@ -87,6 +96,7 @@ interface AnalysisWorkspaceProps {
   isAuthenticated?: boolean;
   initialProjectId?: string;
   initialSession?: WorkspaceAnalysisSession;
+  initialExample?: "clothing";
 }
 
 export function AnalysisWorkspace({
@@ -94,8 +104,12 @@ export function AnalysisWorkspace({
   isAuthenticated = false,
   initialProjectId,
   initialSession,
+  initialExample,
 }: AnalysisWorkspaceProps) {
   const router = useRouter();
+
+  const shouldPrepopulateClothing =
+    mode === "new" && !initialSession && initialExample === "clothing";
 
   const [projectId, setProjectId] = useState<string | undefined>(
     initialProjectId
@@ -104,10 +118,12 @@ export function AnalysisWorkspace({
     initialSession?.originalResult.projectTitle ?? ""
   );
   const [projectTitle, setProjectTitle] = useState(
-    initialSession?.originalResult.projectTitle ?? ""
+    initialSession?.originalResult.projectTitle ??
+      (shouldPrepopulateClothing ? "Clothing Business Website" : "")
   );
   const [requestText, setRequestText] = useState(
-    initialSession?.originalResult.originalRequest ?? ""
+    initialSession?.originalResult.originalRequest ??
+      (shouldPrepopulateClothing ? ILLUSTRATIVE_EXAMPLE_REQUEST : "")
   );
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -444,40 +460,42 @@ export function AnalysisWorkspace({
 
   return (
     <div className="min-h-screen bg-[#080909] text-[#F4F4F5]">
-      <header className="border-b border-[#272B29] bg-[#0E1010]">
+      <header className="border-b border-[#272B29] bg-[#0E1010]/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
-            <Link
-              href={isAuthenticated ? "/dashboard" : "/"}
-              className="text-base font-semibold tracking-tight text-[#F4F4F5] hover:text-[#16D364]"
-            >
-              Reqwise
-            </Link>
-            <span className="rounded border border-[#272B29] bg-[#141616] px-2 py-0.5 text-[11px] font-medium text-[#A1A1AA]">
+            <ReqwiseLogo href={isAuthenticated ? "/dashboard" : "/"} size="sm" />
+            <span className="rounded-full border border-[#272B29] bg-[#141616] px-2.5 py-0.5 text-[11px] font-medium text-[#A1A1AA]">
               {mode === "saved" ? "Saved Workspace" : "Analysis Workspace"}
             </span>
           </div>
 
           <nav className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/how-to-use"
+              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-[#272B29] bg-[#141616] px-3 py-1.5 text-xs font-medium text-[#A1A1AA] transition-colors hover:border-[#16D364]/40 hover:text-[#F4F4F5]"
+            >
+              <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+              How to Use
+            </Link>
             {isAuthenticated ? (
               <>
                 <Link
                   href="/dashboard"
-                  className="inline-flex min-h-[34px] items-center rounded-lg border border-[#272B29] bg-[#141616] px-3 py-1.5 text-xs font-medium text-[#F4F4F5] hover:border-[#16D364]/50"
+                  className="inline-flex min-h-[34px] items-center rounded-full border border-[#272B29] bg-[#141616] px-3.5 py-1.5 text-xs font-medium text-[#F4F4F5] transition-colors hover:border-[#16D364]/50"
                 >
                   Dashboard
                 </Link>
                 {mode === "saved" && (
                   <Link
                     href="/workspace/new"
-                    className="inline-flex min-h-[34px] items-center rounded-lg border border-[#272B29] bg-[#141616] px-3 py-1.5 text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F5]"
+                    className="inline-flex min-h-[34px] items-center rounded-full border border-[#272B29] bg-[#141616] px-3.5 py-1.5 text-xs font-medium text-[#A1A1AA] transition-colors hover:text-[#F4F4F5]"
                   >
                     New Analysis
                   </Link>
                 )}
                 <Link
                   href="/settings"
-                  className="inline-flex min-h-[34px] items-center rounded-lg border border-[#272B29] bg-[#141616] px-3 py-1.5 text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F5]"
+                  className="inline-flex min-h-[34px] items-center rounded-full border border-[#272B29] bg-[#141616] px-3.5 py-1.5 text-xs font-medium text-[#A1A1AA] transition-colors hover:text-[#F4F4F5]"
                 >
                   Settings
                 </Link>
@@ -487,13 +505,13 @@ export function AnalysisWorkspace({
               <>
                 <Link
                   href="/login"
-                  className="inline-flex min-h-[34px] items-center rounded-lg border border-[#272B29] bg-[#141616] px-3 py-1.5 text-xs font-medium text-[#F4F4F5] hover:border-[#16D364]/50"
+                  className="inline-flex min-h-[34px] items-center rounded-full border border-[#272B29] bg-[#141616] px-3.5 py-1.5 text-xs font-medium text-[#F4F4F5] transition-colors hover:border-[#16D364]/50"
                 >
                   Sign In
                 </Link>
                 <Link
                   href="/signup"
-                  className="inline-flex min-h-[34px] items-center rounded-lg bg-[#16D364] px-3 py-1.5 text-xs font-semibold text-[#080909] hover:bg-[#12B956]"
+                  className="inline-flex min-h-[34px] items-center rounded-full bg-[#16D364] px-4 py-1.5 text-xs font-semibold text-[#080909] transition-colors hover:bg-[#12B956]"
                 >
                   Sign Up
                 </Link>
@@ -504,6 +522,25 @@ export function AnalysisWorkspace({
       </header>
 
       <main className="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6">
+        {mode === "new" && !session && (
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <h1 className="text-xl font-semibold tracking-tight text-[#F4F4F5] sm:text-2xl">
+                Analyse a Client Request
+              </h1>
+              <p className="mt-1 text-xs leading-relaxed text-[#A1A1AA] sm:text-sm">
+                Paste a raw client message below to separate confirmed facts,
+                vague language, and missing project decisions.
+              </p>
+            </div>
+            {shouldPrepopulateClothing && (
+              <span className="inline-flex items-center gap-1.5 self-start rounded-full border border-[#16D364]/40 bg-[#075C32]/30 px-3 py-1 text-xs font-medium text-[#16D364]">
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                Example loaded — click Analyse Request below
+              </span>
+            )}
+          </div>
+        )}
         <WorkspaceActions
           mode={mode}
           isAuthenticated={isAuthenticated}

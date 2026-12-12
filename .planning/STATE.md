@@ -3,10 +3,10 @@ gsd_state_version: '1.0'
 status: active
 progress:
   total_phases: 10
-  completed_phases: 3
+  completed_phases: 4
   total_plans: 10
-  completed_plans: 3
-  percent: 30
+  completed_plans: 4
+  percent: 40
 ---
 
 # Project State
@@ -16,13 +16,13 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-12)
 
 **Core value:** Separate explicitly Confirmed requirements from Unclear wording and Missing decisions with verified source evidence, never converting assumptions into facts.
-**Current focus:** Phase 3 — Supabase, Authentication and Persistence (Complete, awaiting approval for Phase 4)
+**Current focus:** Phase 4 — Premium UI/UX and How To Use (Complete, awaiting approval for Phase 5)
 
 ## Current Position
 
-Phase: 3 of 9 (Supabase, Authentication and Persistence)
-Status: Complete (awaiting explicit user approval before starting Phase 4)
-Last activity: 2026-12-12 — Applied 3 Supabase migrations with RLS & atomic `save_project_analysis` RPC, built SSR auth + `proxy.ts`, `/login`, `/signup`, `/forgot-password`, `/reset-password`, `/dashboard`, `/workspace/[id]`, `/settings`, verified cross-user RLS with two real accounts and live 23-step browser test.
+Phase: 4 of 9 (Premium UI/UX and How To Use)
+Status: Complete (awaiting explicit user approval before starting Phase 5)
+Last activity: 2026-12-12 — Implemented Pinterest black-and-green design system, React Bits (BlurText, SpotlightCard), Motion reveals, custom Reqwise SVG logo/favicon, landing page (/), interactive /how-to-use guide + zero-quota explorer, /privacy disclosure, split-screen auth shell, sidebar /dashboard shell, refined workspace/settings UI, fixed Next.js 16 post-auth RSC transition 404, and passed all unit, E2E, build, and live browser QA checks.
 
 ## Accumulated Context
 
@@ -35,15 +35,17 @@ Last activity: 2026-12-12 — Applied 3 Supabase migrations with RLS & atomic `s
 - Phase 3: Enabled RLS on all 5 tables (`profiles`, `projects`, `requirements`, `deliverables`, `clarification_questions`), added composite same-project FK constraints `(requirement_id, project_id)`, snapshot immutability trigger, and `SECURITY INVOKER` `save_project_analysis` RPC.
 - Phase 3: Used Next.js 16 `src/proxy.ts` with `getClaims()` for session refresh/route protection, `await connection()` + `getUser()` in `getVerifiedServerUser()`, and `/api/projects` synchronization in `DashboardClient` for `<Activity>` cache consistency.
 - Phase 3: Switched `.env.local` `GEMINI_MODEL` to `gemini-3.5-flash-lite` after `gemini-3.5-flash` exhausted its 20 RPD free-tier quota during repeated live QA runs.
+- Phase 4: Adopted React Bits `BlurText` + `SpotlightCard` (`@react-bits` shadcn registry, MIT/Apache source components) plus `motion` (`<MotionConfig reducedMotion="user">`); removed WebGL2 `CursorGrid` in favour of lightweight CSS grid/glow backgrounds.
+- Phase 4: Used `window.location.assign(...)` on Supabase Auth login/signup/reset/logout boundary transitions to prevent Next.js 16 `<Activity>` / `proxy.ts` RSC prefetch 404s and clear cached private trees on sign-out.
 
 ### Pending Todos
-- Await explicit user approval of Phase 0 before starting Phase 1 (AI and Backend Engine).
+- Await explicit user approval of Phase 4 before starting Phase 5 (Security Hardening).
 
 ### Blockers/Concerns
-- None blocking Phase 0. Remote push is intentionally held pending user review/approval per Section 5.
+- None blocking Phase 4. Free-tier `gemini-3.5-flash` quota remains daily-capped; `gemini-3.5-flash-lite` responded 200 OK during Phase 4 live verification.
 
 ## Session Continuity
 
 Last session: 2026-12-12
-Stopped at: Phase 0 initialization verification
+Stopped at: Phase 4 completion verification
 Resume file: None

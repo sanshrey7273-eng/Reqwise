@@ -29,10 +29,10 @@
 - [x] **DASH-01**: Authenticated `/dashboard`, `/workspace/[id]`, `/settings` with real project search, rename, delete, reopen, actual stats, and guest mode preserved
 
 ### UI/UX & How To Use (Phase 4)
-- [ ] **UI-01**: Black-and-green SaaS design system (`#080909` background, `#16D364` primary green, `#F5B942` unclear, `#EF6464` missing) with Geist/Inter, shadcn/ui, React Bits, and Motion
-- [ ] **UI-02**: Complete landing page (`/`) with product preview, bento features, How It Works, target users, and footer
-- [ ] **UI-03**: Mandatory `/how-to-use` page with 5-step walkthrough, classification guide, sample output clearly labelled, and "Try This Example" populating real analysis input
-- [ ] **UI-04**: Responsive layout verified at 375px, 768px, 1024px, and 1440px with reduced-motion support
+- [x] **UI-01**: Black-and-green SaaS design system (`#080909` background, `#16D364` primary green, `#F5B942` unclear, `#EF6464` missing) with Geist/Inter, shadcn/ui, React Bits, and Motion
+- [x] **UI-02**: Complete landing page (`/`) with product preview, bento features, How It Works, target users, and footer
+- [x] **UI-03**: Mandatory `/how-to-use` page with 5-step walkthrough, classification guide, sample output clearly labelled, and "Try This Example" populating real analysis input
+- [x] **UI-04**: Responsive layout verified at 375px, 768px, 1024px, and 1440px with reduced-motion support
 
 ### Security, QA, Deployment & Docs (Phases 5–9)
 - [ ] **SEC-01**: Dedicated security audit: server-only secrets, cross-user RLS verification with 2 accounts, persistent serverless-safe rate limiting, prompt-injection hardening, CSP/security headers, and `/privacy` disclosure
@@ -54,7 +54,7 @@
 | AI-01 .. AI-04 | Phase 1 | Complete |
 | WORK-01 .. WORK-04 | Phase 2 | Complete |
 | DB-01, AUTH-01, DASH-01 | Phase 3 | Complete |
-| UI-01 .. UI-04 | Phase 4 | Pending |
+| UI-01 .. UI-04 | Phase 4 | Complete |
 | SEC-01 | Phase 5 | Pending |
 | QA-01 | Phase 6 | Pending |
 | DEP-01 | Phase 7 | Pending |

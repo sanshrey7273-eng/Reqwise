@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import { LogoutButton } from "@/components/auth/logout-button";
+import { ReqwiseLogo } from "@/components/brand/reqwise-logo";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 
 interface SettingsClientProps {
@@ -101,24 +102,25 @@ export function SettingsClient({
 
   return (
     <div className="min-h-screen bg-[#080909] text-[#F4F4F5]">
-      <header className="border-b border-[#272B29] bg-[#0E1010]">
-        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <header className="border-b border-[#272B29] bg-[#0E1010]/95 backdrop-blur-md">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
-            <Link
-              href="/dashboard"
-              className="text-base font-semibold tracking-tight text-[#F4F4F5] hover:text-[#16D364]"
-            >
-              Reqwise
-            </Link>
-            <span className="rounded border border-[#272B29] bg-[#141616] px-2 py-0.5 text-[11px] font-medium text-[#A1A1AA]">
+            <ReqwiseLogo href="/dashboard" size="sm" />
+            <span className="rounded-full border border-[#272B29] bg-[#141616] px-2.5 py-0.5 text-[11px] font-medium text-[#A1A1AA]">
               Account Settings
             </span>
           </div>
 
-          <nav className="flex items-center gap-2">
+          <nav className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/how-to-use"
+              className="inline-flex min-h-[34px] items-center rounded-full border border-[#272B29] bg-[#141616] px-3.5 py-1.5 text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F5]"
+            >
+              How to Use
+            </Link>
             <Link
               href="/dashboard"
-              className="inline-flex min-h-[34px] items-center rounded-lg border border-[#272B29] bg-[#141616] px-3 py-1.5 text-xs font-medium text-[#F4F4F5] hover:border-[#16D364]/50"
+              className="inline-flex min-h-[34px] items-center rounded-full border border-[#272B29] bg-[#141616] px-3.5 py-1.5 text-xs font-medium text-[#F4F4F5] hover:border-[#16D364]/50"
             >
               Back to Dashboard
             </Link>
@@ -129,16 +131,16 @@ export function SettingsClient({
 
       <main className="mx-auto max-w-2xl space-y-6 px-4 py-8 sm:px-6">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-[#F4F4F5]">
+          <h1 className="text-xl font-semibold tracking-tight text-[#F4F4F5] sm:text-2xl">
             Account Settings
           </h1>
-          <p className="mt-1 text-xs text-[#A1A1AA]">
+          <p className="mt-1 text-xs text-[#A1A1AA] sm:text-sm">
             Manage your profile name and account password.
           </p>
         </div>
 
         {/* Profile information */}
-        <section className="rounded-xl border border-[#272B29] bg-[#0E1010] p-5">
+        <section className="rounded-2xl border border-[#272B29] bg-[#0E1010] p-5 sm:p-6">
           <h2 className="text-sm font-semibold text-[#F4F4F5]">
             Profile Details
           </h2>

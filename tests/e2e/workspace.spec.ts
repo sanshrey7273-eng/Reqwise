@@ -160,7 +160,7 @@ test.describe("Phase 2 Analysis Workspace (Deterministic Mocked API)", () => {
 
     // Root link navigation
     await page.goto("/");
-    await page.getByRole("link", { name: "Open Analysis Workspace" }).click();
+    await page.getByRole("link", { name: "Analyse a Request" }).first().click();
     await expect(page).toHaveURL(/\/workspace\/new$/);
 
     // Dismiss & reopen How to Use guide
@@ -225,9 +225,9 @@ test.describe("Phase 2 Analysis Workspace (Deterministic Mocked API)", () => {
     });
 
     await page.getByRole("button", { name: "Retry Analysis" }).click();
-    await expect(page.getByRole("status")).toContainText(
-      "Analysing your client request"
-    );
+    await expect(
+      page.getByRole("region", { name: "Project request input" }).getByRole("status")
+    ).toContainText("Analysing your client request");
 
     // Results loaded
     await expect(
@@ -260,7 +260,9 @@ test.describe("Phase 2 Analysis Workspace (Deterministic Mocked API)", () => {
     await page.getByRole("tab", { name: "Project Brief" }).click();
     const overviewInput = page.getByLabel("Project Overview");
     await overviewInput.fill("Edited clothing overview");
-    await expect(page.getByText("Edited by you")).toBeVisible();
+    await expect(
+      page.getByRole("tabpanel", { name: "Project Brief" }).getByText("Edited by you")
+    ).toBeVisible();
 
     // Deliverables tab: toggle, add manual item, edit, remove
     await page.getByRole("tab", { name: /Deliverables/ }).click();

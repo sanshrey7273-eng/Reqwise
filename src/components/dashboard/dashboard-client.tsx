@@ -4,16 +4,21 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
+  BookOpen,
   Check,
   FolderOpen,
+  LayoutDashboard,
+  Menu,
   Pencil,
   Plus,
   Search,
   Settings,
+  ShieldCheck,
   Trash2,
   X,
 } from "lucide-react";
 import { LogoutButton } from "@/components/auth/logout-button";
+import { ReqwiseLogo } from "@/components/brand/reqwise-logo";
 import type { DashboardProjectSummary } from "@/lib/supabase/projects";
 import {
   deleteProjectViaApi,
@@ -42,6 +47,7 @@ export function DashboardClient({
   const [renameValue, setRenameValue] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -140,77 +146,183 @@ export function DashboardClient({
   const greetingName = fullName.trim() || email || "there";
 
   return (
-    <div className="min-h-screen bg-[#080909] text-[#F4F4F5]">
-      <header className="border-b border-[#272B29] bg-[#0E1010]">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-3">
-            <Link
-              href="/dashboard"
-              className="text-base font-semibold tracking-tight text-[#F4F4F5] hover:text-[#16D364]"
-            >
-              Reqwise
-            </Link>
-            <span className="rounded border border-[#272B29] bg-[#141616] px-2 py-0.5 text-[11px] font-medium text-[#A1A1AA]">
-              Dashboard
+    <div className="min-h-screen bg-[#080909] text-[#F4F4F5] lg:grid lg:grid-cols-[248px_1fr]">
+      {/* Desktop persistent sidebar */}
+      <aside className="hidden flex-col justify-between border-r border-[#272B29] bg-[#0E1010] p-5 lg:sticky lg:top-0 lg:flex lg:h-screen">
+        <div className="space-y-6">
+          <div className="flex items-center justify-between">
+            <ReqwiseLogo href="/dashboard" size="sm" />
+            <span className="rounded-full border border-[#272B29] bg-[#141616] px-2 py-0.5 text-[10px] font-medium text-[#A1A1AA]">
+              App
             </span>
           </div>
 
-          <nav className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/workspace/new"
+            className="flex min-h-[40px] w-full items-center justify-center gap-2 rounded-full bg-[#16D364] px-4 py-2 text-xs font-semibold text-[#080909] shadow-lg shadow-[#16D364]/15 transition-colors hover:bg-[#12B956]"
+          >
+            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+            New Analysis
+          </Link>
+
+          <nav aria-label="Dashboard navigation" className="space-y-1">
             <Link
-              href="/workspace/new"
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#16D364] px-3.5 py-1.5 text-xs font-semibold text-[#080909] hover:bg-[#12B956]"
+              href="/dashboard"
+              className="flex min-h-[38px] items-center gap-2.5 rounded-xl border border-[#16D364]/30 bg-[#075C32]/25 px-3 py-2 text-xs font-medium text-[#F4F4F5]"
             >
-              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-              New Analysis
+              <LayoutDashboard
+                className="h-4 w-4 text-[#16D364]"
+                aria-hidden="true"
+              />
+              Dashboard
+            </Link>
+            <Link
+              href="/how-to-use"
+              className="flex min-h-[38px] items-center gap-2.5 rounded-xl border border-transparent px-3 py-2 text-xs font-medium text-[#A1A1AA] transition-colors hover:border-[#272B29] hover:bg-[#141616] hover:text-[#F4F4F5]"
+            >
+              <BookOpen className="h-4 w-4" aria-hidden="true" />
+              How to Use
             </Link>
             <Link
               href="/settings"
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#272B29] bg-[#141616] px-3 py-1.5 text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F5]"
+              className="flex min-h-[38px] items-center gap-2.5 rounded-xl border border-transparent px-3 py-2 text-xs font-medium text-[#A1A1AA] transition-colors hover:border-[#272B29] hover:bg-[#141616] hover:text-[#F4F4F5]"
             >
-              <Settings className="h-3.5 w-3.5" aria-hidden="true" />
+              <Settings className="h-4 w-4" aria-hidden="true" />
               Settings
             </Link>
-            <LogoutButton />
+            <Link
+              href="/privacy"
+              className="flex min-h-[38px] items-center gap-2.5 rounded-xl border border-transparent px-3 py-2 text-xs font-medium text-[#A1A1AA] transition-colors hover:border-[#272B29] hover:bg-[#141616] hover:text-[#F4F4F5]"
+            >
+              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+              Privacy
+            </Link>
           </nav>
         </div>
-      </header>
 
-      <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h1 className="text-xl font-semibold tracking-tight text-[#F4F4F5] sm:text-2xl">
-              Welcome back, {greetingName}
-            </h1>
-            <p className="mt-0.5 text-xs text-[#A1A1AA]">
-              Manage your saved requirement analyses, briefs, and open client
-              clarifications.
+        <div className="space-y-3 border-t border-[#272B29] pt-4">
+          <div className="min-w-0 rounded-xl border border-[#272B29] bg-[#141616] p-3">
+            <p className="truncate text-xs font-medium text-[#F4F4F5]">
+              {greetingName}
             </p>
+            {email && (
+              <p className="mt-0.5 truncate text-[11px] text-[#71717A]">
+                {email}
+              </p>
+            )}
+          </div>
+          <div className="flex items-center justify-between">
+            <LogoutButton />
           </div>
         </div>
+      </aside>
 
-        {/* Real database-derived summary stats */}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div className="rounded-xl border border-[#272B29] bg-[#0E1010] p-4">
-            <p className="text-xs text-[#A1A1AA]">Saved Projects</p>
-            <p className="mt-1 text-2xl font-semibold text-[#F4F4F5]">
-              {projects.length}
-            </p>
+      <div className="min-w-0">
+        {/* Mobile header */}
+        <header className="border-b border-[#272B29] bg-[#0E1010] lg:hidden">
+          <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+            <div className="flex items-center gap-2.5">
+              <ReqwiseLogo href="/dashboard" size="sm" />
+              <span className="rounded-full border border-[#272B29] bg-[#141616] px-2 py-0.5 text-[11px] font-medium text-[#A1A1AA]">
+                Dashboard
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <Link
+                href="/workspace/new"
+                className="inline-flex min-h-[34px] items-center gap-1 rounded-full bg-[#16D364] px-3 py-1.5 text-xs font-semibold text-[#080909] hover:bg-[#12B956]"
+              >
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                New Analysis
+              </Link>
+              <button
+                type="button"
+                aria-expanded={mobileNavOpen}
+                aria-label="Toggle dashboard navigation"
+                onClick={() => setMobileNavOpen((prev) => !prev)}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#272B29] bg-[#141616] text-[#F4F4F5]"
+              >
+                {mobileNavOpen ? (
+                  <X className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Menu className="h-4 w-4" aria-hidden="true" />
+                )}
+              </button>
+            </div>
           </div>
-          <div className="rounded-xl border border-[#16D364]/30 bg-[#0E1010] p-4">
-            <p className="text-xs text-[#16D364]">Confirmed Requirements</p>
-            <p className="mt-1 text-2xl font-semibold text-[#F4F4F5]">
-              {totalConfirmed}
-            </p>
+
+          {mobileNavOpen && (
+            <nav
+              aria-label="Mobile dashboard navigation"
+              className="space-y-2 border-t border-[#272B29] bg-[#080909] px-4 py-3 sm:px-6"
+            >
+              <div className="flex flex-wrap items-center gap-2">
+                <Link
+                  href="/how-to-use"
+                  onClick={() => setMobileNavOpen(false)}
+                  className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-[#272B29] bg-[#141616] px-3 py-1.5 text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F5]"
+                >
+                  <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                  How to Use
+                </Link>
+                <Link
+                  href="/settings"
+                  onClick={() => setMobileNavOpen(false)}
+                  className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-[#272B29] bg-[#141616] px-3 py-1.5 text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F5]"
+                >
+                  <Settings className="h-3.5 w-3.5" aria-hidden="true" />
+                  Settings
+                </Link>
+                <LogoutButton />
+              </div>
+            </nav>
+          )}
+        </header>
+
+        <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 lg:py-8">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <h1 className="text-xl font-semibold tracking-tight text-[#F4F4F5] sm:text-2xl">
+                Welcome back, {greetingName}
+              </h1>
+              <p className="mt-0.5 text-xs text-[#A1A1AA] sm:text-sm">
+                Manage your saved requirement analyses, project briefs, and open
+                client clarifications.
+              </p>
+            </div>
+            <Link
+              href="/workspace/new"
+              className="hidden min-h-[38px] items-center gap-1.5 rounded-full border border-[#272B29] bg-[#141616] px-4 py-1.5 text-xs font-medium text-[#F4F4F5] transition-colors hover:border-[#16D364]/50 hover:text-[#16D364] lg:inline-flex"
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+              Analyse New Request
+            </Link>
           </div>
-          <div className="rounded-xl border border-[#F5B942]/30 bg-[#0E1010] p-4">
-            <p className="text-xs text-[#F5B942]">
-              Open Items (Unclear + Missing)
-            </p>
-            <p className="mt-1 text-2xl font-semibold text-[#F4F4F5]">
-              {totalOpen}
-            </p>
+
+          {/* Real database-derived summary stats */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="rounded-2xl border border-[#272B29] bg-[#0E1010] p-4 sm:p-5">
+              <p className="text-xs text-[#A1A1AA]">Saved Projects</p>
+              <p className="mt-1.5 text-2xl font-semibold text-[#F4F4F5]">
+                {projects.length}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-[#16D364]/30 bg-[#0E1010] p-4 sm:p-5">
+              <p className="text-xs text-[#16D364]">Confirmed Requirements</p>
+              <p className="mt-1.5 text-2xl font-semibold text-[#F4F4F5]">
+                {totalConfirmed}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-[#F5B942]/30 bg-[#0E1010] p-4 sm:p-5">
+              <p className="text-xs text-[#F5B942]">
+                Open Items (Unclear + Missing)
+              </p>
+              <p className="mt-1.5 text-2xl font-semibold text-[#F4F4F5]">
+                {totalOpen}
+              </p>
+            </div>
           </div>
-        </div>
 
         {actionError && (
           <div
@@ -407,7 +519,7 @@ export function DashboardClient({
 
                       <Link
                         href={`/workspace/${project.id}`}
-                        className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg bg-[#16D364] px-3.5 py-1.5 text-xs font-semibold text-[#080909] hover:bg-[#12B956]"
+                        className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full bg-[#16D364] px-4 py-1.5 text-xs font-semibold text-[#080909] hover:bg-[#12B956]"
                       >
                         <FolderOpen className="h-3.5 w-3.5" aria-hidden="true" />
                         Open Project
@@ -419,7 +531,8 @@ export function DashboardClient({
             })}
           </ul>
         )}
-      </main>
+        </main>
+      </div>
     </div>
   );
 }

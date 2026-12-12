@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { AlertCircle, Eye, EyeOff, Loader2 } from "lucide-react";
 import { sanitizeRedirectPath } from "@/lib/security/redirects";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
@@ -15,7 +15,6 @@ const URL_ERROR_MESSAGES: Record<string, string> = {
 };
 
 export function LoginForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const nextPath = sanitizeRedirectPath(
     searchParams.get("next"),
@@ -54,8 +53,7 @@ export function LoginForm() {
         return;
       }
 
-      router.push(nextPath);
-      router.refresh();
+      window.location.assign(nextPath);
     } catch {
       setErrorMessage("Unable to sign in right now. Please try again.");
     } finally {
