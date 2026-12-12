@@ -16,13 +16,13 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-12)
 
 **Core value:** Separate explicitly Confirmed requirements from Unclear wording and Missing decisions with verified source evidence, never converting assumptions into facts.
-**Current focus:** Phase 4 — Premium UI/UX and How To Use (Complete, awaiting approval for Phase 5)
+**Current focus:** Phase 4.1 — Analysis Accuracy and Client Clarification Excel Export (Complete, awaiting approval for Phase 5)
 
 ## Current Position
 
-Phase: 4 of 9 (Premium UI/UX and How To Use)
+Phase: 4.1 (Analysis Accuracy and Client Clarification Excel Export)
 Status: Complete (awaiting explicit user approval before starting Phase 5)
-Last activity: 2026-12-12 — Implemented Pinterest black-and-green design system, React Bits (BlurText, SpotlightCard), Motion reveals, custom Reqwise SVG logo/favicon, landing page (/), interactive /how-to-use guide + zero-quota explorer, /privacy disclosure, split-screen auth shell, sidebar /dashboard shell, refined workspace/settings UI, fixed Next.js 16 post-auth RSC transition 404, and passed all unit, E2E, build, and live browser QA checks.
+Last activity: 2026-12-12 — Refined Gemini prompt, ambiguity relative-date rules, domain-aware missing detector, partial-preference Brief preservation, client-friendly question prioritization, deterministic consistency reviewer, "Source-backed" verification wording, and 5-sheet OOXML Excel export (`exceljs@4.4.0` via `POST /api/export/excel`), verified on live coffee roastery request and 15-case evaluation dataset.
 
 ## Accumulated Context
 
@@ -37,9 +37,10 @@ Last activity: 2026-12-12 — Implemented Pinterest black-and-green design syste
 - Phase 3: Switched `.env.local` `GEMINI_MODEL` to `gemini-3.5-flash-lite` after `gemini-3.5-flash` exhausted its 20 RPD free-tier quota during repeated live QA runs.
 - Phase 4: Adopted React Bits `BlurText` + `SpotlightCard` (`@react-bits` shadcn registry, MIT/Apache source components) plus `motion` (`<MotionConfig reducedMotion="user">`); removed WebGL2 `CursorGrid` in favour of lightweight CSS grid/glow backgrounds.
 - Phase 4: Used `window.location.assign(...)` on Supabase Auth login/signup/reset/logout boundary transitions to prevent Next.js 16 `<Activity>` / `proxy.ts` RSC prefetch 404s and clear cached private trees on sign-out.
+- Phase 4.1: Implemented server-side OOXML `.xlsx` generation (`POST /api/export/excel` using `exceljs@4.4.0` in-memory `writeBuffer()` with Zod validation, formula injection neutralization, and `Cache-Control: private, no-store`) to export live workspace edits for both guests and authenticated users without client bundle bloat or unzipper extraction paths.
 
 ### Pending Todos
-- Await explicit user approval of Phase 4 before starting Phase 5 (Security Hardening).
+- Await explicit user approval of Phase 4.1 before starting Phase 5 (Security Hardening).
 
 ### Blockers/Concerns
 - None blocking Phase 4. Free-tier `gemini-3.5-flash` quota remains daily-capped; `gemini-3.5-flash-lite` responded 200 OK during Phase 4 live verification.

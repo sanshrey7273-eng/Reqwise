@@ -30,6 +30,15 @@ const MEDIUM_CATEGORIES = new Set<Requirement["category"]>([
 export function inferQuestionPriority(
   req: Requirement
 ): ClarificationPriority {
+  if (
+    req.id.startsWith("missing-inventory") ||
+    req.id.startsWith("missing-mobile-notifications")
+  ) {
+    return "MEDIUM";
+  }
+  if (req.id.startsWith("missing-mobile-platforms")) {
+    return "HIGH";
+  }
   if (HIGH_CATEGORIES.has(req.category)) return "HIGH";
   if (MEDIUM_CATEGORIES.has(req.category)) return "MEDIUM";
   return "LOW";
@@ -39,45 +48,98 @@ function buildFallbackQuestion(req: Requirement): {
   question: string;
   reason: string;
 } {
+  if (req.id.startsWith("missing-product-variations")) {
+    return {
+      question:
+        "Will your products be offered in different sizes, weights, flavours, or other selectable options?",
+      reason:
+        "Determines catalog pricing, option selectors, and checkout scope.",
+    };
+  }
+  if (req.id.startsWith("missing-shipping-fulfilment")) {
+    return {
+      question:
+        "Will customers receive their orders through shipping, local pickup, or both?",
+      reason:
+        "Defines delivery address flows, shipping rate rules, and checkout steps.",
+    };
+  }
+  if (req.id.startsWith("missing-inventory")) {
+    return {
+      question:
+        "Is stock-level or inventory tracking needed for your products?",
+      reason:
+        "Optional capability that avoids overselling if stock limits exist.",
+    };
+  }
+  if (req.id.startsWith("missing-tax-refund")) {
+    return {
+      question:
+        "What sales tax rules and order return/refund policy should apply at checkout?",
+      reason:
+        "Ensures payment configuration and customer policies match your business rules.",
+    };
+  }
+  if (req.id.startsWith("missing-mobile-platforms")) {
+    return {
+      question: "Should the mobile app support iOS, Android, or both platforms?",
+      reason:
+        "Materially determines engineering stack, build timeline, and store release scope.",
+    };
+  }
+  if (req.id.startsWith("missing-mobile-notifications")) {
+    return {
+      question:
+        "Do users need push notifications, SMS alerts, or email reminders?",
+      reason:
+        "Clarifies optional notification integrations before scheduling builds.",
+    };
+  }
+
   switch (req.category) {
     case "pages":
       return {
-        question: "Which specific pages or screens must be included in the initial release?",
+        question:
+          "Which specific pages or screens should be included in the initial release?",
         reason: "Defines core build scope and navigation structure.",
       };
     case "timeline":
       return {
         question: req.evidenceQuote
-          ? `What exact target date or timeframe do you mean by "${req.evidenceQuote}"?`
-          : "What is the target launch date or expected delivery timeline?",
+          ? `What exact calendar date or target deadline do you mean by "${req.evidenceQuote}"?`
+          : "What is your target launch date or expected delivery timeline?",
         reason: "Sets a concrete delivery schedule and milestone plan.",
       };
     case "content_ownership":
       return {
-        question: "Who will provide the text copy, images, and branding assets?",
-        reason: "Prevents delivery delays waiting on content or media assets.",
+        question:
+          "Who will provide the written copy, photos, product details, and branding assets?",
+        reason:
+          "Prevents launch delays waiting on text, photography, or product data.",
       };
     case "responsibilities":
       return {
-        question: "Who will handle domain setup, hosting/deployment, and post-launch maintenance?",
+        question:
+          "Who will manage domain setup, hosting/deployment, and ongoing updates after launch?",
         reason: "Clarifies operational ownership before project kickoff.",
       };
     case "acceptance_criteria":
       return {
-        question: "What specific criteria or sign-off checks will define the project as complete?",
-        reason: "Establishes a shared definition of done.",
+        question:
+          "What specific checks or outcomes need to work before you consider the project finished?",
+        reason: "Establishes a shared, testable definition of done.",
       };
     case "design":
       return {
         question: req.evidenceQuote
-          ? `What visual style, layout references, or brand colours match "${req.evidenceQuote}"?`
-          : "Do you have brand guidelines or reference examples for the visual design?",
-        reason: "Aligns visual direction before design and UI work begins.",
+          ? `Do you have example sites, brand colours, or layout references matching "${req.evidenceQuote}"?`
+          : "Do you have existing brand guidelines or visual examples you like?",
+        reason: "Aligns look and feel before design and UI work begins.",
       };
     default:
       return {
-        question: `Could you clarify the exact requirements for "${req.title}"?`,
-        reason: "Resolves ambiguity before implementation starts.",
+        question: `Could you clarify what you expect for "${req.title}"?`,
+        reason: "Resolves scope ambiguity before implementation starts.",
       };
   }
 }
@@ -86,14 +148,28 @@ function normalizeQuestionSignature(text: string): string {
   return text
     .toLowerCase()
     .replace(/[^a-z0-9\s]/g, " ")
-    .replace(/\b(what|which|who|how|could|you|clarify|please|the|is|are|for|will|be|to|do|we)\b/g, " ")
+    .replace(
+      /\b(what|which|who|how|could|would|you|clarify|please|the|is|are|for|will|be|to|do|does|we|your|or|and|should|have)\b/g,
+      " "
+    )
     .replace(/\s+/g, " ")
     .trim();
 }
 
+function effectivePriority(
+  modelPriority: ClarificationPriority | undefined,
+  req: Requirement
+): ClarificationPriority {
+  const inferred = inferQuestionPriority(req);
+  if (!modelPriority) return inferred;
+  // Never allow high-impact scope/timeline/acceptance/pages blockers to drop to LOW
+  if (inferred === "HIGH" && modelPriority === "LOW") return "HIGH";
+  return modelPriority;
+}
+
 /**
- * Produces deduplicated, prioritised client questions strictly for unresolved
- * (unclear or missing) requirements.
+ * Produces deduplicated, client-friendly, prioritised questions strictly for
+ * unresolved (unclear or missing) requirements.
  */
 export function prioritizeClarificationQuestions(
   requirements: Requirement[],
@@ -110,7 +186,6 @@ export function prioritizeClarificationQuestions(
   const coveredReqIds = new Set<string>();
   const seenSignatures = new Set<string>();
 
-  // 1. Validate and normalize model questions that target unresolved requirements.
   for (const raw of rawQuestions) {
     const targetReq = unresolvedById.get(raw.requirementId);
     if (!targetReq) continue;
@@ -129,13 +204,12 @@ export function prioritizeClarificationQuestions(
       id: raw.id || `q-${questions.length + 1}`,
       requirementId: targetReq.id,
       question: cleanQuestion,
-      priority: raw.priority || inferQuestionPriority(targetReq),
-      reason: raw.reason.trim() || "Clarifies an unresolved project requirement.",
+      priority: effectivePriority(raw.priority, targetReq),
+      reason:
+        raw.reason.trim() || "Clarifies an unresolved project requirement.",
     });
   }
 
-  // 2. Ensure every unresolved requirement (including rule-detected unclear/missing items)
-  // has one concise clarification question unless a very similar question already exists.
   for (const req of unresolvedById.values()) {
     if (coveredReqIds.has(req.id)) continue;
 

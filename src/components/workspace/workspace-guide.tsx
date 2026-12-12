@@ -10,11 +10,11 @@ interface WorkspaceGuideProps {
 
 const GUIDE_STEPS = [
   "Paste a client chat/email request or select one of the built-in examples.",
-  "Click Analyse Request to run AI extraction and deterministic evidence checks.",
+  "Click Analyse Request to extract structured items and source evidence offsets.",
   "Review Confirmed, Unclear, and Missing requirements alongside analysis warnings.",
-  "Click any evidence quote to locate and highlight the exact phrase in the original text.",
+  "Click any evidence quote to highlight the exact phrase in the original text.",
   "Edit the Project Brief, Deliverables Checklist, and Client Questions as needed.",
-  "Copy formatted outputs (Brief, Checklist, Questions, or Copy All) for your client.",
+  "Click Export Excel for an offline Client Clarification workbook or Copy outputs directly.",
 ];
 
 export function WorkspaceGuide({

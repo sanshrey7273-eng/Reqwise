@@ -6,6 +6,7 @@ import {
 import { generateDeliverablesChecklist } from "@/lib/formatters/checklist-generator";
 import { prioritizeClarificationQuestions } from "@/lib/formatters/question-prioritizer";
 import { AnalysisResultSchema } from "@/lib/validation/analysis-schema";
+import { reviewAnalysisConsistency } from "@/lib/verification/consistency-reviewer";
 import { validateAndVerifyRequirements } from "@/lib/verification/requirement-validator";
 import type {
   AnalysisResult,
@@ -26,7 +27,7 @@ export interface AnalyzeRequestOptions {
 /**
  * Pure orchestration pipeline: runs AI extraction via the supplied provider,
  * applies deterministic evidence verification, ambiguity/exclusion/missing checks,
- * builds validated brief/deliverables/questions, and enforces the final Zod contract.
+ * consistency review, builds validated brief/deliverables/questions, and enforces the final Zod contract.
  */
 export async function runAnalysisPipeline(
   originalRequest: string,
@@ -49,27 +50,35 @@ export async function runAnalysisPipeline(
     raw.requirements
   );
 
-  const deliverables = generateDeliverablesChecklist(
+  const initialDeliverables = generateDeliverablesChecklist(
     originalRequest,
     verification.requirements,
     raw.deliverables
   );
 
-  const clarificationQuestions = prioritizeClarificationQuestions(
+  const initialQuestions = prioritizeClarificationQuestions(
     verification.requirements,
     raw.clarificationQuestions
   );
 
-  const brief = generateProjectBrief(projectTitle, verification.requirements);
+  const consistency = reviewAnalysisConsistency({
+    originalRequest,
+    requirements: verification.requirements,
+    deliverables: initialDeliverables,
+    clarificationQuestions: initialQuestions,
+  });
+
+  const brief = generateProjectBrief(projectTitle, consistency.requirements);
   const projectSummary = buildVerifiedProjectSummary(
     projectTitle,
-    verification.requirements
+    consistency.requirements
   );
-  const summaryCounts = computeSummaryCounts(verification.requirements);
+  const summaryCounts = computeSummaryCounts(consistency.requirements);
 
   const warnings = [
     ...(options.initialWarnings ?? []),
     ...verification.warnings,
+    ...consistency.warnings,
     ...(raw.modelWarnings ?? []),
   ].filter((w, index, arr) => w.trim().length > 0 && arr.indexOf(w) === index);
 
@@ -77,10 +86,10 @@ export async function runAnalysisPipeline(
     projectTitle,
     projectSummary,
     originalRequest,
-    requirements: verification.requirements,
+    requirements: consistency.requirements,
     brief,
-    deliverables,
-    clarificationQuestions,
+    deliverables: consistency.deliverables,
+    clarificationQuestions: consistency.clarificationQuestions,
     analysisWarnings: warnings,
     summaryCounts,
   };

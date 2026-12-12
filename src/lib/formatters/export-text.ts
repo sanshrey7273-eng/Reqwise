@@ -70,8 +70,8 @@ export function formatChecklistForCopy(
       item.source === "manual"
         ? "[Manual item]"
         : item.isEdited
-          ? "[AI-verified, edited]"
-          : "[AI-verified]";
+          ? "[Source-backed, edited]"
+          : "[Source-backed]";
     lines.push(`${check} ${item.title} ${originTag}`);
   }
 

@@ -28,6 +28,68 @@ function collectConfirmedLines(
   );
 }
 
+function buildDesignRequirementLines(reqs: Requirement[]): string[] {
+  const lines: string[] = [];
+  for (const r of reqs) {
+    if (r.category !== "design") continue;
+    if (r.status === "confirmed") {
+      lines.push(`${r.title}: ${r.description}`);
+    } else if (r.status === "unclear") {
+      const pref = (r.evidenceQuote ?? r.title).trim();
+      lines.push(
+        `The client prefers "${pref}". Specific design references and visual guidelines are to be confirmed.`
+      );
+    }
+  }
+  return lines.length > 0 ? lines : [TO_BE_CONFIRMED];
+}
+
+function buildTimelineSummary(reqs: Requirement[]): string {
+  const confirmed = reqs.filter(
+    (r) => r.status === "confirmed" && r.category === "timeline"
+  );
+  if (confirmed.length > 0) {
+    return confirmed.map((r) => `${r.title}: ${r.description}`).join(" ");
+  }
+
+  const unclear = reqs.filter(
+    (r) => r.status === "unclear" && r.category === "timeline"
+  );
+  if (unclear.length > 0) {
+    const prefs = unclear
+      .map((r) => `"${(r.evidenceQuote ?? r.title).trim()}"`)
+      .join(", ");
+    return `The client indicated ${prefs}. The exact launch date is to be confirmed.`;
+  }
+
+  return TO_BE_CONFIRMED;
+}
+
+function buildConstraintLines(reqs: Requirement[]): string[] {
+  const lines: string[] = [];
+  for (const r of reqs) {
+    if (
+      r.category !== "exclusions" &&
+      r.category !== "constraints" &&
+      r.category !== "budget"
+    ) {
+      continue;
+    }
+    if (r.status === "confirmed") {
+      lines.push(
+        r.category === "exclusions"
+          ? `Excluded — ${r.title}`
+          : `${r.title}: ${r.description}`
+      );
+    } else if (r.status === "unclear") {
+      lines.push(
+        `${r.title}: ${r.description} (Exact constraint details to be confirmed.)`
+      );
+    }
+  }
+  return lines.length > 0 ? lines : [TO_BE_CONFIRMED];
+}
+
 export function computeSummaryCounts(requirements: Requirement[]): SummaryCounts {
   let confirmed = 0;
   let unclear = 0;
@@ -58,7 +120,7 @@ export function buildVerifiedProjectSummary(
     .map((r) => r.title);
 
   if (confirmedItems.length === 0) {
-    return `${projectTitle}: 0 confirmed requirements verified from source text; ${counts.unclear} unclear and ${counts.missing} missing decisions require clarification.`;
+    return `${projectTitle}: 0 confirmed requirements extracted from source text; ${counts.unclear} unclear and ${counts.missing} missing decisions require clarification.`;
   }
 
   return `${projectTitle}: ${counts.confirmed} confirmed (${confirmedItems.join(", ")}), ${counts.unclear} unclear, and ${counts.missing} missing decisions identified from the request.`;
@@ -66,7 +128,8 @@ export function buildVerifiedProjectSummary(
 
 /**
  * Generates an evidence-backed ProjectBrief strictly from validated requirements.
- * Never introduces unverified model claims; unresolved fields default to "To be confirmed".
+ * Preserves partially supplied client preferences marked "to be confirmed" and
+ * defaults truly omitted fields to "To be confirmed" without inventing facts.
  */
 export function generateProjectBrief(
   projectTitle: string,
@@ -100,15 +163,10 @@ export function generateProjectBrief(
     "features",
   ]);
 
-  const designRequirements = collectConfirmedLines(requirements, ["design"]);
+  const designRequirements = buildDesignRequirementLines(requirements);
+  const constraintsAndExclusions = buildConstraintLines(requirements);
+  const timeline = buildTimelineSummary(requirements);
 
-  const constraintsAndExclusions = collectConfirmedLines(requirements, [
-    "exclusions",
-    "constraints",
-    "budget",
-  ]);
-
-  const timeline = joinConfirmedDescriptions(requirements, ["timeline"]);
   const responsibilities = joinConfirmedDescriptions(requirements, [
     "responsibilities",
   ]);

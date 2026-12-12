@@ -302,6 +302,17 @@ test.describe("Phase 2 Analysis Workspace (Deterministic Mocked API)", () => {
     expect(clipboardText).toContain("Edited clothing overview");
     expect(clipboardText).toContain("Client kickoff call [Manual item]");
 
+    // Export Excel downloads a genuine .xlsx workbook reflecting edits
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      page.getByRole("button", { name: "Export Excel" }).click(),
+    ]);
+    expect(download.suggestedFilename()).toBe(
+      "Reqwise_Clothing_Website_Client_Clarification.xlsx"
+    );
+    const downloadedPath = await download.path();
+    expect(downloadedPath).toBeTruthy();
+
     // Starting a New Analysis asks confirmation when unsaved edits exist
     await page.getByRole("button", { name: "New Analysis" }).click();
     await expect(page.getByText("Discard unsaved edits?")).toBeVisible();

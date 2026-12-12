@@ -171,7 +171,7 @@ describe("export-text formatters & sample requests", () => {
         source: "manual",
       },
     ]);
-    expect(checklistText).toContain("[x] Build core site [AI-verified]");
+    expect(checklistText).toContain("[x] Build core site [Source-backed]");
     expect(checklistText).toContain("[ ] Client kickoff call [Manual item]");
 
     const questionsText = formatQuestionsForCopy("Test Site", [

@@ -45,13 +45,13 @@ const GUIDE_STEPS = [
   },
   {
     number: "05",
-    title: "Refine Your Outputs",
-    body: "Edit the Project Brief sections (manual edits are badged separately), check off or add Deliverables, and edit or copy prioritised Client Questions (HIGH, MEDIUM, LOW).",
+    title: "Refine Outputs & Export Excel",
+    body: "Edit Project Brief sections (manual edits are badged), manage Deliverables, adjust Client Questions, and click Export Excel to download a client-friendly clarification workbook reflecting your edits.",
   },
   {
     number: "06",
-    title: "Save or Share",
-    body: "Guest users can analyse, edit, and copy everything without creating an account (unsaved guest work clears on refresh). Signed-in users can save projects to Supabase and reopen them from the Dashboard.",
+    title: "Share Offline Workbook & Finalise Scope",
+    body: "Send the exported .xlsx file to your client to fill the yellow response cells and return it before development starts. Uploading completed workbooks for automated resolution is a planned future capability (Round 2 uses offline review).",
   },
 ];
 
