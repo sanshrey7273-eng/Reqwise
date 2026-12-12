@@ -16,13 +16,13 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-12)
 
 **Core value:** Separate explicitly Confirmed requirements from Unclear wording and Missing decisions with verified source evidence, never converting assumptions into facts.
-**Current focus:** Phase 4.1 — Analysis Accuracy and Client Clarification Excel Export (Complete, awaiting approval for Phase 5)
+**Current focus:** Phase 4.2 — Simple and Professional Excel Formatting (Complete, awaiting approval for Phase 5)
 
 ## Current Position
 
-Phase: 4.1 (Analysis Accuracy and Client Clarification Excel Export)
+Phase: 4.2 (Simple and Professional Excel Formatting)
 Status: Complete (awaiting explicit user approval before starting Phase 5)
-Last activity: 2026-12-12 — Refined Gemini prompt, ambiguity relative-date rules, domain-aware missing detector, partial-preference Brief preservation, client-friendly question prioritization, deterministic consistency reviewer, "Source-backed" verification wording, and 5-sheet OOXML Excel export (`exceljs@4.4.0` via `POST /api/export/excel`), verified on live coffee roastery request and 15-case evaluation dataset.
+Last activity: 2026-12-12 — Simplified 5-sheet Excel layout (`#075C32` titles, `#107C41` headers, `#F8FAFC` zebra rows, `#FEF9C3` unlocked editable fields, Calibri 20/14/11pt, hidden gridlines & print setup), narrowed `Client Clarifications` to 4 visible cols (`Priority`, `Question`, `Your Answer`, `Status`) as the active sheet on open, moved internal IDs/evidence to locked hidden metadata columns synced with AutoFilter, enabled OOXML worksheet protection, and verified via ExcelJS + Python `openpyxl`.
 
 ## Accumulated Context
 
@@ -38,9 +38,10 @@ Last activity: 2026-12-12 — Refined Gemini prompt, ambiguity relative-date rul
 - Phase 4: Adopted React Bits `BlurText` + `SpotlightCard` (`@react-bits` shadcn registry, MIT/Apache source components) plus `motion` (`<MotionConfig reducedMotion="user">`); removed WebGL2 `CursorGrid` in favour of lightweight CSS grid/glow backgrounds.
 - Phase 4: Used `window.location.assign(...)` on Supabase Auth login/signup/reset/logout boundary transitions to prevent Next.js 16 `<Activity>` / `proxy.ts` RSC prefetch 404s and clear cached private trees on sign-out.
 - Phase 4.1: Implemented server-side OOXML `.xlsx` generation (`POST /api/export/excel` using `exceljs@4.4.0` in-memory `writeBuffer()` with Zod validation, formula injection neutralization, and `Cache-Control: private, no-store`) to export live workspace edits for both guests and authenticated users without client bundle bloat or unzipper extraction paths.
+- Phase 4.2: Simplified visible sheets (`Client Clarifications` 4-column active sheet, `Confirmed Requirements` 3 visible cols, `Deliverables Checklist` 3 visible cols), locked reference cells & hidden metadata via OOXML worksheet protection while leaving answer/status/notes cells unlocked with functional dropdowns and AutoFilter/sort support.
 
 ### Pending Todos
-- Await explicit user approval of Phase 4.1 before starting Phase 5 (Security Hardening).
+- Await explicit user approval of Phase 4.2 before starting Phase 5 (Security Hardening).
 
 ### Blockers/Concerns
 - None blocking Phase 4. Free-tier `gemini-3.5-flash` quota remains daily-capped; `gemini-3.5-flash-lite` responded 200 OK during Phase 4 live verification.

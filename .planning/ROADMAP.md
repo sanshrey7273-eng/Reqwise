@@ -12,6 +12,7 @@ Reqwise is built strictly phase-by-phase from foundation through verified AI ana
 - [x] **Phase 3: Supabase, Authentication and Persistence** - Create PostgreSQL migrations with RLS, Supabase SSR auth flows, `/dashboard`, `/workspace/[id]`, and `/settings`
 - [x] **Phase 4: Premium UI/UX and How To Use** - Apply Pinterest black-and-green design direction with React Bits & Motion, complete `/`, `/how-to-use`, `/privacy`, and responsive checks
 - [x] **Phase 4.1: Analysis Accuracy & Client Clarification Excel Export** - Refine Gemini prompt, domain missing detector, partial-preference brief preservation, consistency review, terminology, and 5-sheet `exceljs` export (`POST /api/export/excel`)
+- [x] **Phase 4.2: Simple & Professional Excel Formatting** - Simplify 5-sheet client/engineer Excel experience, set `Client Clarifications` as active tab, hide protected metadata, enable OOXML protection & print formatting
 - [ ] **Phase 5: Security Hardening** - Audit secrets, verify cross-user RLS with two accounts, implement persistent serverless rate limiting, security headers, and privacy controls
 - [ ] **Phase 6: Complete Testing and Quality Assurance** - Run Vitest unit suite, real Gemini/Supabase integration tests, Playwright E2E, WCAG 2.2 AA and multi-viewport visual verification
 - [ ] **Phase 7: Production Deployment** - Audit repo, deploy unified Next.js app to Vercel, configure production env vars & Supabase URLs, verify live site
@@ -28,6 +29,7 @@ Reqwise is built strictly phase-by-phase from foundation through verified AI ana
 | 3. Supabase, Authentication and Persistence | Complete | 2026-12-12 |
 | 4. Premium UI/UX and How To Use | Complete | 2026-12-12 |
 | 4.1. Analysis Accuracy & Excel Export | Complete | 2026-12-12 |
+| 4.2. Simple & Professional Excel Formatting | Complete | 2026-12-12 |
 | 5. Security Hardening | Not started | - |
 | 6. Complete Testing and Quality Assurance | Not started | - |
 | 7. Production Deployment | Not started | - |

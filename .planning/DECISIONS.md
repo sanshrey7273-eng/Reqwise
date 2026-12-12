@@ -32,3 +32,10 @@
 |----|----------|-----------|--------|
 | DEC-012 | Generate OOXML `.xlsx` workbooks server-side (`POST /api/export/excel` via `exceljs@4.4.0` in-memory `writeBuffer()`) | Supports both guest and authenticated live edits without inflating the client bundle or invoking `exceljs`'s `unzipper` extraction path (`GHSA-2756-j7rr-9464`). | Active |
 | DEC-013 | Replace deterministic post-check contradictions with `reviewAnalysisConsistency()` instead of an extra LLM pass | Avoids doubling latency and Gemini free-tier quota consumption while catching duplicate missing items, exclusion leaks, and invalid links. | Active |
+
+## Phase 4.2 — Simple and Professional Excel Formatting
+
+| ID | Decision | Rationale | Status |
+|----|----------|-----------|--------|
+| DEC-014 | Place stable IDs/evidence on locked hidden columns inside the AutoFilter range (`A2:I...`, `A2:E...`, `A2:F...`) | Keeps visible client/engineer tables clean (4/3/3 cols) while keeping hidden metadata aligned when filtering or sorting rows. | Active |
+| DEC-015 | Enable OOXML worksheet protection (`selectLockedCells`, `selectUnlockedCells`, `autoFilter`, `sort`, `formatRows`) with unlocked yellow editable/dropdown cells | Prevents accidental edits to questions, evidence, and IDs while keeping client answers, dropdowns, copying, and filtering functional. | Active |
