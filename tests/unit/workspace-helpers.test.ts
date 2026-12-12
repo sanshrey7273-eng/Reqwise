@@ -7,6 +7,10 @@ import {
   formatQuestionsForCopy,
 } from "@/lib/formatters/export-text";
 import { buildEvidenceSegments } from "@/lib/workspace/evidence-segments";
+import {
+  ILLUSTRATIVE_EXAMPLE_REQUEST,
+  ILLUSTRATIVE_SAMPLE_ANALYSIS,
+} from "@/lib/workspace/illustrative-sample";
 import type { AnalysisResult, Requirement } from "@/types/analysis";
 
 describe("evidence-segments", () => {
@@ -200,6 +204,54 @@ describe("export-text formatters & sample requests", () => {
     for (const sample of SAMPLE_PROJECT_REQUESTS) {
       expect(sample.request.trim().length).toBeGreaterThan(10);
       expect(sample.request.length).toBeLessThanOrEqual(8000);
+    }
+  });
+
+  it("maintains exact source offsets and exclusion invariants in ILLUSTRATIVE_SAMPLE_ANALYSIS", () => {
+    expect(ILLUSTRATIVE_SAMPLE_ANALYSIS.originalRequest).toBe(
+      ILLUSTRATIVE_EXAMPLE_REQUEST
+    );
+
+    const { requirements, deliverables, clarificationQuestions, summaryCounts } =
+      ILLUSTRATIVE_SAMPLE_ANALYSIS;
+
+    expect(summaryCounts.confirmed).toBe(
+      requirements.filter((r) => r.status === "confirmed").length
+    );
+    expect(summaryCounts.unclear).toBe(
+      requirements.filter((r) => r.status === "unclear").length
+    );
+    expect(summaryCounts.missing).toBe(
+      requirements.filter((r) => r.status === "missing").length
+    );
+
+    const reqIds = new Set(requirements.map((r) => r.id));
+
+    for (const req of requirements) {
+      if (req.status === "missing") {
+        expect(req.evidenceQuote).toBeNull();
+        expect(req.evidenceStart).toBeNull();
+        expect(req.evidenceEnd).toBeNull();
+      } else {
+        expect(req.evidenceQuote).not.toBeNull();
+        expect(req.evidenceStart).not.toBeNull();
+        expect(req.evidenceEnd).not.toBeNull();
+        const slice = ILLUSTRATIVE_EXAMPLE_REQUEST.slice(
+          req.evidenceStart!,
+          req.evidenceEnd!
+        );
+        expect(slice).toBe(req.evidenceQuote);
+      }
+    }
+
+    for (const item of deliverables) {
+      expect(reqIds.has(item.requirementId)).toBe(true);
+      expect(item.title.toLowerCase()).not.toContain("implement payment gateway");
+      expect(item.isCompleted).toBe(false);
+    }
+
+    for (const q of clarificationQuestions) {
+      expect(reqIds.has(q.requirementId)).toBe(true);
     }
   });
 });

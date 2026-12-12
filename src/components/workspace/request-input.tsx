@@ -110,7 +110,7 @@ export function RequestInput({
   return (
     <section
       aria-label="Project request input"
-      className="rounded-xl border border-[#272B29] bg-[#0E1010] p-4 sm:p-6"
+      className="rounded-2xl border border-[#272B29] bg-[#0E1010] p-5 sm:p-6"
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -280,7 +280,7 @@ export function RequestInput({
             type="button"
             onClick={handleClearClick}
             disabled={isLoading || (!projectTitle && !requestText)}
-            className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[#272B29] bg-[#141616] px-4 py-2 text-xs font-medium text-[#A1A1AA] transition-colors hover:border-[#71717A] hover:text-[#F4F4F5] disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[#272B29] bg-[#141616] px-4 py-2 text-xs font-medium text-[#A1A1AA] transition-colors hover:border-[#71717A] hover:text-[#F4F4F5] disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
             Clear Input
@@ -289,7 +289,7 @@ export function RequestInput({
           <button
             type="submit"
             disabled={isLoading}
-            className="inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-[#16D364] px-5 py-2 text-sm font-semibold text-[#080909] transition-colors hover:bg-[#12B956] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16D364] disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#16D364] px-6 py-2 text-sm font-semibold text-[#080909] shadow-lg shadow-[#16D364]/15 transition-colors hover:bg-[#12B956] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16D364] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isLoading ? (
               <>
