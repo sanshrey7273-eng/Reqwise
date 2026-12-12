@@ -45,13 +45,13 @@ const GUIDE_STEPS = [
   },
   {
     number: "05",
-    title: "Refine Outputs & Export Excel",
-    body: "Edit Project Brief sections (manual edits are badged), manage Deliverables, adjust Client Questions, and click Export Excel to download a client-friendly clarification workbook reflecting your edits.",
+    title: "Refine Outputs & Download Workbook",
+    body: "Edit Project Brief fields, manage Deliverables, refine Client Questions, and click Export Excel. The workbook opens straight onto the Client Clarifications sheet with pale-yellow answer cells.",
   },
   {
     number: "06",
-    title: "Share Offline Workbook & Finalise Scope",
-    body: "Send the exported .xlsx file to your client to fill the yellow response cells and return it before development starts. Uploading completed workbooks for automated resolution is a planned future capability (Round 2 uses offline review).",
+    title: "Answer, Update Status & Return",
+    body: "Share the .xlsx file with your client to fill each yellow Your Answer cell, update the Status dropdown, and return it to your engineer before finalising scope. Automated Excel upload remains a planned Round 3 feature.",
   },
 ];
 

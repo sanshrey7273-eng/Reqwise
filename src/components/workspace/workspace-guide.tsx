@@ -14,7 +14,7 @@ const GUIDE_STEPS = [
   "Review Confirmed, Unclear, and Missing requirements alongside analysis warnings.",
   "Click any evidence quote to highlight the exact phrase in the original text.",
   "Edit the Project Brief, Deliverables Checklist, and Client Questions as needed.",
-  "Click Export Excel for an offline Client Clarification workbook or Copy outputs directly.",
+  "Click Export Excel, fill yellow answer cells & Status on Client Clarifications, and return before scope lock.",
 ];
 
 export function WorkspaceGuide({
