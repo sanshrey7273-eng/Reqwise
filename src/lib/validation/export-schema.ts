@@ -50,6 +50,6 @@ export const ExcelExportPayloadSchema = z.object({
   deliverables: z.array(ExportDeliverableSchema).max(80),
   questions: z.array(ExportQuestionSchema).max(80),
   exportedAtIso: z.string().max(40).optional(),
-});
+}).strict();
 
 export type ExcelExportPayload = z.infer<typeof ExcelExportPayloadSchema>;

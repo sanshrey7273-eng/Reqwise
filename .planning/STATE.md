@@ -16,13 +16,13 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-12)
 
 **Core value:** Separate explicitly Confirmed requirements from Unclear wording and Missing decisions with verified source evidence, never converting assumptions into facts.
-**Current focus:** Phase 4.2 — Simple and Professional Excel Formatting (Complete, awaiting approval for Phase 5)
+**Current focus:** Phase 5 — Security Hardening and Production Readiness (Partially Complete: code & verification passed; live DB rate-limit migration & SUPABASE_SECRET_KEY pending owner apply)
 
 ## Current Position
 
-Phase: 4.2 (Simple and Professional Excel Formatting)
-Status: Complete (awaiting explicit user approval before starting Phase 5)
-Last activity: 2026-12-12 — Simplified 5-sheet Excel layout (`#075C32` titles, `#107C41` headers, `#F8FAFC` zebra rows, `#FEF9C3` unlocked editable fields, Calibri 20/14/11pt, hidden gridlines & print setup), narrowed `Client Clarifications` to 4 visible cols (`Priority`, `Question`, `Your Answer`, `Status`) as the active sheet on open, moved internal IDs/evidence to locked hidden metadata columns synced with AutoFilter, enabled OOXML worksheet protection, and verified via ExcelJS + Python `openpyxl`.
+Phase: 5 of 9 (Security Hardening and Production Readiness)
+Status: Partially Complete (all code, CSP/headers, CSRF/origin, strict schemas, XSS, Excel security, and two-account RLS isolation verified; live DB apply of `202612130001_rate_limits.sql`, `SUPABASE_SECRET_KEY` env provisioning, and real SMTP inbox email delivery remain pending owner Supabase/SMTP credentials)
+Last activity: 2026-12-13 — Hardened auth redirects (`resolveTrustedAppOrigin`, encoded-URL checks), streaming bounded body reads, same-origin CSRF guards, `.strict()` schemas, CSP & security headers, `no-store` caching, fail-closed Supabase distributed rate limiter + global Gemini RPM/RPD budget & concurrency cap (`supabase/migrations/202612130001_rate_limits.sql`), updated `/privacy`, and ran 56 Vitest + 9 Playwright E2E + production `next start` header/RLS/fail-closed checks.
 
 ## Accumulated Context
 
@@ -39,15 +39,18 @@ Last activity: 2026-12-12 — Simplified 5-sheet Excel layout (`#075C32` titles,
 - Phase 4: Used `window.location.assign(...)` on Supabase Auth login/signup/reset/logout boundary transitions to prevent Next.js 16 `<Activity>` / `proxy.ts` RSC prefetch 404s and clear cached private trees on sign-out.
 - Phase 4.1: Implemented server-side OOXML `.xlsx` generation (`POST /api/export/excel` using `exceljs@4.4.0` in-memory `writeBuffer()` with Zod validation, formula injection neutralization, and `Cache-Control: private, no-store`) to export live workspace edits for both guests and authenticated users without client bundle bloat or unzipper extraction paths.
 - Phase 4.2: Simplified visible sheets (`Client Clarifications` 4-column active sheet, `Confirmed Requirements` 3 visible cols, `Deliverables Checklist` 3 visible cols), locked reference cells & hidden metadata via OOXML worksheet protection while leaving answer/status/notes cells unlocked with functional dropdowns and AutoFilter/sort support.
+- Phase 5: Hardened APIs (`verifySameOriginRequest`, `verifyJsonContentType`, `readBoundedJsonBody`, `.strict()` schemas), isolated `SUPABASE_SECRET_KEY` strictly inside `src/lib/security/rate-limiter.ts` with HMAC-SHA256 pseudonymous guest keys, enforced fail-closed `503` when production rate-limit DB is unavailable, added CSP + production headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, conditional HSTS), and verified zero secrets in production client bundles.
 
 ### Pending Todos
-- Await explicit user approval of Phase 4.2 before starting Phase 5 (Security Hardening).
+- Apply `supabase/migrations/202612130001_rate_limits.sql` to `dtbgdgsjlynuqvofelzv.supabase.co` and provision `SUPABASE_SECRET_KEY` (+ optional `RATE_LIMIT_PEPPER`, `NEXT_PUBLIC_APP_URL`) in `.env.local` and Vercel.
+- Run live multi-instance rate-limit check and real inbox signup/recovery email verification once owner credentials are applied.
 
 ### Blockers/Concerns
-- None blocking Phase 4. Free-tier `gemini-3.5-flash` quota remains daily-capped; `gemini-3.5-flash-lite` responded 200 OK during Phase 4 live verification.
+- `SUPABASE_SECRET_KEY` and Supabase organization access for `dtbgdgsjlynuqvofelzv` are not configured in this workspace, blocking live DB migration execution of `202612130001_rate_limits.sql`.
+- ExcelJS `4.4.0` carries 8 transitive npm audit advisories (`unzipper <=0.12.4`, `glob <=14.0.5`, `archiver`, `rimraf`, `uuid <11.1.1`); `unzipper` extraction is unreachable in Reqwise (write-only in-memory `writeBuffer()`).
 
 ## Session Continuity
 
-Last session: 2026-12-12
-Stopped at: Phase 4 completion verification
+Last session: 2026-12-13
+Stopped at: Phase 5 security hardening verification (pending owner DB rate-limit migration & SUPABASE_SECRET_KEY)
 Resume file: None

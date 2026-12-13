@@ -1,11 +1,26 @@
 import { NextResponse, type NextRequest } from "next/server";
+import {
+  buildMutationRateLimitRules,
+  enforceRateLimitRules,
+} from "@/lib/security/rate-limiter";
+import {
+  readBoundedJsonBody,
+  verifyJsonContentType,
+  verifySameOriginRequest,
+} from "@/lib/security/request-guards";
 import { getVerifiedServerUser } from "@/lib/supabase/server";
 import { UpdateProfileRequestSchema } from "@/lib/validation/project-schema";
 
-function noStoreJson(body: unknown, status = 200): NextResponse {
+const MAX_PROFILE_BYTES = 4 * 1024;
+
+function noStoreJson(
+  body: unknown,
+  status = 200,
+  extraHeaders?: HeadersInit
+): NextResponse {
   return NextResponse.json(body, {
     status,
-    headers: { "Cache-Control": "no-store" },
+    headers: { "Cache-Control": "private, no-store", ...extraHeaders },
   });
 }
 
@@ -45,6 +60,12 @@ export async function GET(): Promise<NextResponse> {
 }
 
 export async function PATCH(request: NextRequest): Promise<NextResponse> {
+  const originReject = verifySameOriginRequest(request);
+  if (originReject) return originReject;
+
+  const contentTypeReject = verifyJsonContentType(request);
+  if (contentTypeReject) return contentTypeReject;
+
   const auth = await getVerifiedServerUser();
   if (!auth) {
     return noStoreJson(
@@ -53,17 +74,30 @@ export async function PATCH(request: NextRequest): Promise<NextResponse> {
     );
   }
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
+  const rateDecision = await enforceRateLimitRules(
+    buildMutationRateLimitRules(auth.user.id),
+    { failClosed: false }
+  );
+  if (!rateDecision.allowed) {
     return noStoreJson(
-      { error: "Request body must be valid JSON.", code: "INVALID_JSON" },
-      400
+      {
+        error: rateDecision.message ?? "Too many profile updates.",
+        code: rateDecision.errorCode ?? "RATE_LIMIT_EXCEEDED",
+      },
+      429,
+      { "Retry-After": String(rateDecision.retryAfterSeconds) }
     );
   }
 
-  const parsed = UpdateProfileRequestSchema.safeParse(body);
+  const bodyResult = await readBoundedJsonBody(request, MAX_PROFILE_BYTES);
+  if (!bodyResult.ok) {
+    return noStoreJson(
+      { error: bodyResult.message, code: bodyResult.code },
+      bodyResult.status
+    );
+  }
+
+  const parsed = UpdateProfileRequestSchema.safeParse(bodyResult.parsed);
   if (!parsed.success) {
     return noStoreJson(
       {

@@ -34,7 +34,7 @@ export const SaveProjectRequestSchema = z.object({
   brief: ProjectBriefSchema,
   deliverables: z.array(WorkspaceDeliverableInputSchema).max(100),
   questions: z.array(WorkspaceQuestionInputSchema).max(100),
-});
+}).strict();
 
 export const RenameProjectRequestSchema = z.object({
   title: z
@@ -42,7 +42,7 @@ export const RenameProjectRequestSchema = z.object({
     .trim()
     .min(1, "Project title cannot be empty.")
     .max(120, "Project title must be 120 characters or fewer."),
-});
+}).strict();
 
 export const UpdateProfileRequestSchema = z.object({
   fullName: z
@@ -50,7 +50,7 @@ export const UpdateProfileRequestSchema = z.object({
     .trim()
     .min(1, "Full name is required.")
     .max(100, "Full name must be 100 characters or fewer."),
-});
+}).strict();
 
 export type SaveProjectRequest = z.infer<typeof SaveProjectRequestSchema>;
 export type RenameProjectRequest = z.infer<typeof RenameProjectRequestSchema>;

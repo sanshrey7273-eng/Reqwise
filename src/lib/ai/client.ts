@@ -25,6 +25,7 @@ export interface GeminiClientOptions {
   apiKey?: string;
   model?: string;
   timeoutMs?: number;
+  onAttempt?: () => Promise<void> | void;
 }
 
 export function resolveGeminiConfig(options: GeminiClientOptions = {}): {
@@ -50,10 +51,23 @@ export function resolveGeminiConfig(options: GeminiClientOptions = {}): {
 function isRetryableGeminiError(err: unknown): boolean {
   if (!(err instanceof Error)) return false;
   const status = (err as { status?: number }).status;
-  if (status === 429 || status === 502 || status === 503) return true;
   const msg = err.message.toLowerCase();
+
+  // Never waste quota retrying exhausted daily/project quota errors.
+  if (
+    msg.includes("quota") ||
+    msg.includes("resource_exhausted") ||
+    msg.includes("limit: 0") ||
+    msg.includes("billing")
+  ) {
+    return false;
+  }
+
+  if (status === 502 || status === 503) return true;
+  if (status === 429 && !msg.includes("day") && !msg.includes("daily")) {
+    return true;
+  }
   return (
-    msg.includes("rate") ||
     msg.includes("unavailable") ||
     msg.includes("econnreset") ||
     msg.includes("etimedout")
@@ -81,6 +95,7 @@ export async function generateStructuredAnalysisWithGemini(
     const timer = setTimeout(() => controller.abort(), timeoutMs);
 
     try {
+      await options.onAttempt?.();
       const response = await ai.models.generateContent({
         model,
         contents: userPrompt,

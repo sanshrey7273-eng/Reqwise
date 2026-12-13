@@ -39,3 +39,12 @@
 |----|----------|-----------|--------|
 | DEC-014 | Place stable IDs/evidence on locked hidden columns inside the AutoFilter range (`A2:I...`, `A2:E...`, `A2:F...`) | Keeps visible client/engineer tables clean (4/3/3 cols) while keeping hidden metadata aligned when filtering or sorting rows. | Active |
 | DEC-015 | Enable OOXML worksheet protection (`selectLockedCells`, `selectUnlockedCells`, `autoFilter`, `sort`, `formatRows`) with unlocked yellow editable/dropdown cells | Prevents accidental edits to questions, evidence, and IDs while keeping client answers, dropdowns, copying, and filtering functional. | Active |
+
+## Phase 5 — Security Hardening and Production Readiness
+
+| ID | Decision | Rationale | Status |
+|----|----------|-----------|--------|
+| DEC-016 | Isolate privileged `SUPABASE_SECRET_KEY` strictly inside `src/lib/security/rate-limiter.ts` for `consume_rate_limit` RPC | Prevents external/anon clients from manipulating or resetting shared rate-limit buckets while keeping user project CRUD strictly under publishable-key RLS. | Active |
+| DEC-017 | Fail closed (`503 RATE_LIMITER_UNAVAILABLE`) when `NODE_ENV=production` lacks a distributed store | Prevents unlimited AI/Excel abuse on misconfigured serverless deployments (`REQWISE_ALLOW_LOCAL_RATE_LIMIT=1` reserved strictly for local testing). | Active |
+| DEC-018 | Enforce CSP without `'unsafe-eval'` in production via `next.config.ts` headers + conditional HSTS/upgrade-insecure-requests on `VERCEL=1` | Preserves Next.js 16 `cacheComponents`/`partialPrefetching` compatibility (since nonces disable PPR) while preventing script eval and keeping local HTTP QA functional. | Active |
+| DEC-019 | Retain `exceljs@4.4.0` with write-only in-memory `writeBuffer()` mitigation instead of downgrading to `exceljs@1.7.0` or SheetJS CE | `unzipper <=0.12.4` Zip Slip extraction path is not invoked on write-only exports, whereas `exceljs@1.7.0` breaks workbook support and SheetJS CE has unresolved high prototype-pollution advisories. | Active |

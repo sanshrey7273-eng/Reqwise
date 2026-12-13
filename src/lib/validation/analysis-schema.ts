@@ -71,7 +71,7 @@ export function createAnalyzeRequestSchema(maxChars = getMaxRequestChars()) {
       .refine((value) => value.length <= maxChars, {
         message: `Client request exceeds the ${maxChars} character limit.`,
       }),
-  });
+  }).strict();
 }
 
 export const AnalyzeRequestSchema = createAnalyzeRequestSchema();

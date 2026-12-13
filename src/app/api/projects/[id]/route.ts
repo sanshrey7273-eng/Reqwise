@@ -1,5 +1,14 @@
 import { revalidatePath } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
+import {
+  buildMutationRateLimitRules,
+  enforceRateLimitRules,
+} from "@/lib/security/rate-limiter";
+import {
+  readBoundedJsonBody,
+  verifyJsonContentType,
+  verifySameOriginRequest,
+} from "@/lib/security/request-guards";
 import { getVerifiedServerUser } from "@/lib/supabase/server";
 import {
   deleteUserProject,
@@ -11,10 +20,16 @@ import {
   UuidSchema,
 } from "@/lib/validation/project-schema";
 
-function noStoreJson(body: unknown, status = 200): NextResponse {
+const MAX_SMALL_MUTATION_BYTES = 8 * 1024;
+
+function noStoreJson(
+  body: unknown,
+  status = 200,
+  extraHeaders?: HeadersInit
+): NextResponse {
   return NextResponse.json(body, {
     status,
-    headers: { "Cache-Control": "no-store" },
+    headers: { "Cache-Control": "private, no-store", ...extraHeaders },
   });
 }
 
@@ -59,6 +74,12 @@ export async function PATCH(
   request: NextRequest,
   context: { params: Promise<{ id: string }> }
 ): Promise<NextResponse> {
+  const originReject = verifySameOriginRequest(request);
+  if (originReject) return originReject;
+
+  const contentTypeReject = verifyJsonContentType(request);
+  if (contentTypeReject) return contentTypeReject;
+
   const auth = await getVerifiedServerUser();
   if (!auth) {
     return noStoreJson(
@@ -75,17 +96,30 @@ export async function PATCH(
     );
   }
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
+  const rateDecision = await enforceRateLimitRules(
+    buildMutationRateLimitRules(auth.user.id),
+    { failClosed: false }
+  );
+  if (!rateDecision.allowed) {
     return noStoreJson(
-      { error: "Request body must be valid JSON.", code: "INVALID_JSON" },
-      400
+      {
+        error: rateDecision.message ?? "Too many requests.",
+        code: rateDecision.errorCode ?? "RATE_LIMIT_EXCEEDED",
+      },
+      429,
+      { "Retry-After": String(rateDecision.retryAfterSeconds) }
     );
   }
 
-  const parsed = RenameProjectRequestSchema.safeParse(body);
+  const bodyResult = await readBoundedJsonBody(request, MAX_SMALL_MUTATION_BYTES);
+  if (!bodyResult.ok) {
+    return noStoreJson(
+      { error: bodyResult.message, code: bodyResult.code },
+      bodyResult.status
+    );
+  }
+
+  const parsed = RenameProjectRequestSchema.safeParse(bodyResult.parsed);
   if (!parsed.success) {
     return noStoreJson(
       {
@@ -116,9 +150,12 @@ export async function PATCH(
 }
 
 export async function DELETE(
-  _request: NextRequest,
+  request: NextRequest,
   context: { params: Promise<{ id: string }> }
 ): Promise<NextResponse> {
+  const originReject = verifySameOriginRequest(request);
+  if (originReject) return originReject;
+
   const auth = await getVerifiedServerUser();
   if (!auth) {
     return noStoreJson(
@@ -132,6 +169,21 @@ export async function DELETE(
     return noStoreJson(
       { error: "Invalid project ID.", code: "INVALID_ID" },
       400
+    );
+  }
+
+  const rateDecision = await enforceRateLimitRules(
+    buildMutationRateLimitRules(auth.user.id),
+    { failClosed: false }
+  );
+  if (!rateDecision.allowed) {
+    return noStoreJson(
+      {
+        error: rateDecision.message ?? "Too many requests.",
+        code: rateDecision.errorCode ?? "RATE_LIMIT_EXCEEDED",
+      },
+      429,
+      { "Retry-After": String(rateDecision.retryAfterSeconds) }
     );
   }
 

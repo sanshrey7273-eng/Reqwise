@@ -9,7 +9,7 @@ import { getVerifiedServerUser } from "@/lib/supabase/server";
 export const metadata: Metadata = {
   title: "Privacy & Data Handling",
   description:
-    "How Reqwise handles guest requests, Google Gemini analysis, and authenticated Supabase project storage.",
+    "How Reqwise handles guest requests, Google Gemini analysis, rate limiting, Excel exports, and authenticated Supabase project storage.",
 };
 
 async function HeaderWithAuth() {
@@ -42,7 +42,7 @@ export default function PrivacyPage() {
           </h1>
           <p className="text-sm leading-relaxed text-[#A1A1AA]">
             This page describes the actual data flow implemented in Reqwise
-            without overstated compliance claims.
+            without overstated zero-retention or regulatory compliance claims.
           </p>
         </div>
 
@@ -71,8 +71,10 @@ export default function PrivacyPage() {
             <p className="mt-2 text-xs leading-relaxed text-[#A1A1AA]">
               When you click Analyse Request, your submitted project request
               text is sent server-side to the Google Gemini API for structured
-              extraction. Reqwise does not log raw client request text in
-              application logs, and API keys stay strictly on the server.
+              extraction. Reqwise does not log raw client requests or complete
+              model responses in operational logs, and API keys remain strictly
+              on the server. Third-party API processing follows Google&apos;s
+              applicable Gemini API terms and tier policies.
             </p>
           </section>
 
@@ -85,8 +87,8 @@ export default function PrivacyPage() {
               <Link href="/workspace/new" className="text-[#16D364] hover:underline">
                 /workspace/new
               </Link>{" "}
-              are stored only in temporary React browser memory. Guest requests
-              are not automatically saved to Supabase or localStorage, and
+              remain only in temporary React browser memory. Guest requests are
+              not automatically saved to Supabase or localStorage, and
               refreshing or closing the tab clears them.
             </p>
           </section>
@@ -96,10 +98,10 @@ export default function PrivacyPage() {
               3. Authenticated Storage &amp; Access Control
             </h2>
             <p className="mt-2 text-xs leading-relaxed text-[#A1A1AA]">
-              Signed-in users store projects only when clicking Save Project or
-              Save Changes. Data is stored in Supabase PostgreSQL with Row Level
-              Security (RLS) policies restricting access to the authenticated
-              owner&apos;s user ID.
+              Signed-in users store projects in Supabase PostgreSQL only when
+              explicitly clicking Save Project or Save Changes. Row Level
+              Security (RLS) policies restrict project access exclusively to the
+              verified owner&apos;s user ID.
             </p>
           </section>
 
@@ -112,9 +114,33 @@ export default function PrivacyPage() {
               <Link href="/dashboard" className="text-[#16D364] hover:underline">
                 Dashboard
               </Link>
-              . Deleting a project cascades in PostgreSQL to remove its
-              associated requirements, deliverables, and clarification
+              . Deleting a project cascades in PostgreSQL to permanently remove
+              its associated requirements, deliverables, and clarification
               questions.
+            </p>
+          </section>
+
+          <section className="rounded-2xl border border-[#272B29] bg-[#141616] p-5">
+            <h2 className="text-base font-semibold text-[#F4F4F5]">
+              5. On-Demand Excel Workbook Exports
+            </h2>
+            <p className="mt-2 text-xs leading-relaxed text-[#A1A1AA]">
+              Excel clarification workbooks are generated transiently only when
+              you click Export Excel and streamed directly to your browser with
+              no-store cache headers. Generated workbooks are not automatically
+              saved in Supabase or exposed via public download URLs.
+            </p>
+          </section>
+
+          <section className="rounded-2xl border border-[#272B29] bg-[#141616] p-5">
+            <h2 className="text-base font-semibold text-[#F4F4F5]">
+              6. Abuse Protection &amp; Rate Limiting
+            </h2>
+            <p className="mt-2 text-xs leading-relaxed text-[#A1A1AA]">
+              To prevent automated flooding and protect AI quotas, API rate
+              limiting processes keyed pseudonymous request identifiers (never
+              raw client request text or unhashed IP addresses) alongside minimal
+              operational metadata such as status codes and request duration.
             </p>
           </section>
         </div>
