@@ -37,7 +37,7 @@
 ### Security, QA, Deployment & Docs (Phases 5–9)
 - [x] **SEC-01**: Dedicated security audit: server-only secrets, cross-user RLS verification with 2 accounts, persistent serverless-safe rate limiting (`supabase/migrations/202612130001_rate_limits.sql` + `SUPABASE_SECRET_KEY`), prompt-injection hardening, CSP/security headers, and `/privacy` disclosure
 - [x] **QA-01**: Vitest unit tests (59 tests across 9 files incl. 25-scenario benchmark), real Gemini & Supabase integration verification (8 live scenarios + 3x Coffee consistency), Playwright E2E (9/9) + 7-viewport responsive/a11y/auth/Excel/`openpyxl` checks (real inbox & desktop Excel visual check delegated to manual owner checks; Firefox/WebKit binaries not installed)
-- [ ] **DEP-01**: Vercel production deployment verified end-to-end in incognito browser
+- [~] **DEP-01**: Vercel production deployment verified end-to-end in clean incognito browser (`https://reqwise-analyser.vercel.app` live functional/security/rate-limit/Excel checks passed; `NEXT_PUBLIC_APP_URL` Vercel env update to match custom domain pending owner action)
 - [ ] **DOC-01**: Final `README.md` and genuine editable Draw.io files (`docs/reqwise-workflow.drawio`, `docs/reqwise-system-architecture.drawio`, `docs/reqwise-database-erd.drawio`)
 - [ ] **SUB-01**: Round 2 submission PDF (separate explicit approval required)
 
@@ -57,6 +57,6 @@
 | UI-01 .. UI-04 | Phase 4 | Complete |
 | SEC-01 | Phase 5 | Complete |
 | QA-01 | Phase 6 | Complete |
-| DEP-01 | Phase 7 | Pending |
+| DEP-01 | Phase 7 | Partial (`NEXT_PUBLIC_APP_URL` mismatch flagged) |
 | DOC-01 | Phase 8 | Pending |
 | SUB-01 | Phase 9 | Pending |

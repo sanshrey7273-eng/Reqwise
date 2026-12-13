@@ -6,7 +6,7 @@ progress:
   completed_phases: 6
   total_plans: 10
   completed_plans: 6
-  percent: 60
+  percent: 65
 ---
 
 # Project State
@@ -16,13 +16,13 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-12)
 
 **Core value:** Separate explicitly Confirmed requirements from Unclear wording and Missing decisions with verified source evidence, never converting assumptions into facts.
-**Current focus:** Phase 6 — Quality Assurance, AI Accuracy & Feature-Frozen Release Candidate (Complete; ready for Phase 7 deployment upon explicit approval)
+**Current focus:** Phase 7 — Post-Deployment Verification (`https://reqwise-analyser.vercel.app` live functional/security/rate-limit/Excel QA passed; `NEXT_PUBLIC_APP_URL` env mismatch on Vercel `reqwise-ivory.vercel.app` vs `reqwise-analyser.vercel.app` flagged for owner update)
 
 ## Current Position
 
-Phase: 6 of 9 (Complete Quality Assurance, AI Accuracy & Release Candidate)
-Status: Complete (Round 2 Release Candidate frozen after resolving 6 discovered defects across atomic extraction, domain missing rules, multi-question separation, deliverable alignment, mobile filename wrapping, and Sheet 2 Project Overview brief export; all 59 Vitest unit tests, 9 Playwright E2E tests, live 8-scenario + 3x Coffee Store Gemini evaluation, `next start` 7-viewport responsive/a11y/auth/Excel/openpyxl readback passed; manual owner email inbox & desktop Excel checks documented)
-Last activity: 2026-12-13 — Completed Phase 6 accuracy & QA: added `expandCompoundFeatureIfSafe()`, booking/multi-role missing rules, separate tax/refund & multi-question coverage, fixed `missing-responsibilities` `"ownership"` collision, fixed `missing-timeline` `"schedule"` collision, fixed `size guide` / `storefront` e-commerce regexes, exported `projectOverview` edits into Sheet 2, fixed mobile download filename overflow, expanded benchmark to 25 scenarios (`tests/unit/accuracy-evaluation.test.ts`), ran 8 live Gemini scenarios (`Precision=1.0`, `Recall=1.0`, `F1=1.0`, `Evidence=1.0`, `Deliverables=1.0`, `23/23` semantic clarification coverage), and verified `lint`/`typecheck`/`vitest`/`playwright`/`build`.
+Phase: 7 of 9 (Post-Deployment Verification)
+Status: Partially Complete — Live production deployment `dpl_93qBWL4Pih2bxJ4eeYSDwYTSmERA` (`main` @ `b3ea7cece23b5c4f6be937045e1a6763dd743e0a`) verified at `https://reqwise-analyser.vercel.app` for headers, guest Gemini analysis (`9,251ms`), Excel export (`2,399ms` + `openpyxl` readback), auth project persistence & RLS (`4,036ms` reopen, `0` `/api/analyze` calls), distributed rate limiting (`429 Retry-After: 3`), mobile responsiveness, and zero-secret client JS scan; **Action Required:** update Vercel `NEXT_PUBLIC_APP_URL` from `https://reqwise-ivory.vercel.app` to `https://reqwise-analyser.vercel.app` and align Supabase Site URL/Redirect URLs.
+Last activity: 2026-12-14 — Ran Phase 7 post-deployment verification against `https://reqwise-analyser.vercel.app` and captured Round 2 PDF desktop/mobile screenshots.
 
 ## Accumulated Context
 
@@ -42,17 +42,18 @@ Last activity: 2026-12-13 — Completed Phase 6 accuracy & QA: added `expandComp
 - Phase 5: Hardened APIs (`verifySameOriginRequest`, `verifyJsonContentType`, `readBoundedJsonBody`, `.strict()` schemas), isolated `SUPABASE_SECRET_KEY` strictly inside `src/lib/security/rate-limiter.ts` with HMAC-SHA256 pseudonymous guest keys, enforced fail-closed `503` when production rate-limit DB is unavailable, added CSP + production headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, conditional HSTS), and verified zero secrets in production client bundles.
 
 ### Pending Todos
-- Manually test live email inbox confirmation (`/signup` -> email link) and password recovery (`/forgot-password` -> email link -> `/reset-password`) with a real test mailbox before production launch.
-- Proceed to Phase 6 (Complete Testing and Quality Assurance) only after explicit approval.
+- Owner: update `NEXT_PUBLIC_APP_URL` in Vercel Production env from `https://reqwise-ivory.vercel.app` to `https://reqwise-analyser.vercel.app` (and confirm Supabase Auth Site URL & Redirect URLs allow `https://reqwise-analyser.vercel.app/**`), then trigger a production redeploy when approved.
+- Owner: manually verify live email inbox confirmation and password reset links once `NEXT_PUBLIC_APP_URL` matches `https://reqwise-analyser.vercel.app`.
+- Clarify whether local uncommitted reverts against commit `1731881` (`vercel.json` deletion) should be discarded or kept before merging/redeploying.
+- Proceed to Phase 8 (Final Documentation) only upon explicit approval.
 
 ### Blockers/Concerns
-- **Residual Risks / Limitations (No Deployment Blockers Remaining):**
-  - **ExcelJS Advisories (`npm audit --omit=dev`):** `exceljs@4.4.0` carries 8 transitive advisories (6 moderate, 2 high: `unzipper <=0.12.4`, `glob <=14.0.5`, `archiver`/`archiver-utils`/`zip-stream`/`rimraf`, `uuid <11.1.1`). Reqwise only writes XLSX buffers in-memory (`workbook.xlsx.writeBuffer()`) and never reads/extracts untrusted ZIP archives.
-  - **Distributed vs Process-Local Controls:** PostgreSQL `consume_rate_limit` atomically enforces actor limits and global Gemini `12 RPM / 400 RPD` across instances, whereas concurrency (`4` slots) and `consumeGeminiTokenBudget` (`200,000 TPM`) are process-local per serverless instance (with global worst-case TPM bounded below `90,000 TPM` by `12 RPM × 7,296` max tokens).
-  - **Email Inbox Delivery:** SMTP inbox delivery/link round-trips remain manually verified pending a real inbox test.
+- **Auth Redirect Origin Mismatch:** Vercel env `NEXT_PUBLIC_APP_URL` currently equals `https://reqwise-ivory.vercel.app`, causing `GET https://reqwise-analyser.vercel.app/auth/callback` to redirect `307` to `https://reqwise-ivory.vercel.app/...`.
+- **Minor Hydration Warning (`React #418`):** Authenticated `/dashboard` logged `React #418` text hydration mismatch when server UTC date differed from client IST local date (`Updated Dec 14, 2026`).
+- **Residual Non-Blocking Items:** `exceljs` transitive npm advisories (8 total, write-only `writeBuffer()` path never calls `unzipper`), `develop` commit `1731881` (`bom1` region / `maxDuration`) is on Preview only (Production `main` runs `b3ea7ce` on `iad1`), and desktop Excel GUI check remains manual.
 
 ## Session Continuity
 
-Last session: 2026-12-13
-Stopped at: Phase 6 Release Candidate frozen & verified (awaiting explicit owner approval for Phase 7)
+Last session: 2026-12-14
+Stopped at: Phase 7 post-deployment verification complete on https://reqwise-analyser.vercel.app (awaiting owner fix for NEXT_PUBLIC_APP_URL + explicit approval before redeploy or Phase 8)
 Resume file: None
