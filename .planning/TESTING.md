@@ -172,3 +172,23 @@ No requirement or phase is marked complete without observed command output run a
     - `/auth/callback?code=invalid` -> `307 https://reqwise-analyser.vercel.app/login?error=auth_exchange_failed`.
     - `/api/projects` (unauthenticated) -> `401` (`Cache-Control: private, no-store`).
     - Live email inbox verification (signup confirmation, existing user resend, password recovery) remains **blocked/unverified** pending owner Custom SMTP + template update + deployment of `develop` fixes.
+- **Phase 7 Final Closure Verification (2026-12-14):**
+  - **Deployed Production (`https://reqwise-analyser.vercel.app`, `dpl_7XZRV78qtuExkug334k24C42xw1N`, `main` @ `abce971` — PR #7 merged `b43f68b`):**
+    - Supabase Dashboard (`dtbgdgsjlynuqvofelzv`): Gmail Custom SMTP (`smtp.gmail.com:587`, sender `Reqwise`) **enabled**; Confirm Sign Up & Reset Password templates saved with `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=...`.
+    - Supabase Auth Logs: Custom SMTP `POST /signup` & `POST /resend` (`200`), `POST /verify` (`200`, `20:47:48Z`, `user_signedup`), and password `POST /token` (`200`, `20:49:13Z`, `login`) verified end-to-end (`429 over_email_send_rate_limit` cooldown also active). `0` `5XX` errors; **`0` `/recover` events** (`recoverySent: false` across all 4 accounts -> real inbox password recovery remains unexecuted).
+    - Live Production Automated Verification (`verify-prod-closure.mjs`):
+      - Public & auth routes (`/`, `/how-to-use`, `/privacy`, `/workspace/new`, `/login`, `/signup`, `/forgot-password`, `/reset-password`): all HTTP `200`; HSTS, CSP, `nosniff`, `DENY`, `strict-origin-when-cross-origin` verified.
+      - Live client bundle secret scan (`15` `/_next/static/**/*.js` bundles): `0` secret markers.
+      - Live Guest Gemini Analysis: `200` (`9,023ms`, `6` confirmed / `2` unclear / `9` missing), `0` console/page errors.
+      - Live Excel Export: `200` (`14,817` bytes, `PK` magic bytes; `openpyxl` verified 5 sheets, active `Client Clarifications`, `13` rows).
+      - Authenticated flow (disposable QA accounts cleaned in `finally`): save (`201`), `/dashboard` project card + **`0` React `#418` / hydration errors**, reopen `/workspace/[id]` (`0` `/api/analyze` calls), rename (`200`), UI `Sign Out` -> post-logout `/dashboard` redirect to `/login` + `/api/projects` `401`.
+      - Cross-user RLS isolation (QA User B): `0` rows on `SELECT`/`UPDATE`/`DELETE`; `/api/projects/[id]` -> `404`.
+      - Live Distributed Rate Limit (`POST /api/export/excel`, `5 RPM`): `[200, 200, 200, 429, 429, 429]` with `Retry-After: 12`.
+  - **Prefetcher-Resistant `/auth/confirm` Fix & Local Gates (`develop`):**
+    - Replaced immediate `GET /auth/confirm` OTP consumption with `GET /auth/confirm` UI (`src/app/auth/confirm/page.tsx`) + explicit `POST /auth/confirm/verify` (`verifySameOriginRequest` + `303`), plus `no-store` header on `/auth/*` in `src/proxy.ts`.
+    - `npm run lint`: PASS (`0` errors).
+    - `npm run typecheck`: PASS (`0` errors).
+    - `npm run test`: PASS (`9` files, `62/62` Vitest tests passed, incl. `parseConfirmLinkParams`).
+    - `npm run build`: PASS (`21` routes built cleanly under Next.js 16.5.1 Turbopack `cacheComponents`).
+    - `npm run test:e2e`: PASS (`10/10` Playwright Chromium tests passed, incl. `GET`/`HEAD` prefetcher non-consumption, `405` on `GET /auth/confirm/verify`, `403` cross-origin `POST`, `/auth/confirm?type=recovery` render, and `/reset-password` session guard).
+    - `npm audit --omit=dev`: `8` transitive advisories under `exceljs` (`6` moderate, `2` high via `glob`, `unzipper`, `uuid`; unreached by write-only `writeBuffer()`).

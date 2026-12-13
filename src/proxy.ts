@@ -66,7 +66,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(redirectUrl);
   }
 
-  if (isProtectedPathname(pathname)) {
+  if (isProtectedPathname(pathname) || pathname.startsWith("/auth/")) {
     supabaseResponse.headers.set(
       "Cache-Control",
       "private, no-store, no-cache, must-revalidate"

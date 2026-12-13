@@ -9,6 +9,10 @@ import {
   sanitizeRedirectPath,
 } from "@/lib/security/redirects";
 import {
+  ALLOWED_OTP_TYPES,
+  parseConfirmLinkParams,
+} from "@/lib/supabase/confirm-auth";
+import {
   mapRecoveryError,
   mapSignInError,
   mapSignupOrResendError,
@@ -161,5 +165,41 @@ describe("Phase 7 auth error mapping and deterministic UTC date formatting", () 
     expect(
       mapRecoveryError({ status: 429, message: "Rate limit exceeded" })
     ).toContain("Too many password reset requests");
+  });
+
+  it("validates /auth/confirm link parameters and rejects unsafe redirects or invalid types", () => {
+    expect(ALLOWED_OTP_TYPES.has("email")).toBe(true);
+    expect(ALLOWED_OTP_TYPES.has("recovery")).toBe(true);
+
+    expect(
+      parseConfirmLinkParams("pkce_abc123.def", "email", "/dashboard")
+    ).toEqual({
+      valid: true,
+      tokenHash: "pkce_abc123.def",
+      type: "email",
+      nextPath: "/dashboard",
+    });
+
+    expect(
+      parseConfirmLinkParams("tok_rec_123", "recovery", "//evil.example")
+    ).toEqual({
+      valid: true,
+      tokenHash: "tok_rec_123",
+      type: "recovery",
+      nextPath: "/reset-password",
+    });
+
+    expect(parseConfirmLinkParams("", "email", "/dashboard")).toEqual({
+      valid: false,
+      reason: "invalid_auth_link",
+    });
+    expect(parseConfirmLinkParams("tok", "magic_unknown", "/dashboard")).toEqual({
+      valid: false,
+      reason: "invalid_auth_link",
+    });
+    expect(parseConfirmLinkParams("<script>", "email", "/dashboard")).toEqual({
+      valid: false,
+      reason: "invalid_auth_link",
+    });
   });
 });
