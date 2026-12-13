@@ -6,7 +6,7 @@ progress:
   completed_phases: 6
   total_plans: 10
   completed_plans: 6
-  percent: 60
+  percent: 65
 ---
 
 # Project State
@@ -16,13 +16,13 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-12)
 
 **Core value:** Separate explicitly Confirmed requirements from Unclear wording and Missing decisions with verified source evidence, never converting assumptions into facts.
-**Current focus:** Phase 6 — Quality Assurance, AI Accuracy & Feature-Frozen Release Candidate (Complete; ready for Phase 7 deployment upon explicit approval)
+**Current focus:** Phase 7 — Final Authentication Fix & Production Verification (`NEXT_PUBLIC_APP_URL` & localhost Redirect URLs fixed; UTC hydration & Resend Confirmation UX verified on `develop`; blocked on Supabase Custom SMTP + email template updates & live inbox verification)
 
 ## Current Position
 
-Phase: 6 of 9 (Complete Quality Assurance, AI Accuracy & Release Candidate)
-Status: Complete (Round 2 Release Candidate frozen after resolving 6 discovered defects across atomic extraction, domain missing rules, multi-question separation, deliverable alignment, mobile filename wrapping, and Sheet 2 Project Overview brief export; all 59 Vitest unit tests, 9 Playwright E2E tests, live 8-scenario + 3x Coffee Store Gemini evaluation, `next start` 7-viewport responsive/a11y/auth/Excel/openpyxl readback passed; manual owner email inbox & desktop Excel checks documented)
-Last activity: 2026-12-13 — Completed Phase 6 accuracy & QA: added `expandCompoundFeatureIfSafe()`, booking/multi-role missing rules, separate tax/refund & multi-question coverage, fixed `missing-responsibilities` `"ownership"` collision, fixed `missing-timeline` `"schedule"` collision, fixed `size guide` / `storefront` e-commerce regexes, exported `projectOverview` edits into Sheet 2, fixed mobile download filename overflow, expanded benchmark to 25 scenarios (`tests/unit/accuracy-evaluation.test.ts`), ran 8 live Gemini scenarios (`Precision=1.0`, `Recall=1.0`, `F1=1.0`, `Evidence=1.0`, `Deliverables=1.0`, `23/23` semantic clarification coverage), and verified `lint`/`typecheck`/`vitest`/`playwright`/`build`.
+Phase: 7 of 9 (Post-Deployment & Authentication Verification)
+Status: Partially Complete — Production origin `NEXT_PUBLIC_APP_URL=https://reqwise-analyser.vercel.app` and Supabase URL Configuration (`Site URL` + 3 production + 3 narrow localhost redirect URLs) verified; confirmed root cause of `"Waiting for verification"` (`Enable custom SMTP = OFF` locks Confirm Sign Up & Reset Password templates to `{{ .ConfirmationURL }}` / `2 emails/h` cap, yielding `403 One-time token not found` in Auth logs); implemented deterministic UTC date hydration fix (`formatUtcDateLabel`) and anti-enumerating confirmation resend UX (`auth-errors.ts`) on `develop` (`61/61` Vitest, `9/9` Playwright, `0` console/hydration errors); **Action Required:** owner configures Custom SMTP, updates Confirm Sign Up & Reset Password templates to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=...`, merges/deploys `develop`, and verifies live inbox signup & password recovery.
+Last activity: 2026-12-14 — Diagnosed Supabase Auth logs/templates (`dtbgdgsjlynuqvofelzv`), fixed Supabase localhost redirect allowlist, implemented UTC hydration + resend confirmation UX on `develop`, and verified all quality gates.
 
 ## Accumulated Context
 
@@ -42,17 +42,20 @@ Last activity: 2026-12-13 — Completed Phase 6 accuracy & QA: added `expandComp
 - Phase 5: Hardened APIs (`verifySameOriginRequest`, `verifyJsonContentType`, `readBoundedJsonBody`, `.strict()` schemas), isolated `SUPABASE_SECRET_KEY` strictly inside `src/lib/security/rate-limiter.ts` with HMAC-SHA256 pseudonymous guest keys, enforced fail-closed `503` when production rate-limit DB is unavailable, added CSP + production headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, conditional HSTS), and verified zero secrets in production client bundles.
 
 ### Pending Todos
-- Manually test live email inbox confirmation (`/signup` -> email link) and password recovery (`/forgot-password` -> email link -> `/reset-password`) with a real test mailbox before production launch.
-- Proceed to Phase 6 (Complete Testing and Quality Assurance) only after explicit approval.
+- Owner: configure Custom SMTP (e.g., Resend or Brevo) on Supabase project `dtbgdgsjlynuqvofelzv` so email templates unlock and public users beyond the team / `2 emails/h` limit receive auth emails.
+- Owner: replace Confirm Sign Up and Reset Password HTML templates with the `/auth/confirm?token_hash={{ .TokenHash }}&type=...` SSR templates (backups saved in artifact scratch JSON).
+- Owner: approve merging `develop` -> `main` (and redeploying Vercel) so the Resend Confirmation UX and UTC hydration fix go live on `https://reqwise-analyser.vercel.app`.
+- Owner: verify real inbox signup confirmation, existing unverified account resend/sign-in, and password recovery end-to-end on production.
+- Clarify whether local uncommitted reverts against commit `1731881` (6 files including `vercel.json` deletion) should be discarded or kept before merging/redeploying.
+- Proceed to Phase 8 (Final Documentation) only upon explicit approval.
 
 ### Blockers/Concerns
-- **Residual Risks / Limitations (No Deployment Blockers Remaining):**
-  - **ExcelJS Advisories (`npm audit --omit=dev`):** `exceljs@4.4.0` carries 8 transitive advisories (6 moderate, 2 high: `unzipper <=0.12.4`, `glob <=14.0.5`, `archiver`/`archiver-utils`/`zip-stream`/`rimraf`, `uuid <11.1.1`). Reqwise only writes XLSX buffers in-memory (`workbook.xlsx.writeBuffer()`) and never reads/extracts untrusted ZIP archives.
-  - **Distributed vs Process-Local Controls:** PostgreSQL `consume_rate_limit` atomically enforces actor limits and global Gemini `12 RPM / 400 RPD` across instances, whereas concurrency (`4` slots) and `consumeGeminiTokenBudget` (`200,000 TPM`) are process-local per serverless instance (with global worst-case TPM bounded below `90,000 TPM` by `12 RPM × 7,296` max tokens).
-  - **Email Inbox Delivery:** SMTP inbox delivery/link round-trips remain manually verified pending a real inbox test.
+- **Supabase Custom SMTP Disabled (`Enable custom SMTP = OFF`):** Locks Confirm Sign Up and Reset Password templates in Dashboard (`Source` & `Save changes` disabled) to `{{ .ConfirmationURL }}` (`noreply@mail.app.supabase.io`, `2 emails/h`), causing `403 One-time token not found` on email links (`2 × GET /verify -> 303` observed in Auth logs).
+- **Hydration Warning Fixed Locally (`develop`):** Added `formatUtcDateLabel` (`timeZone: "UTC"`) across dashboard/settings/workspace; needs deploy from `develop` -> `main` for production `/dashboard` to clear `React #418`.
+- **Residual Non-Blocking Items:** `exceljs` transitive npm advisories (8 total: 6 moderate, 2 high; write-only `writeBuffer()` path never calls `unzipper`), `develop` updates await owner-approved deploy to `main`, and desktop Excel GUI check remains manual.
 
 ## Session Continuity
 
-Last session: 2026-12-13
-Stopped at: Phase 6 Release Candidate frozen & verified (awaiting explicit owner approval for Phase 7)
+Last session: 2026-12-14
+Stopped at: Phase 7 authentication diagnosis, localhost URL allowlist update, resend confirmation UX, and UTC hydration fix verified on develop (awaiting owner Custom SMTP + template update, deploy approval, and live inbox verification before Phase 8)
 Resume file: None

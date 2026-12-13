@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { LogoutButton } from "@/components/auth/logout-button";
 import { ReqwiseLogo } from "@/components/brand/reqwise-logo";
+import { formatUtcDateLabel } from "@/lib/formatters/date";
 import type { DashboardProjectSummary } from "@/lib/supabase/projects";
 import {
   deleteProjectViaApi,
@@ -428,15 +429,7 @@ export function DashboardClient({
                             {project.title}
                           </h2>
                           <p className="mt-0.5 text-[11px] text-[#71717A]">
-                            Updated{" "}
-                            {new Date(project.updatedAt).toLocaleDateString(
-                              undefined,
-                              {
-                                year: "numeric",
-                                month: "short",
-                                day: "numeric",
-                              }
-                            )}
+                            Updated {formatUtcDateLabel(project.updatedAt)}
                           </p>
                         </div>
                       </div>

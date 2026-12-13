@@ -133,3 +133,42 @@ No requirement or phase is marked complete without observed command output run a
   - Performance (`/`): `TTFB 89ms`, `DCL 268ms`, `Load 268ms`, `284KB` JS transfer; `/how-to-use`: `TTFB 4ms`, `DCL 36ms`; `/workspace/new`: `TTFB 4ms`, `DCL 82ms`, `56KB` JS; Excel export `1,210ms`; saved reopen `2,041ms` (`0` `/api/analyze` calls).
   - Independent `openpyxl` readback confirmed 5 sheets, `Client Clarifications` active, protection `True`, gridlines `False`, AutoFilter `A2:I13`, blank editable yellow cells, `[Manual Task]`, and edited `Project Overview` text present.
   - Known remaining environment gaps: `firefox` and `webkit` Playwright binaries not installed (Chromium verified only), desktop Excel GUI / real SMTP inbox email checks remain manual owner verification items, and `npm audit --omit=dev` retains the 8 `exceljs` transitive advisories (write-only `writeBuffer()` path never calls `unzipper`).
+
+## Phase 7 Post-Deployment Verification Log (`https://reqwise-analyser.vercel.app`, 2026-12-14)
+- **Vercel Deployment & Git State:**
+  - Production Deployment ID: `dpl_93qBWL4Pih2bxJ4eeYSDwYTSmERA` (`READY`, `target: "production"`, `regions: ["iad1"]`) serving Git branch `main` commit `b3ea7cece23b5c4f6be937045e1a6763dd743e0a`.
+  - Latest `develop` Preview Deployment ID: `dpl_3VPbAAp5hHD1MvXCm6RrKvjfsEpB` (`1731881`). Note local working tree holds uncommitted reverts against `1731881` (`vercel.json` removal); untouched per Phase 7 freeze.
+  - All 11 Vercel env keys present in `production` (`NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `SUPABASE_SECRET_KEY`, `RATE_LIMIT_PEPPER`, `REQWISE_GEMINI_GLOBAL_RPM`, `REQWISE_GEMINI_GLOBAL_RPD`, `REQWISE_GEMINI_GLOBAL_TPM`, `REQWISE_GEMINI_MAX_CONCURRENT`); `REQWISE_ALLOW_LOCAL_RATE_LIMIT` absent.
+  - **Config Finding:** `NEXT_PUBLIC_APP_URL` in Vercel is set to `https://reqwise-ivory.vercel.app` instead of `https://reqwise-analyser.vercel.app`; probing `GET https://reqwise-analyser.vercel.app/auth/callback?code=invalid-probe` returned `307 Location: https://reqwise-ivory.vercel.app/login?error=auth_exchange_failed`.
+- **Live Functional, Auth, Rate-Limit, Headers & Excel Verification (Clean Chromium Context):**
+  - Security headers verified (`200` on `/`, `/how-to-use`, `/privacy`, `/workspace/new`, `/login`): `Strict-Transport-Security: max-age=31536000; includeSubDomains`, `Content-Security-Policy` with `upgrade-insecure-requests`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=()`.
+  - Unauthenticated protection: `/dashboard` redirected to `/login`; `GET /api/projects` returned `401` with `Cache-Control: private, no-store`.
+  - Live Guest Gemini Analysis (`Artisan Coffee Roastery`): HTTP `200` in `9,251ms`, `6` confirmed / `2` unclear / `9` missing (`17` total); clicking confirmed evidence quote highlighted `[data-selected="true"]` span in Original Client Request; brief edit + manual deliverable + `Export Excel` (`2,399ms`) verified by `ExcelJS` and `openpyxl` (5 sheets, `Client Clarifications` active, protected, `13` rows, edited `Project Overview` + `[Manual Task]` present).
+  - Auth persistence & RLS: Account A logged in, saved `"Prod QA Saved Dental Site"`, captured dashboard screenshot, reopened `/workspace/[id]` in `4,036ms` with `0` `/api/analyze` calls, Account B Supabase REST `SELECT` returned `0` rows, Account A deleted synthetic project (`200`).
+  - Live Production Distributed Rate Limiting (`POST /api/export/excel`): `4 × 200` followed by `429 Retry-After: 3` on attempts 5 and 6 (combined with earlier browser export = `5 × 200 -> 429`).
+  - Performance (`1440×900`): `/` (`TTFB 43ms`, `DCL 968ms`, `Load 1,042ms`, `292KB` JS); `/how-to-use` (`TTFB 42ms`, `Load 391ms`); `/workspace/new` (`TTFB 35ms`, `Load 341ms`, `59KB` JS); `/login` (`TTFB 43ms`, `Load 174ms`).
+  - Responsive (`375×812`): `0` horizontal overflow on `/`, `/how-to-use`, `/privacy`, `/workspace/new`, `/login`, and analyzed workspace.
+  - Client JS bundle scan (`18` fetched `/_next/static/**/*.js` bundles): `0` literal secret keys or secret var names (`sb_secret_` matched only Supabase SDK's own `.startsWith("sb_secret_")` validator check).
+  - Browser console/page errors: `0` console errors; `1` `React #418` hydration warning observed on `/dashboard` due to SSR UTC vs browser IST date formatting (`Updated Dec 14, 2026`). Public routes had `[]` page errors.
+  - Captured 9 Round 2 submission screenshots (`pdf-*.png`) in artifact scratch directory (untracked from Git).
+- **Phase 7 Final Authentication Fix & Local/Live Verification (2026-12-14):**
+  - **Supabase Dashboard & Auth Logs (`dtbgdgsjlynuqvofelzv`, 24h window `2026-12-12T19:44Z–2026-12-13T19:44Z`):**
+    - Confirmed `Site URL = https://reqwise-analyser.vercel.app`; added narrow `http://localhost:3000/auth/callback`, `http://localhost:3000/auth/confirm`, and `http://localhost:3000/reset-password` redirect URLs (6 total, zero wildcards).
+    - Confirmed `Enable custom SMTP = OFF` (`noreply@mail.app.supabase.io`, `2 emails/h` limit), locking Confirm Sign Up & Reset Password templates to `{{ .ConfirmationURL }}` (`Source` tab and `Save changes` disabled). Backed up both default templates to untracked scratch JSON.
+    - Auth Logs confirmed `2 × GET /verify -> 303` (`"403: Email link is invalid or has expired"`, `error: "One-time token not found"`) and `3 × POST /token` (`email_not_confirmed`), with `3` total users (`1` unverified user, `emailConfirmed: false`).
+  - **Implemented Fixes (`develop`) & Local Quality Gates:**
+    - `npm run lint`: PASS (0 errors).
+    - `npm run typecheck`: PASS (0 errors).
+    - `npm run test`: PASS (`9` files, `61` Vitest tests passed, including `+2` UTC hydration & auth error mapper regression tests).
+    - `npm run build`: PASS (`next build`, Next.js `16.5.1` Turbopack, `20` routes).
+    - `npm run test:e2e`: PASS (`9/9` Playwright Chromium tests).
+    - `npm audit --omit=dev`: `8 vulnerabilities (6 moderate, 2 high)` — all transitive under `exceljs` (`glob`, `unzipper`, `uuid` via `archiver`).
+    - Local `next start -p 3014`: `0` console errors, `0` page errors, `0` React `#418` hydration warnings across `/login`, `/dashboard`, and `/settings`; `hasResendInputOnError: true`; `settingsHasUtcDate: true`.
+    - `.next/static` fresh bundle secret scan: `0` private secrets (`freshBuildStaticZeroSecrets: true`).
+  - **Live Production Verification (`https://reqwise-analyser.vercel.app`, `dpl_DAXTSEfqeYNece6x3aP85XrqMTmd`, `main @ b3ea7ce`):**
+    - Public & auth routes (`/`, `/how-to-use`, `/privacy`, `/workspace/new`, `/login`, `/signup`, `/forgot-password`): `200` + `strict-transport-security`.
+    - `/auth/confirm?token_hash=invalid&type=email` -> `307 https://reqwise-analyser.vercel.app/login?error=verification_failed`.
+    - `/auth/confirm?token_hash=invalid&type=recovery` -> `307 https://reqwise-analyser.vercel.app/login?error=verification_failed`.
+    - `/auth/callback?code=invalid` -> `307 https://reqwise-analyser.vercel.app/login?error=auth_exchange_failed`.
+    - `/api/projects` (unauthenticated) -> `401` (`Cache-Control: private, no-store`).
+    - Live email inbox verification (signup confirmation, existing user resend, password recovery) remains **blocked/unverified** pending owner Custom SMTP + template update + deployment of `develop` fixes.

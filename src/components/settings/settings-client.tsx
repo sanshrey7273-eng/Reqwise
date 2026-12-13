@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import { LogoutButton } from "@/components/auth/logout-button";
 import { ReqwiseLogo } from "@/components/brand/reqwise-logo";
+import { formatUtcDateLabel } from "@/lib/formatters/date";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 
 interface SettingsClientProps {
@@ -200,12 +201,7 @@ export function SettingsClient({
             </div>
 
             <p className="text-xs text-[#71717A]">
-              Account created:{" "}
-              {new Date(createdAt).toLocaleDateString(undefined, {
-                year: "numeric",
-                month: "short",
-                day: "numeric",
-              })}
+              Account created: {formatUtcDateLabel(createdAt)}
             </p>
 
             <button

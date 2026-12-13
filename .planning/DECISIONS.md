@@ -56,3 +56,10 @@
 |----|----------|-----------|--------|
 | DEC-021 | Add deterministic conservative `expandCompoundFeatureIfSafe()` + `expandCompoundQuestion()` and allow multiple questions per `requirementId` | Guarantees atomic extraction on compound requests (e.g., `"register and reset their passwords"`) while keeping cohesive payments (`"Stripe with credit cards"`) intact and ensuring compound missing rules (tax vs refund vs acceptance) receive independent client questions without an extra LLM call. | Active |
 | DEC-022 | Freeze Round 2 feature set, DB schema, 5-sheet Excel layout, and Phase 5 security controls after Phase 6 verification | Prevents scope creep ahead of Phase 7 Vercel deployment; Round 3 commitments remain strictly unimplemented. | Active |
+
+## Phase 7 — Production Deployment & Authentication Verification
+
+| ID | Decision | Rationale | Status |
+|----|----------|-----------|--------|
+| DEC-023 | Normalize server/client date formatting with `formatUtcDateLabel` (`timeZone: "UTC"`) and explicit `"en-US"` number formatting | Eliminates React `#418` hydration mismatches between UTC Vercel/Node SSR and non-UTC client browsers (e.g., IST) without suppressing hydration warnings. | Active |
+| DEC-024 | Add anti-enumerating `auth-errors.ts` mappers + `supabase.auth.resend({ type: "signup" })` UX without bypassing email confirmation | Gives unverified users a recovery path once Custom SMTP + `{{ .TokenHash }}` templates are configured while preventing account-existence leaks (`email_not_confirmed`, rate limits). | Active |

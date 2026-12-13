@@ -54,6 +54,8 @@ class GlobalBudgetError extends Error {
   }
 }
 
+export const maxDuration = 90;
+
 export async function POST(request: NextRequest): Promise<NextResponse> {
   const startedAt = Date.now();
   const requestId = randomUUID();
