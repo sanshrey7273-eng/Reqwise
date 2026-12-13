@@ -210,6 +210,7 @@ describe("Excel clarification workbook export (Phase 4.2 simplified format)", ()
     const wsOverview = wb.getWorksheet("Project Overview")!;
     expect(wsOverview.getRow(2).values).toEqual([undefined, "Section", "Details"]);
     const overviewText = JSON.stringify(wsOverview.getSheetValues());
+    expect(overviewText).toContain("Café & Roastery Store — Confirmed items");
     expect(overviewText).toContain("[Edited in workspace]");
     expect(overviewText).toContain("To be confirmed");
     expect(overviewText).toContain("'=SUM(1,2) formula injection attempt");

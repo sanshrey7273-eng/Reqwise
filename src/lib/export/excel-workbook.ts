@@ -39,6 +39,7 @@ const PRIORITY_DISPLAY: Record<ClarificationPriority, string> = {
 };
 
 const BRIEF_SECTIONS: Array<{ key: BriefFieldKey; label: string }> = [
+  { key: "projectOverview", label: "Project Overview" },
   { key: "objective", label: "Project Objective" },
   { key: "confirmedScope", label: "Confirmed Scope" },
   { key: "functionalRequirements", label: "Functional Requirements" },

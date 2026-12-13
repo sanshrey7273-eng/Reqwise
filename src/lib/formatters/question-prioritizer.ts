@@ -72,12 +72,36 @@ function buildFallbackQuestion(req: Requirement): {
         "Optional capability that avoids overselling if stock limits exist.",
     };
   }
-  if (req.id.startsWith("missing-tax-refund")) {
+  if (req.id.startsWith("missing-tax-handling")) {
     return {
       question:
-        "What sales tax rules and order return/refund policy should apply at checkout?",
+        "Which sales tax, VAT, or GST rules should apply to customer purchases?",
       reason:
-        "Ensures payment configuration and customer policies match your business rules.",
+        "Configures regional checkout tax calculation accurately before launch.",
+    };
+  }
+  if (req.id.startsWith("missing-refund-policy") || req.id.startsWith("missing-tax-refund")) {
+    return {
+      question:
+        "What is your return, cancellation, or refund policy for customer orders?",
+      reason:
+        "Defines customer-facing order return windows and refund workflows.",
+    };
+  }
+  if (req.id.startsWith("missing-booking-rules")) {
+    return {
+      question:
+        "What available hours, slot durations, and cancellation rules should apply to bookings?",
+      reason:
+        "Prevents scheduling conflicts and sets clear customer reservation policies.",
+    };
+  }
+  if (req.id.startsWith("missing-user-roles")) {
+    return {
+      question:
+        "Which user roles and permission levels (for example, admin, staff, or customer) are required?",
+      reason:
+        "Defines access boundaries and dashboard workflows for each user type.",
     };
   }
   if (req.id.startsWith("missing-mobile-platforms")) {
@@ -167,9 +191,48 @@ function effectivePriority(
   return modelPriority;
 }
 
+function expandCompoundQuestion(
+  question: string
+): Array<{ question: string; priority?: ClarificationPriority }> {
+  const lower = question.toLowerCase();
+  const parts: Array<{ question: string; priority?: ClarificationPriority }> = [];
+
+  const mentionsTax = /\b(tax|vat|gst)\b/.test(lower);
+  const mentionsRefund = /\b(refund|returns?)\b/.test(lower);
+  const mentionsAcceptance = /\b(acceptance\s+criteria|definition\s+of\s+done|approve\s+the\s+completed)\b/.test(
+    lower
+  );
+
+  if ((mentionsTax && mentionsRefund) || (mentionsTax && mentionsAcceptance) || (mentionsRefund && mentionsAcceptance)) {
+    if (mentionsTax) {
+      parts.push({
+        question: "Which sales tax rules should apply to customer purchases?",
+        priority: "MEDIUM",
+      });
+    }
+    if (mentionsRefund) {
+      parts.push({
+        question: "What is your return or refund policy for customer orders?",
+        priority: "MEDIUM",
+      });
+    }
+    if (mentionsAcceptance) {
+      parts.push({
+        question:
+          "What conditions must be met before you approve the completed project?",
+        priority: "HIGH",
+      });
+    }
+    return parts;
+  }
+
+  return [{ question }];
+}
+
 /**
  * Produces deduplicated, client-friendly, prioritised questions strictly for
- * unresolved (unclear or missing) requirements.
+ * unresolved (unclear or missing) requirements. Supports multiple distinct
+ * atomic questions linked to the same requirement ID when independent answers are needed.
  */
 export function prioritizeClarificationQuestions(
   requirements: Requirement[],
@@ -183,50 +246,76 @@ export function prioritizeClarificationQuestions(
   }
 
   const questions: ClarificationQuestion[] = [];
-  const coveredReqIds = new Set<string>();
   const seenSignatures = new Set<string>();
 
   for (const raw of rawQuestions) {
     const targetReq = unresolvedById.get(raw.requirementId);
     if (!targetReq) continue;
-    if (coveredReqIds.has(targetReq.id)) continue;
 
     const cleanQuestion = raw.question.trim();
     if (!cleanQuestion) continue;
 
-    const sig = normalizeQuestionSignature(cleanQuestion);
-    if (sig && seenSignatures.has(sig)) continue;
+    const expanded = expandCompoundQuestion(cleanQuestion);
+    for (let idx = 0; idx < expanded.length; idx += 1) {
+      const piece = expanded[idx]!;
+      const sig = normalizeQuestionSignature(piece.question);
+      if (sig && seenSignatures.has(sig)) continue;
 
-    coveredReqIds.add(targetReq.id);
-    if (sig) seenSignatures.add(sig);
+      if (sig) seenSignatures.add(sig);
 
-    questions.push({
-      id: raw.id || `q-${questions.length + 1}`,
-      requirementId: targetReq.id,
-      question: cleanQuestion,
-      priority: effectivePriority(raw.priority, targetReq),
-      reason:
-        raw.reason.trim() || "Clarifies an unresolved project requirement.",
-    });
+      questions.push({
+        id:
+          expanded.length === 1 && raw.id
+            ? raw.id
+            : `${raw.id || "q"}-${questions.length + 1}`,
+        requirementId: targetReq.id,
+        question: piece.question,
+        priority: effectivePriority(piece.priority ?? raw.priority, targetReq),
+        reason:
+          raw.reason.trim() || "Clarifies an unresolved project requirement.",
+      });
+    }
   }
 
   for (const req of unresolvedById.values()) {
-    if (coveredReqIds.has(req.id)) continue;
+    // Also ensure compound missing descriptions covering tax + refund or acceptance aren't left unaddressed
+    const reqText = `${req.title} ${req.description}`.toLowerCase();
+    const existingForReq = questions.filter((q) => q.requirementId === req.id);
+    if (existingForReq.length === 0) {
+      const fallback = buildFallbackQuestion(req);
+      const expandedFallback = expandCompoundQuestion(fallback.question);
+      for (const piece of expandedFallback) {
+        const sig = normalizeQuestionSignature(piece.question);
+        if (sig && seenSignatures.has(sig)) continue;
 
-    const fallback = buildFallbackQuestion(req);
-    const sig = normalizeQuestionSignature(fallback.question);
-    if (sig && seenSignatures.has(sig)) continue;
+        if (sig) seenSignatures.add(sig);
 
-    coveredReqIds.add(req.id);
-    if (sig) seenSignatures.add(sig);
-
-    questions.push({
-      id: `q-${questions.length + 1}`,
-      requirementId: req.id,
-      question: fallback.question,
-      priority: inferQuestionPriority(req),
-      reason: fallback.reason,
-    });
+        questions.push({
+          id: `q-${questions.length + 1}`,
+          requirementId: req.id,
+          question: piece.question,
+          priority: piece.priority ?? inferQuestionPriority(req),
+          reason: fallback.reason,
+        });
+      }
+    } else if (
+      /\btax\b/.test(reqText) &&
+      /\brefund\b/.test(reqText) &&
+      !existingForReq.some((q) => /\brefund\b/i.test(q.question))
+    ) {
+      const refundQ = "What is your return or refund policy for customer orders?";
+      const sig = normalizeQuestionSignature(refundQ);
+      if (!seenSignatures.has(sig)) {
+        seenSignatures.add(sig);
+        questions.push({
+          id: `q-${questions.length + 1}`,
+          requirementId: req.id,
+          question: refundQ,
+          priority: "MEDIUM",
+          reason: "Covers the return/refund policy component separately from tax rules.",
+        });
+      }
+    }
   }
 
   return questions.sort(

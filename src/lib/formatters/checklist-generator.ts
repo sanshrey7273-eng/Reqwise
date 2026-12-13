@@ -15,6 +15,7 @@ const ACTIONABLE_CATEGORIES = new Set<Requirement["category"]>([
   "features",
   "design",
   "objective",
+  "constraints",
 ]);
 
 function normalizeTitleKey(title: string): string {
@@ -72,18 +73,31 @@ export function generateDeliverablesChecklist(
     });
   }
 
-  // 2. Ensure verified confirmed features/pages/project_type items without a deliverable get one.
+  // 2. Ensure every verified confirmed actionable requirement is represented consistently.
+  // Project-level objective/project_type containers do not force a duplicate task if concrete child
+  // features/pages already cover the build and no model deliverable targeted them, whereas if no
+  // child feature/page deliverables exist, the project_type/objective still receives a task.
+  const hasConcreteChildDeliverables = Array.from(confirmedActionable.values()).some(
+    (r) =>
+      r.category === "features" ||
+      r.category === "pages" ||
+      r.category === "scope"
+  );
+
   for (const req of confirmedActionable.values()) {
     if (coveredRequirementIds.has(req.id)) continue;
+
     if (
-      req.category !== "features" &&
-      req.category !== "pages" &&
-      req.category !== "project_type"
+      (req.category === "project_type" || req.category === "objective") &&
+      hasConcreteChildDeliverables
     ) {
       continue;
     }
 
-    const title = req.title.trim();
+    const title =
+      req.category === "constraints"
+        ? `Meet constraint: ${req.title.trim()}`
+        : req.title.trim();
     if (isSubjectExcluded(title, exclusions)) continue;
 
     const key = normalizeTitleKey(title);

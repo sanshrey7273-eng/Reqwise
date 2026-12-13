@@ -88,6 +88,85 @@ function areTitlesNearDuplicate(a: string, b: string): boolean {
   return overlap / minSize >= 0.8;
 }
 
+const PROTECTED_COHESIVE_PHRASES = [
+  /\bcredit\s+cards?\b/i,
+  /\bdebit\s+cards?\b/i,
+  /\bsearch\s+and\s+filter(ing)?\b/i,
+  /\bdark\s+and\s+light\b/i,
+  /\blight\s+and\s+dark\b/i,
+  /\bshipping\s+and\s+billing\b/i,
+  /\bterms\s+and\s+conditions\b/i,
+  /\bprivacy\s+and\s+security\b/i,
+  /\bios\s+and\s+android\b/i,
+  /\busername\s+and\s+password\b/i,
+  /\blogin\s+and\s+logout\b/i,
+  /\bdrag\s+and\s+drop\b/i,
+  /\bread\s+and\s+write\b/i,
+];
+
+function splitClauses(text: string): string[] {
+  return text
+    .split(/\s*(?:,\s*(?:and\s+)?|\s+and\s+|\s*&\s*)\s*/i)
+    .map((part) => part.replace(/^and\s+/i, "").trim())
+    .filter((part) => part.length >= 4);
+}
+
+function expandCompoundFeatureIfSafe(
+  raw: RawModelRequirement,
+  originalRequest: string
+): RawModelRequirement[] {
+  if (
+    raw.status !== "confirmed" ||
+    raw.category !== "features" ||
+    raw.isExplicitExclusion ||
+    !raw.evidenceQuote
+  ) {
+    return [raw];
+  }
+
+  if (PROTECTED_COHESIVE_PHRASES.some((pattern) => pattern.test(raw.title) || pattern.test(raw.evidenceQuote ?? ""))) {
+    return [raw];
+  }
+
+  const titleParts = splitClauses(raw.title);
+  if (titleParts.length < 2 || titleParts.length > 4) {
+    return [raw];
+  }
+
+  // Case 1: Every split title clause resolves independently inside originalRequest
+  const directMatches = titleParts.map((part) =>
+    matchEvidenceQuote(originalRequest, part)
+  );
+  if (directMatches.every((m) => m.matched && m.evidenceQuote)) {
+    return titleParts.map((part, idx) => ({
+      ...raw,
+      id: `${raw.id}-part${idx + 1}`,
+      title: part.charAt(0).toUpperCase() + part.slice(1),
+      description: `${part.charAt(0).toUpperCase() + part.slice(1)} (separated into an atomic requirement from "${raw.title}").`,
+      evidenceQuote: directMatches[idx]!.evidenceQuote,
+    }));
+  }
+
+  // Case 2: Model paraphrased title clauses matching equal-count evidence clauses (e.g., "User registration and password reset" <-> "register and reset their passwords")
+  const quoteParts = splitClauses(raw.evidenceQuote);
+  if (quoteParts.length === titleParts.length) {
+    const quoteMatches = quoteParts.map((qPart) =>
+      matchEvidenceQuote(originalRequest, qPart)
+    );
+    if (quoteMatches.every((m) => m.matched && m.evidenceQuote)) {
+      return titleParts.map((part, idx) => ({
+        ...raw,
+        id: `${raw.id}-part${idx + 1}`,
+        title: part.charAt(0).toUpperCase() + part.slice(1),
+        description: `${part.charAt(0).toUpperCase() + part.slice(1)} (separated into an atomic requirement from "${raw.title}").`,
+        evidenceQuote: quoteMatches[idx]!.evidenceQuote,
+      }));
+    }
+  }
+
+  return [raw];
+}
+
 export interface RequirementValidationResult {
   requirements: Requirement[];
   warnings: string[];
@@ -114,8 +193,11 @@ export function validateAndVerifyRequirements(
   const seenKeys = new Set<string>();
 
   const exclusions = detectExplicitExclusions(originalRequest);
+  const expandedInputs: RawModelRequirement[] = rawRequirements.flatMap((raw) =>
+    expandCompoundFeatureIfSafe(raw, originalRequest)
+  );
 
-  for (const raw of rawRequirements) {
+  for (const raw of expandedInputs) {
     // Missing requirements must never have evidence quotes or offsets.
     if (raw.status === "missing") {
       const missingItem: Requirement = {

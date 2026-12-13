@@ -3,10 +3,10 @@ gsd_state_version: '1.0'
 status: active
 progress:
   total_phases: 10
-  completed_phases: 5
+  completed_phases: 6
   total_plans: 10
-  completed_plans: 5
-  percent: 50
+  completed_plans: 6
+  percent: 60
 ---
 
 # Project State
@@ -16,13 +16,13 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-12)
 
 **Core value:** Separate explicitly Confirmed requirements from Unclear wording and Missing decisions with verified source evidence, never converting assumptions into facts.
-**Current focus:** Phase 5 — Security Hardening and Production Readiness (Complete: verified with real `sb_secret_` key, live Supabase distributed rate limiting across two instances, live Gemini Free-tier guest analysis, live Excel export, RLS isolation, and all automated quality gates)
+**Current focus:** Phase 6 — Quality Assurance, AI Accuracy & Feature-Frozen Release Candidate (Complete; ready for Phase 7 deployment upon explicit approval)
 
 ## Current Position
 
-Phase: 5 of 9 (Security Hardening and Production Readiness)
-Status: Complete (Phase 5 verified end-to-end with valid `SUPABASE_SECRET_KEY`, `RATE_LIMIT_PEPPER`, `NEXT_PUBLIC_APP_URL`, `12 RPM / 400 RPD / 200k TPM / 4 concurrent` quotas, dual-instance distributed Supabase rate limiting across `:3011` and `:3012`, live `gemini-3.5-flash-lite` guest analysis, live `.xlsx` download, authenticated save/reopen + RLS isolation, fail-closed `503` verification, zero-secret bundle check, and passing `lint`/`typecheck`/`vitest`/`playwright`/`build`; ready for Phase 6 upon explicit approval)
-Last activity: 2026-12-13 — Verified updated `SUPABASE_SECRET_KEY` (`sb_secret_*`) and live dual-instance distributed rate limiting across `:3011` and `:3012` (`POST /api/analyze` `200, 200, 200 -> 429 Retry-After: 48`; Supabase `gemini_global:rpm=3`, `gemini_global:rpd=3`; `POST /api/export/excel` `5x 200 -> 2x 429 Retry-After: 59`), authenticated project save/reopen/delete + cross-user RLS, fail-closed `503` without secret key, and final `lint`/`typecheck`/`56` Vitest/`9` Playwright/`build`/`audit`.
+Phase: 6 of 9 (Complete Quality Assurance, AI Accuracy & Release Candidate)
+Status: Complete (Round 2 Release Candidate frozen after resolving 6 discovered defects across atomic extraction, domain missing rules, multi-question separation, deliverable alignment, mobile filename wrapping, and Sheet 2 Project Overview brief export; all 59 Vitest unit tests, 9 Playwright E2E tests, live 8-scenario + 3x Coffee Store Gemini evaluation, `next start` 7-viewport responsive/a11y/auth/Excel/openpyxl readback passed; manual owner email inbox & desktop Excel checks documented)
+Last activity: 2026-12-13 — Completed Phase 6 accuracy & QA: added `expandCompoundFeatureIfSafe()`, booking/multi-role missing rules, separate tax/refund & multi-question coverage, fixed `missing-responsibilities` `"ownership"` collision, fixed `missing-timeline` `"schedule"` collision, fixed `size guide` / `storefront` e-commerce regexes, exported `projectOverview` edits into Sheet 2, fixed mobile download filename overflow, expanded benchmark to 25 scenarios (`tests/unit/accuracy-evaluation.test.ts`), ran 8 live Gemini scenarios (`Precision=1.0`, `Recall=1.0`, `F1=1.0`, `Evidence=1.0`, `Deliverables=1.0`, `23/23` semantic clarification coverage), and verified `lint`/`typecheck`/`vitest`/`playwright`/`build`.
 
 ## Accumulated Context
 
@@ -54,5 +54,5 @@ Last activity: 2026-12-13 — Verified updated `SUPABASE_SECRET_KEY` (`sb_secret
 ## Session Continuity
 
 Last session: 2026-12-13
-Stopped at: Phase 5 complete and verified (awaiting explicit approval for Phase 6)
+Stopped at: Phase 6 Release Candidate frozen & verified (awaiting explicit owner approval for Phase 7)
 Resume file: None
