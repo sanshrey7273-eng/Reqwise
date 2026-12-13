@@ -60,6 +60,37 @@ describe("Phase 5 Security — Redirects & Trusted Origin", () => {
       else process.env.NEXT_PUBLIC_APP_URL = prev;
     }
   });
+
+  it("supports trusted Vercel Preview branch origins while rejecting spoofed Preview hosts", () => {
+    const prevEnv = process.env.VERCEL_ENV;
+    const prevBranch = process.env.VERCEL_BRANCH_URL;
+    const prevApp = process.env.NEXT_PUBLIC_APP_URL;
+    process.env.VERCEL_ENV = "preview";
+    process.env.VERCEL_BRANCH_URL = "reqwise-git-develop-team.vercel.app";
+    process.env.NEXT_PUBLIC_APP_URL = "https://reqwise.vercel.app";
+    try {
+      const previewReq = new NextRequest(
+        "https://reqwise-git-develop-team.vercel.app/auth/callback"
+      );
+      expect(resolveTrustedAppOrigin(previewReq)).toBe(
+        "https://reqwise-git-develop-team.vercel.app"
+      );
+
+      const spoofedReq = new NextRequest(
+        "https://evil-phish.example/auth/callback"
+      );
+      expect(resolveTrustedAppOrigin(spoofedReq)).toBe(
+        "https://reqwise.vercel.app"
+      );
+    } finally {
+      if (prevEnv === undefined) delete process.env.VERCEL_ENV;
+      else process.env.VERCEL_ENV = prevEnv;
+      if (prevBranch === undefined) delete process.env.VERCEL_BRANCH_URL;
+      else process.env.VERCEL_BRANCH_URL = prevBranch;
+      if (prevApp === undefined) delete process.env.NEXT_PUBLIC_APP_URL;
+      else process.env.NEXT_PUBLIC_APP_URL = prevApp;
+    }
+  });
 });
 
 describe("Phase 5 Security — Distributed Rate Limiting & Budgets", () => {
