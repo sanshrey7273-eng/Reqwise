@@ -10,9 +10,13 @@ import {
   buildExportRateLimitRules,
   buildGlobalGeminiAttemptRules,
   buildPseudonymousGuestKey,
+  consumeGeminiTokenBudget,
   createInMemoryRateLimitStore,
   enforceRateLimitRules,
+  estimateGeminiAttemptTokens,
+  getRateLimitConfig,
   resetGeminiConcurrencyForTests,
+  resetGeminiTokenBudgetForTests,
   tryAcquireGeminiConcurrencySlot,
   type RateLimitStore,
 } from "@/lib/security/rate-limiter";
@@ -61,6 +65,7 @@ describe("Phase 5 Security — Redirects & Trusted Origin", () => {
 describe("Phase 5 Security — Distributed Rate Limiting & Budgets", () => {
   beforeEach(() => {
     resetGeminiConcurrencyForTests();
+    resetGeminiTokenBudgetForTests();
   });
 
   it("enforces guest & authenticated limits persistently across separate simulated server instances and resets after expiry", async () => {
@@ -207,6 +212,30 @@ describe("Phase 5 Security — Distributed Rate Limiting & Budgets", () => {
     expect(unavailable.allowed).toBe(false);
     expect(unavailable.unavailable).toBe(true);
     expect(unavailable.errorCode).toBe("RATE_LIMITER_UNAVAILABLE");
+
+    // Conservative quota defaults for Free-tier gemini-3.5-flash-lite protection
+    const cfg = getRateLimitConfig();
+    expect(cfg.geminiGlobalRpm).toBe(12);
+    expect(cfg.geminiGlobalRpd).toBe(400);
+    expect(cfg.geminiGlobalTpm).toBe(200_000);
+    expect(cfg.geminiMaxConcurrent).toBe(4);
+
+    // Token-budget guard counts estimated tokens (system+prompt+input+maxOutputTokens)
+    // and enforces the 200,000 TPM minute target, resetting after 60s.
+    const perCallTokens = estimateGeminiAttemptTokens("x".repeat(8000));
+    expect(perCallTokens).toBe(1200 + 2000 + 4096); // 7,296 tokens
+    const now = 1_700_000_000_000;
+    const tpmAllowedCount = Math.floor(200_000 / perCallTokens); // 27 calls
+    for (let i = 0; i < tpmAllowedCount; i += 1) {
+      expect(consumeGeminiTokenBudget(perCallTokens, now).allowed).toBe(true);
+    }
+    const tpmBlocked = consumeGeminiTokenBudget(perCallTokens, now);
+    expect(tpmBlocked.allowed).toBe(false);
+    expect(tpmBlocked.errorCode).toBe("GEMINI_BUDGET_EXCEEDED");
+    expect(tpmBlocked.retryAfterSeconds).toBeGreaterThan(0);
+
+    // Next minute window resets token budget cleanly
+    expect(consumeGeminiTokenBudget(perCallTokens, now + 60_001).allowed).toBe(true);
   });
 });
 

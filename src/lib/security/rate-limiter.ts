@@ -50,7 +50,8 @@ export function getRateLimitConfig() {
     exportRph: parsePositiveInt(process.env.REQWISE_RATE_EXPORT_RPH, 20),
     mutationRpm: parsePositiveInt(process.env.REQWISE_RATE_MUTATION_RPM, 20),
     geminiGlobalRpm: parsePositiveInt(process.env.REQWISE_GEMINI_GLOBAL_RPM, 12),
-    geminiGlobalRpd: parsePositiveInt(process.env.REQWISE_GEMINI_GLOBAL_RPD, 250),
+    geminiGlobalRpd: parsePositiveInt(process.env.REQWISE_GEMINI_GLOBAL_RPD, 400),
+    geminiGlobalTpm: parsePositiveInt(process.env.REQWISE_GEMINI_GLOBAL_TPM, 200_000),
     geminiMaxConcurrent: parsePositiveInt(process.env.REQWISE_GEMINI_MAX_CONCURRENT, 4),
   };
 }
@@ -326,6 +327,57 @@ export function tryAcquireGeminiConcurrencySlot(): (() => void) | null {
 
 export function resetGeminiConcurrencyForTests(): void {
   activeGeminiCalls = 0;
+}
+
+// Conservative token estimator for Gemini analysis attempts:
+// ~1,200 system prompt + schema tokens + request chars / 4 + 4,096 max output tokens.
+// Because PostgreSQL consume_rate_limit increments by 1 per call, exact distributed
+// per-token summation is bounded globally via 12 RPM (< 90k TPM worst-case) and
+// enforced per-instance via this 60s fixed-window token budget.
+const SYSTEM_PROMPT_AND_SCHEMA_TOKENS = 1200;
+const MAX_ANALYSIS_OUTPUT_TOKENS = 4096;
+
+export function estimateGeminiAttemptTokens(requestText: string): number {
+  const inputTokens = Math.ceil(requestText.length / 4);
+  return SYSTEM_PROMPT_AND_SCHEMA_TOKENS + inputTokens + MAX_ANALYSIS_OUTPUT_TOKENS;
+}
+
+let tokenWindowStartMs = 0;
+let tokenWindowUsed = 0;
+
+export function consumeGeminiTokenBudget(
+  estimatedTokens: number,
+  nowMs: number = Date.now()
+): RateLimitDecision {
+  const { geminiGlobalTpm } = getRateLimitConfig();
+  const windowMs = 60_000;
+
+  if (tokenWindowStartMs === 0 || nowMs - tokenWindowStartMs >= windowMs) {
+    tokenWindowStartMs = nowMs;
+    tokenWindowUsed = 0;
+  }
+
+  if (tokenWindowUsed + estimatedTokens > geminiGlobalTpm) {
+    const retryAfterSeconds = Math.max(
+      1,
+      Math.ceil((tokenWindowStartMs + windowMs - nowMs) / 1000)
+    );
+    return {
+      allowed: false,
+      retryAfterSeconds,
+      errorCode: "GEMINI_BUDGET_EXCEEDED",
+      message:
+        "AI token budget for this minute has been reached. Please retry shortly.",
+    };
+  }
+
+  tokenWindowUsed += estimatedTokens;
+  return { allowed: true, retryAfterSeconds: 0 };
+}
+
+export function resetGeminiTokenBudgetForTests(): void {
+  tokenWindowStartMs = 0;
+  tokenWindowUsed = 0;
 }
 
 export function buildAnalyzeRateLimitRules(

@@ -11,7 +11,9 @@ import {
   buildActorKey,
   buildAnalyzeRateLimitRules,
   buildGlobalGeminiAttemptRules,
+  consumeGeminiTokenBudget,
   enforceRateLimitRules,
+  estimateGeminiAttemptTokens,
   tryAcquireGeminiConcurrencySlot,
 } from "@/lib/security/rate-limiter";
 import {
@@ -153,6 +155,16 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
                 globalDecision.message ?? "AI analysis service limit reached.",
                 globalDecision.retryAfterSeconds,
                 globalDecision.errorCode ?? "GEMINI_BUDGET_EXCEEDED"
+              );
+            }
+            const tpmDecision = consumeGeminiTokenBudget(
+              estimateGeminiAttemptTokens(reqText)
+            );
+            if (!tpmDecision.allowed) {
+              throw new GlobalBudgetError(
+                tpmDecision.message ?? "AI token budget reached.",
+                tpmDecision.retryAfterSeconds,
+                tpmDecision.errorCode ?? "GEMINI_BUDGET_EXCEEDED"
               );
             }
           },
