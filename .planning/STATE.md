@@ -3,10 +3,10 @@ gsd_state_version: '1.0'
 status: active
 progress:
   total_phases: 10
-  completed_phases: 4
+  completed_phases: 5
   total_plans: 10
-  completed_plans: 4
-  percent: 40
+  completed_plans: 5
+  percent: 50
 ---
 
 # Project State
@@ -16,13 +16,13 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-12)
 
 **Core value:** Separate explicitly Confirmed requirements from Unclear wording and Missing decisions with verified source evidence, never converting assumptions into facts.
-**Current focus:** Phase 5 — Security Hardening and Production Readiness (Blocked on `.env.local` `SUPABASE_SECRET_KEY`: migration applied & code/tests/RLS/Gemini verified, but `.env.local` holds `sb_publishable_...` in `SUPABASE_SECRET_KEY`, blocking live `service_role` distributed rate-limit HTTP test)
+**Current focus:** Phase 5 — Security Hardening and Production Readiness (Complete: verified with real `sb_secret_` key, live Supabase distributed rate limiting across two instances, live Gemini Free-tier guest analysis, live Excel export, RLS isolation, and all automated quality gates)
 
 ## Current Position
 
 Phase: 5 of 9 (Security Hardening and Production Readiness)
-Status: Blocked on `SUPABASE_SECRET_KEY` configuration in `.env.local` (migration `202612130001_rate_limits.sql` confirmed applied via `anon`/`authenticated` `42501` denial checks; conservative Free-tier Gemini limits `12 RPM / 400 RPD / 200k TPM / 4 concurrent` implemented & unit-tested; `GEMINI_API_KEY` live access to `gemini-3.5-flash-lite`, two-account RLS isolation, security headers, zero-secret bundle scan, and fail-closed `503` verified; `.env.local` `SUPABASE_SECRET_KEY` equals `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (`sb_publishable_...`), blocking live `service_role` distributed rate-limit, HTTP `/api/analyze`, and HTTP `/api/export/excel` checks)
-Last activity: 2026-12-13 — Configured conservative `gemini-3.5-flash-lite` quota defaults (`12 RPM`, `400 RPD`, `200,000 TPM`, `4 concurrent`) and `consumeGeminiTokenBudget()` in `src/lib/security/rate-limiter.ts` + `src/app/api/analyze/route.ts`; ran `lint`, `typecheck`, `56` Vitest unit tests, `9` Playwright E2E tests, `npm run build`, `npm audit --omit=dev`, and live Supabase/dual-instance verification (`:3011` & `:3012`), discovering that `.env.local` `SUPABASE_SECRET_KEY` is currently set to the `sb_publishable_...` key.
+Status: Complete (Phase 5 verified end-to-end with valid `SUPABASE_SECRET_KEY`, `RATE_LIMIT_PEPPER`, `NEXT_PUBLIC_APP_URL`, `12 RPM / 400 RPD / 200k TPM / 4 concurrent` quotas, dual-instance distributed Supabase rate limiting across `:3011` and `:3012`, live `gemini-3.5-flash-lite` guest analysis, live `.xlsx` download, authenticated save/reopen + RLS isolation, fail-closed `503` verification, zero-secret bundle check, and passing `lint`/`typecheck`/`vitest`/`playwright`/`build`; ready for Phase 6 upon explicit approval)
+Last activity: 2026-12-13 — Verified updated `SUPABASE_SECRET_KEY` (`sb_secret_*`) and live dual-instance distributed rate limiting across `:3011` and `:3012` (`POST /api/analyze` `200, 200, 200 -> 429 Retry-After: 48`; Supabase `gemini_global:rpm=3`, `gemini_global:rpd=3`; `POST /api/export/excel` `5x 200 -> 2x 429 Retry-After: 59`), authenticated project save/reopen/delete + cross-user RLS, fail-closed `503` without secret key, and final `lint`/`typecheck`/`56` Vitest/`9` Playwright/`build`/`audit`.
 
 ## Accumulated Context
 
@@ -42,16 +42,17 @@ Last activity: 2026-12-13 — Configured conservative `gemini-3.5-flash-lite` qu
 - Phase 5: Hardened APIs (`verifySameOriginRequest`, `verifyJsonContentType`, `readBoundedJsonBody`, `.strict()` schemas), isolated `SUPABASE_SECRET_KEY` strictly inside `src/lib/security/rate-limiter.ts` with HMAC-SHA256 pseudonymous guest keys, enforced fail-closed `503` when production rate-limit DB is unavailable, added CSP + production headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, conditional HSTS), and verified zero secrets in production client bundles.
 
 ### Pending Todos
-- Replace `.env.local` `SUPABASE_SECRET_KEY` (`sb_publishable_...` duplicate) with the actual Supabase Secret / `service_role` key (`sb_secret_...`), then run the live two-instance (`:3011` & `:3012`) Supabase rate-limit, guest `/api/analyze`, and `/api/export/excel` verification.
-- Verify real inbox signup confirmation and password recovery email delivery manually or with a test inbox.
+- Manually test live email inbox confirmation (`/signup` -> email link) and password recovery (`/forgot-password` -> email link -> `/reset-password`) with a real test mailbox before production launch.
+- Proceed to Phase 6 (Complete Testing and Quality Assurance) only after explicit approval.
 
 ### Blockers/Concerns
-- **Deployment Blocker (`SUPABASE_SECRET_KEY`):** In local `.env.local`, `SUPABASE_SECRET_KEY` currently holds the same `sb_publishable_...` value as `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, causing `service_role` RPC calls (`consume_rate_limit`, `cleanup_expired_rate_limits`) to fail with `42501 permission denied` and fail-closed `503 RATE_LIMITER_UNAVAILABLE` on `/api/analyze` and `/api/export/excel`.
-- **TPM Limitation:** PostgreSQL `consume_rate_limit` increments integer request counts (`1` per call), so `12 RPM` / `400 RPD` are distributed across instances while the `200,000 TPM` check is process-local + bounded mathematically globally (`12 RPM × ~7,296 worst-case tokens ≈ 87,552 TPM < 200,000 TPM`).
-- **ExcelJS Advisories:** `exceljs@4.4.0` carries 8 transitive npm audit advisories (6 moderate, 2 high: `unzipper <=0.12.4`, `glob <=14.0.5`, `archiver`/`archiver-utils`/`zip-stream`/`rimraf`, `uuid <11.1.1`); `unzipper` extraction is unreachable in Reqwise (write-only in-memory `writeBuffer()`).
+- **Residual Risks / Limitations (No Deployment Blockers Remaining):**
+  - **ExcelJS Advisories (`npm audit --omit=dev`):** `exceljs@4.4.0` carries 8 transitive advisories (6 moderate, 2 high: `unzipper <=0.12.4`, `glob <=14.0.5`, `archiver`/`archiver-utils`/`zip-stream`/`rimraf`, `uuid <11.1.1`). Reqwise only writes XLSX buffers in-memory (`workbook.xlsx.writeBuffer()`) and never reads/extracts untrusted ZIP archives.
+  - **Distributed vs Process-Local Controls:** PostgreSQL `consume_rate_limit` atomically enforces actor limits and global Gemini `12 RPM / 400 RPD` across instances, whereas concurrency (`4` slots) and `consumeGeminiTokenBudget` (`200,000 TPM`) are process-local per serverless instance (with global worst-case TPM bounded below `90,000 TPM` by `12 RPM × 7,296` max tokens).
+  - **Email Inbox Delivery:** SMTP inbox delivery/link round-trips remain manually verified pending a real inbox test.
 
 ## Session Continuity
 
 Last session: 2026-12-13
-Stopped at: Phase 5 final verification blocked on `.env.local` `SUPABASE_SECRET_KEY` (contains `sb_publishable_...` instead of `sb_secret_...`)
+Stopped at: Phase 5 complete and verified (awaiting explicit approval for Phase 6)
 Resume file: None
