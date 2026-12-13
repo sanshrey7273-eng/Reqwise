@@ -56,11 +56,11 @@ const MISSING_RULES: MissingRule[] = [
       "E-commerce scope consideration: product options directly affect catalog setup and cart behaviour.",
     appliesTo: (ctx, reqs) =>
       ctx === "ecommerce" &&
-      hasTopicMatch(reqs, /\b(store|shop|catalog(ue)?|products?|merch)\b/i),
+      hasTopicMatch(reqs, /\b(storefront|store|shop|catalog(ue)?|products?|merch)\b/i),
     isCoveredBy: (reqs) =>
       hasTopicMatch(
         reqs,
-        /\b(variants?|variations?|sizes?|weights?|grind|options?|attributes?|sku)\b/i
+        /\b(variants?|variations?|sizes?(?!\s+guide|\s+chart)|weights?|grind|options?|attributes?|sku)\b/i
       ),
   },
   {
@@ -73,7 +73,7 @@ const MISSING_RULES: MissingRule[] = [
       "E-commerce fulfilment decision: clarifies whether customers receive orders via shipping, pickup, or both.",
     appliesTo: (ctx, reqs) =>
       ctx === "ecommerce" &&
-      hasTopicMatch(reqs, /\b(store|shop|cart|checkout|orders?)\b/i),
+      hasTopicMatch(reqs, /\b(storefront|store|shop|catalog(ue)?|cart|checkout|orders?)\b/i),
     isCoveredBy: (reqs) =>
       hasTopicMatch(
         reqs,
@@ -90,7 +90,7 @@ const MISSING_RULES: MissingRule[] = [
       "Optional e-commerce consideration: clarify whether stock tracking is required rather than assuming it.",
     appliesTo: (ctx, reqs) =>
       ctx === "ecommerce" &&
-      hasTopicMatch(reqs, /\b(store|shop|catalog(ue)?|products?)\b/i),
+      hasTopicMatch(reqs, /\b(storefront|store|shop|catalog(ue)?|products?)\b/i),
     isCoveredBy: (reqs) =>
       hasTopicMatch(
         reqs,
@@ -98,21 +98,72 @@ const MISSING_RULES: MissingRule[] = [
       ),
   },
   {
-    idSuffix: "missing-tax-refund-policies",
+    idSuffix: "missing-tax-handling",
     category: "constraints",
-    title: "Tax handling and refund policy",
+    title: "Sales tax calculation rules",
     description:
-      "Sales tax calculation requirements and return/refund rules for customer orders are omitted.",
+      "Sales tax, VAT, or GST calculation rules for customer purchases are omitted.",
     explanation:
-      "E-commerce policy consideration: needed before configuring checkout and post-purchase flows.",
+      "E-commerce tax decision: clarifies regional tax rates or tax-inclusive pricing before checkout setup.",
     appliesTo: (ctx, reqs) =>
       ctx === "ecommerce" &&
       hasTopicMatch(reqs, /\b(checkout|stripe|razorpay|paypal|payment|orders?)\b/i) &&
       !hasTopicMatch(reqs, /\bno\s+payment\b/i),
     isCoveredBy: (reqs) =>
+      hasTopicMatch(reqs, /\b(tax|vat|gst|sales\s+tax|tax[\s-]?exempt)\b/i),
+  },
+  {
+    idSuffix: "missing-refund-policy",
+    category: "constraints",
+    title: "Order return and refund policy",
+    description:
+      "Return windows, cancellation eligibility, and refund rules for customer orders are unspecified.",
+    explanation:
+      "E-commerce policy decision: defines post-purchase refund and cancellation expectations.",
+    appliesTo: (ctx, reqs) =>
+      ctx === "ecommerce" &&
+      hasTopicMatch(reqs, /\b(checkout|stripe|razorpay|paypal|payment|orders?)\b/i) &&
+      !hasTopicMatch(reqs, /\bno\s+payment\b/i),
+    isCoveredBy: (reqs) =>
+      hasTopicMatch(reqs, /\b(refund|returns?|return\s+policy|cancellation|exchange)\b/i),
+  },
+  // Booking & reservation workflow considerations
+  {
+    idSuffix: "missing-booking-rules",
+    category: "scope",
+    title: "Booking availability and cancellation rules",
+    description:
+      "Operating hours, slot duration, and rescheduling or cancellation windows are not defined.",
+    explanation:
+      "Booking workflow decision: prevents scheduling conflicts and defines customer reservation policies.",
+    appliesTo: (ctx, reqs) =>
+      ctx !== "other" &&
+      hasTopicMatch(reqs, /\b(booking|appointment|reservation|table\s+booking|time\s*slots?)\b/i),
+    isCoveredBy: (reqs) =>
       hasTopicMatch(
         reqs,
-        /\b(tax|vat|gst|refund|returns?|return\s+policy|cancellation)\b/i
+        /\b(hours|slot\s+duration|reschedul|cancellation\s+(?:window|policy)|buffer|availability\s+rules?)\b/i
+      ),
+  },
+  // Multi-role dashboard / SaaS / portal permissions
+  {
+    idSuffix: "missing-user-roles",
+    category: "scope",
+    title: "User roles and permission levels",
+    description:
+      "Distinct user types and what each role can view or manage are not fully specified.",
+    explanation:
+      "Access scope decision: clarifies admin, staff, and end-user permissions before building workflows.",
+    appliesTo: (ctx, reqs) =>
+      ctx === "web_app" &&
+      hasTopicMatch(
+        reqs,
+        /\b(dashboard|portal|saas|inventory|lms|learning|course|event|tenant|workspace|admin|management)\b/i
+      ),
+    isCoveredBy: (reqs) =>
+      hasTopicMatch(
+        reqs,
+        /\b(roles?|permissions?|rbac|access\s+control|admin\s+and\s+(?:staff|user|student|member)|instructor|teacher)\b/i
       ),
   },
   // Mobile application specific considerations
@@ -156,13 +207,13 @@ const MISSING_RULES: MissingRule[] = [
       "No target launch date, milestone schedule, or concrete timeframe was provided.",
     explanation:
       "Missing project decision: neither a concrete deadline nor a timeline qualifier was mentioned.",
-    appliesTo: () => true,
+    appliesTo: (ctx) => ctx !== "other",
     // Crucial: if an unclear timeline (like "ASAP", "quickly", or "next month") already exists, do NOT emit a duplicate missing deadline.
     isCoveredBy: (reqs) =>
       hasAnyCategory(reqs, ["timeline"]) ||
       hasTopicMatch(
         reqs,
-        /\b(deadline|timeline|launch\s+date|schedule|delivery\s+date|timeframe|asap|quickly|next\s+month|next\s+week|this\s+month)\b/i
+        /\b(deadline|timeline|launch\s+date|(?:delivery|project|launch|milestone|target)\s+schedule|delivery\s+date|timeframe|asap|quickly|next\s+month|next\s+week|this\s+month)\b/i
       ),
   },
   {
@@ -173,7 +224,7 @@ const MISSING_RULES: MissingRule[] = [
       "The request does not state who will provide copy, images, product data, or branding assets.",
     explanation:
       "Missing project decision: content, media, and product asset ownership was omitted.",
-    appliesTo: (ctx) => ctx !== "api_backend",
+    appliesTo: (ctx) => ctx !== "api_backend" && ctx !== "other",
     isCoveredBy: (reqs) =>
       hasAnyCategory(reqs, ["content_ownership"]) ||
       hasTopicMatch(
@@ -189,12 +240,12 @@ const MISSING_RULES: MissingRule[] = [
       "Responsibilities for domain, hosting/deployment, testing, and post-launch maintenance are unspecified.",
     explanation:
       "Missing project decision: team and client responsibilities were not defined.",
-    appliesTo: () => true,
+    appliesTo: (ctx) => ctx !== "other",
     isCoveredBy: (reqs) =>
       hasAnyCategory(reqs, ["responsibilities"]) ||
       hasTopicMatch(
         reqs,
-        /\b(responsibilit|hosting|deploy|maintenance|ownership|client\s+provides)\b/i
+        /\b(responsibilit|hosting|deploy|maintenance|post[\s-]?launch\s+support|client\s+manages)\b/i
       ),
   },
   {
@@ -205,7 +256,7 @@ const MISSING_RULES: MissingRule[] = [
       "No measurable criteria or sign-off conditions are specified to define project completion.",
     explanation:
       "Missing project decision: acceptance criteria and sign-off expectations are absent.",
-    appliesTo: () => true,
+    appliesTo: (ctx) => ctx !== "other",
     isCoveredBy: (reqs) =>
       hasAnyCategory(reqs, ["acceptance_criteria"]) ||
       hasTopicMatch(

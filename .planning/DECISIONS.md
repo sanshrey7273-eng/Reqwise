@@ -49,3 +49,10 @@
 | DEC-018 | Enforce CSP without `'unsafe-eval'` in production via `next.config.ts` headers + conditional HSTS/upgrade-insecure-requests on `VERCEL=1` | Preserves Next.js 16 `cacheComponents`/`partialPrefetching` compatibility (since nonces disable PPR) while preventing script eval and keeping local HTTP QA functional. | Active |
 | DEC-019 | Retain `exceljs@4.4.0` with write-only in-memory `writeBuffer()` mitigation instead of downgrading to `exceljs@1.7.0` or SheetJS CE | `unzipper <=0.12.4` Zip Slip extraction path is not invoked on write-only exports, whereas `exceljs@1.7.0` breaks workbook support and SheetJS CE has unresolved high prototype-pollution advisories. | Active |
 | DEC-020 | Set Free-tier `gemini-3.5-flash-lite` app caps to `12 RPM / 400 RPD / 200,000 TPM / 4 concurrent` using Postgres attempt counts + per-instance TPM window | Keeps PostgreSQL `consume_rate_limit` schema compatible (`1` per attempt for RPM/RPD across instances), enforces per-instance TPM checks, and bounds global worst-case TPM mathematically below `90k` via `12 RPM`. | Active |
+
+## Phase 6 — Quality Assurance, AI Accuracy & Feature Freeze
+
+| ID | Decision | Rationale | Status |
+|----|----------|-----------|--------|
+| DEC-021 | Add deterministic conservative `expandCompoundFeatureIfSafe()` + `expandCompoundQuestion()` and allow multiple questions per `requirementId` | Guarantees atomic extraction on compound requests (e.g., `"register and reset their passwords"`) while keeping cohesive payments (`"Stripe with credit cards"`) intact and ensuring compound missing rules (tax vs refund vs acceptance) receive independent client questions without an extra LLM call. | Active |
+| DEC-022 | Freeze Round 2 feature set, DB schema, 5-sheet Excel layout, and Phase 5 security controls after Phase 6 verification | Prevents scope creep ahead of Phase 7 Vercel deployment; Round 3 commitments remain strictly unimplemented. | Active |

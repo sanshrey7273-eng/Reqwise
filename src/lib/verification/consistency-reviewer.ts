@@ -114,16 +114,17 @@ export function reviewAnalysisConsistency(params: {
     validDeliverables.push({ ...item, isCompleted: false });
   }
 
-  // 3. Ensure clarification questions reference valid unresolved requirements and stay deduplicated
+  // 3. Ensure clarification questions reference valid unresolved requirements and deduplicate by normalized question text
   const validQuestions: ClarificationQuestion[] = [];
-  const seenQuestionReqIds = new Set<string>();
+  const seenQuestionSignatures = new Set<string>();
 
   for (const q of params.clarificationQuestions) {
     const parent = reqById.get(q.requirementId);
     if (!parent) continue;
     if (parent.status !== "unclear" && parent.status !== "missing") continue;
-    if (seenQuestionReqIds.has(parent.id)) continue;
-    seenQuestionReqIds.add(parent.id);
+    const sig = normalizeWords(q.question).join(" ");
+    if (sig && seenQuestionSignatures.has(sig)) continue;
+    if (sig) seenQuestionSignatures.add(sig);
     validQuestions.push(q);
   }
 

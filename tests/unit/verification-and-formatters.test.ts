@@ -394,5 +394,152 @@ describe("requirement verification & formatters", () => {
         q.question.toLowerCase().includes("inventory")
       )
     ).toBe(true);
+    // Tax handling and refund policy must have separate independent questions
+    expect(
+      result.clarificationQuestions.some((q) => /\btax\b/i.test(q.question))
+    ).toBe(true);
+    expect(
+      result.clarificationQuestions.some((q) => /\brefund|return\b/i.test(q.question))
+    ).toBe(true);
+    // Delivery/hosting responsibilities must NOT be suppressed by "Content Ownership"
+    expect(
+      result.requirements.some((r) => r.id.startsWith("missing-responsibilities"))
+    ).toBe(true);
+  });
+
+  it("deterministically splits compound features safely while keeping cohesive workflows intact", async () => {
+    const request =
+      "Users can register and reset their passwords. Customers can pay using Stripe with credit cards. Build a fast and responsive portfolio website.";
+
+    const mockOutput: RawModelAnalysisOutput = {
+      suggestedTitle: "Auth Payment & Portfolio",
+      projectTypeContext: "web_app",
+      requirements: [
+        {
+          id: "f1",
+          category: "features",
+          // Bundled by model -> should split cleanly into 2 atomic capabilities!
+          title: "User registration and password reset",
+          description: "Allow registration and password reset.",
+          status: "confirmed",
+          evidenceQuote: "register and reset their passwords",
+          explanation: "Explicitly stated.",
+        },
+        {
+          id: "f2",
+          category: "features",
+          // Cohesive payment flow -> MUST stay 1 unified requirement!
+          title: "Stripe credit card payment",
+          description: "Customers pay using Stripe with credit cards.",
+          status: "confirmed",
+          evidenceQuote: "pay using Stripe with credit cards",
+          explanation: "Single payment capability.",
+        },
+        {
+          id: "p1",
+          category: "project_type",
+          title: "Portfolio website",
+          description: "Build a portfolio website.",
+          status: "confirmed",
+          evidenceQuote: "portfolio website",
+          explanation: "Explicit project type.",
+        },
+        {
+          id: "d1",
+          category: "design",
+          title: "Responsive layout",
+          description: "Site works across desktop and mobile screen sizes.",
+          status: "confirmed",
+          evidenceQuote: "responsive",
+          explanation: "Explicitly requested responsive behaviour.",
+        },
+      ],
+      deliverables: [
+        { id: "del-pay", requirementId: "f2", title: "Stripe credit card checkout" },
+      ],
+      clarificationQuestions: [],
+    };
+
+    const result = await runAnalysisPipeline(request, {
+      provider: async () => ({ raw: mockOutput }),
+    });
+
+    const featureTitles = result.requirements
+      .filter((r) => r.category === "features" && r.status === "confirmed")
+      .map((r) => r.title.toLowerCase());
+
+    expect(featureTitles).toContain("user registration");
+    expect(featureTitles).toContain("password reset");
+    expect(featureTitles).toContain("stripe credit card payment");
+    expect(featureTitles).toHaveLength(3);
+
+    // Every atomic confirmed feature + responsive design + project scope covered cleanly
+    const delivReqIds = new Set(result.deliverables.map((d) => d.requirementId));
+    for (const feat of result.requirements.filter(
+      (r) => r.status === "confirmed" && r.category === "features"
+    )) {
+      expect(delivReqIds.has(feat.id)).toBe(true);
+    }
+    expect(delivReqIds.has("d1")).toBe(true);
+
+    // "fast" auto-surfaced as unclear without measurable metric
+    expect(
+      result.requirements.some(
+        (r) =>
+          r.status === "unclear" &&
+          (r.evidenceQuote ?? "").toLowerCase().includes("fast")
+      )
+    ).toBe(true);
+  });
+
+  it("splits compound clarification questions and supports multiple questions linked to one requirement", () => {
+    const reqs = validateAndVerifyRequirements(
+      "Build an online store with checkout.",
+      "ecommerce",
+      [
+        {
+          id: "r1",
+          category: "project_type",
+          title: "Online store",
+          description: "Online store.",
+          status: "confirmed",
+          evidenceQuote: "online store",
+          explanation: "Explicit.",
+        },
+        {
+          id: "m-bundle",
+          category: "constraints",
+          title: "Tax, refund, and acceptance rules",
+          description: "Missing tax rules, refund policy, and acceptance criteria.",
+          status: "missing",
+          evidenceQuote: null,
+          explanation: "Omitted.",
+        },
+      ]
+    ).requirements;
+
+    const questions = prioritizeClarificationQuestions(reqs, [
+      {
+        id: "q-compound",
+        requirementId: "m-bundle",
+        question: "What are your tax rules, refund policy and acceptance criteria?",
+        priority: "MEDIUM",
+        reason: "Needed before checkout and launch.",
+      },
+      {
+        id: "q-extra",
+        requirementId: "m-bundle",
+        question: "Do product prices already include tax or is tax added at checkout?",
+        priority: "MEDIUM",
+        reason: "Clarifies tax display pricing.",
+      },
+    ]);
+
+    const linkedToBundle = questions.filter((q) => q.requirementId === "m-bundle");
+    // 3 split components (tax, refund, acceptance) + 1 distinct pricing follow-up = 4 distinct questions linked to m-bundle
+    expect(linkedToBundle.length).toBeGreaterThanOrEqual(3);
+    expect(linkedToBundle.some((q) => /\btax\b/i.test(q.question))).toBe(true);
+    expect(linkedToBundle.some((q) => /\brefund|return\b/i.test(q.question))).toBe(true);
+    expect(linkedToBundle.some((q) => /\bapprove|acceptance\b/i.test(q.question))).toBe(true);
   });
 });

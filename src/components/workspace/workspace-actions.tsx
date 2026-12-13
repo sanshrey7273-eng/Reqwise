@@ -207,30 +207,30 @@ export function WorkspaceActions({
           <div
             role="status"
             aria-live="polite"
-            className="flex items-center gap-2 rounded-lg border border-[#16D364]/40 bg-[#075C32]/25 px-3.5 py-2 text-xs text-[#16D364]"
+            className="flex min-w-0 items-center gap-2 rounded-lg border border-[#16D364]/40 bg-[#075C32]/25 px-3.5 py-2 text-xs text-[#16D364]"
           >
             <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{exportStatusMessage}</span>
+            <span className="min-w-0 break-all">{exportStatusMessage}</span>
           </div>
         )}
 
         {exportErrorMessage && (
           <div
             role="alert"
-            className="flex items-center gap-2 rounded-lg border border-[#EF6464]/40 bg-[#EF6464]/10 px-3.5 py-2.5 text-xs text-[#F4F4F5]"
+            className="flex min-w-0 items-center gap-2 rounded-lg border border-[#EF6464]/40 bg-[#EF6464]/10 px-3.5 py-2.5 text-xs text-[#F4F4F5]"
           >
             <AlertCircle className="h-4 w-4 shrink-0 text-[#EF6464]" aria-hidden="true" />
-            <span>{exportErrorMessage}</span>
+            <span className="min-w-0 break-words">{exportErrorMessage}</span>
           </div>
         )}
 
         {saveErrorMessage && (
           <div
             role="alert"
-            className="flex items-center gap-2 rounded-lg border border-[#EF6464]/40 bg-[#EF6464]/10 px-3.5 py-2.5 text-xs text-[#F4F4F5]"
+            className="flex min-w-0 items-center gap-2 rounded-lg border border-[#EF6464]/40 bg-[#EF6464]/10 px-3.5 py-2.5 text-xs text-[#F4F4F5]"
           >
             <AlertCircle className="h-4 w-4 shrink-0 text-[#EF6464]" aria-hidden="true" />
-            <span>{saveErrorMessage}</span>
+            <span className="min-w-0 break-words">{saveErrorMessage}</span>
           </div>
         )}
       </div>
