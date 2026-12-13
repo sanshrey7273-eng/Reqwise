@@ -151,3 +151,24 @@ No requirement or phase is marked complete without observed command output run a
   - Client JS bundle scan (`18` fetched `/_next/static/**/*.js` bundles): `0` literal secret keys or secret var names (`sb_secret_` matched only Supabase SDK's own `.startsWith("sb_secret_")` validator check).
   - Browser console/page errors: `0` console errors; `1` `React #418` hydration warning observed on `/dashboard` due to SSR UTC vs browser IST date formatting (`Updated Dec 14, 2026`). Public routes had `[]` page errors.
   - Captured 9 Round 2 submission screenshots (`pdf-*.png`) in artifact scratch directory (untracked from Git).
+- **Phase 7 Final Authentication Fix & Local/Live Verification (2026-12-14):**
+  - **Supabase Dashboard & Auth Logs (`dtbgdgsjlynuqvofelzv`, 24h window `2026-12-12T19:44Z–2026-12-13T19:44Z`):**
+    - Confirmed `Site URL = https://reqwise-analyser.vercel.app`; added narrow `http://localhost:3000/auth/callback`, `http://localhost:3000/auth/confirm`, and `http://localhost:3000/reset-password` redirect URLs (6 total, zero wildcards).
+    - Confirmed `Enable custom SMTP = OFF` (`noreply@mail.app.supabase.io`, `2 emails/h` limit), locking Confirm Sign Up & Reset Password templates to `{{ .ConfirmationURL }}` (`Source` tab and `Save changes` disabled). Backed up both default templates to untracked scratch JSON.
+    - Auth Logs confirmed `2 × GET /verify -> 303` (`"403: Email link is invalid or has expired"`, `error: "One-time token not found"`) and `3 × POST /token` (`email_not_confirmed`), with `3` total users (`1` unverified user, `emailConfirmed: false`).
+  - **Implemented Fixes (`develop`) & Local Quality Gates:**
+    - `npm run lint`: PASS (0 errors).
+    - `npm run typecheck`: PASS (0 errors).
+    - `npm run test`: PASS (`9` files, `61` Vitest tests passed, including `+2` UTC hydration & auth error mapper regression tests).
+    - `npm run build`: PASS (`next build`, Next.js `16.5.1` Turbopack, `20` routes).
+    - `npm run test:e2e`: PASS (`9/9` Playwright Chromium tests).
+    - `npm audit --omit=dev`: `8 vulnerabilities (6 moderate, 2 high)` — all transitive under `exceljs` (`glob`, `unzipper`, `uuid` via `archiver`).
+    - Local `next start -p 3014`: `0` console errors, `0` page errors, `0` React `#418` hydration warnings across `/login`, `/dashboard`, and `/settings`; `hasResendInputOnError: true`; `settingsHasUtcDate: true`.
+    - `.next/static` fresh bundle secret scan: `0` private secrets (`freshBuildStaticZeroSecrets: true`).
+  - **Live Production Verification (`https://reqwise-analyser.vercel.app`, `dpl_DAXTSEfqeYNece6x3aP85XrqMTmd`, `main @ b3ea7ce`):**
+    - Public & auth routes (`/`, `/how-to-use`, `/privacy`, `/workspace/new`, `/login`, `/signup`, `/forgot-password`): `200` + `strict-transport-security`.
+    - `/auth/confirm?token_hash=invalid&type=email` -> `307 https://reqwise-analyser.vercel.app/login?error=verification_failed`.
+    - `/auth/confirm?token_hash=invalid&type=recovery` -> `307 https://reqwise-analyser.vercel.app/login?error=verification_failed`.
+    - `/auth/callback?code=invalid` -> `307 https://reqwise-analyser.vercel.app/login?error=auth_exchange_failed`.
+    - `/api/projects` (unauthenticated) -> `401` (`Cache-Control: private, no-store`).
+    - Live email inbox verification (signup confirmation, existing user resend, password recovery) remains **blocked/unverified** pending owner Custom SMTP + template update + deployment of `develop` fixes.

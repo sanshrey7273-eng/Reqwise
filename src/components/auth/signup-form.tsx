@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2 } from "lucide-react";
+import { mapSignupOrResendError } from "@/lib/supabase/auth-errors";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 
 export function SignupForm() {
@@ -17,10 +18,16 @@ export function SignupForm() {
     string | null
   >(null);
 
+  const [isResending, setIsResending] = useState(false);
+  const [resendMessage, setResendMessage] = useState<string | null>(null);
+  const [resendError, setResendError] = useState<string | null>(null);
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setErrorMessage(null);
     setVerificationEmailSent(null);
+    setResendMessage(null);
+    setResendError(null);
 
     const trimmedName = fullName.trim();
     const trimmedEmail = email.trim();
@@ -52,14 +59,12 @@ export function SignupForm() {
         password,
         options: {
           data: { full_name: trimmedName },
-          emailRedirectTo: `${origin}/auth/callback?next=/dashboard`,
+          emailRedirectTo: `${origin}/auth/callback`,
         },
       });
 
       if (error) {
-        setErrorMessage(
-          error.message || "Unable to create account. Please try again."
-        );
+        setErrorMessage(mapSignupOrResendError(error));
         return;
       }
 
@@ -75,6 +80,37 @@ export function SignupForm() {
       setErrorMessage("Unable to create account right now. Please try again.");
     } finally {
       setIsLoading(false);
+    }
+  }
+
+  async function handleResendConfirmation() {
+    if (!verificationEmailSent || isResending) return;
+    setIsResending(true);
+    setResendMessage(null);
+    setResendError(null);
+
+    try {
+      const supabase = createBrowserSupabaseClient();
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email: verificationEmailSent,
+        options: {
+          emailRedirectTo: `${window.location.origin}/auth/callback`,
+        },
+      });
+
+      if (error) {
+        setResendError(mapSignupOrResendError(error));
+        return;
+      }
+
+      setResendMessage(
+        "A fresh confirmation email has been requested. Please check your inbox and spam folder."
+      );
+    } catch {
+      setResendError("Unable to resend confirmation email right now.");
+    } finally {
+      setIsResending(false);
     }
   }
 
@@ -96,11 +132,47 @@ export function SignupForm() {
             <p className="leading-relaxed text-[#A1A1AA]">
               We sent a verification link to{" "}
               <strong className="text-[#F4F4F5]">{verificationEmailSent}</strong>.
-              Open the link in your inbox to activate your account and access
-              your dashboard.
+              Open the latest link in your inbox to activate your account and
+              access your dashboard.
             </p>
           </div>
         </div>
+
+        {resendMessage && (
+          <div
+            role="status"
+            className="rounded-lg border border-[#16D364]/30 bg-[#141616] px-3.5 py-2.5 text-xs text-[#16D364]"
+          >
+            {resendMessage}
+          </div>
+        )}
+
+        {resendError && (
+          <div
+            role="alert"
+            className="flex items-start gap-2 rounded-lg border border-[#EF6464]/40 bg-[#EF6464]/10 p-3 text-xs text-[#F4F4F5]"
+          >
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#EF6464]" aria-hidden="true" />
+            <span>{resendError}</span>
+          </div>
+        )}
+
+        <button
+          type="button"
+          onClick={() => void handleResendConfirmation()}
+          disabled={isResending}
+          className="flex min-h-[40px] w-full items-center justify-center gap-2 rounded-lg border border-[#16D364]/40 bg-[#075C32]/30 px-4 py-2 text-xs font-semibold text-[#F4F4F5] transition-colors hover:bg-[#075C32]/50 disabled:opacity-60"
+        >
+          {isResending ? (
+            <>
+              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+              Sending confirmation email...
+            </>
+          ) : (
+            "Resend Confirmation Email"
+          )}
+        </button>
+
         <Link
           href="/login"
           className="flex min-h-[40px] w-full items-center justify-center rounded-lg border border-[#272B29] bg-[#141616] px-4 py-2 text-xs font-medium text-[#F4F4F5] hover:border-[#16D364]/50"
