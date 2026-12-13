@@ -3,10 +3,10 @@ gsd_state_version: '1.0'
 status: active
 progress:
   total_phases: 10
-  completed_phases: 4
+  completed_phases: 5
   total_plans: 10
-  completed_plans: 4
-  percent: 40
+  completed_plans: 5
+  percent: 50
 ---
 
 # Project State
@@ -16,13 +16,13 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-12)
 
 **Core value:** Separate explicitly Confirmed requirements from Unclear wording and Missing decisions with verified source evidence, never converting assumptions into facts.
-**Current focus:** Phase 4.2 — Simple and Professional Excel Formatting (Complete, awaiting approval for Phase 5)
+**Current focus:** Phase 5 — Security Hardening and Production Readiness (Complete: verified with real `sb_secret_` key, live Supabase distributed rate limiting across two instances, live Gemini Free-tier guest analysis, live Excel export, RLS isolation, and all automated quality gates)
 
 ## Current Position
 
-Phase: 4.2 (Simple and Professional Excel Formatting)
-Status: Complete (awaiting explicit user approval before starting Phase 5)
-Last activity: 2026-12-12 — Simplified 5-sheet Excel layout (`#075C32` titles, `#107C41` headers, `#F8FAFC` zebra rows, `#FEF9C3` unlocked editable fields, Calibri 20/14/11pt, hidden gridlines & print setup), narrowed `Client Clarifications` to 4 visible cols (`Priority`, `Question`, `Your Answer`, `Status`) as the active sheet on open, moved internal IDs/evidence to locked hidden metadata columns synced with AutoFilter, enabled OOXML worksheet protection, and verified via ExcelJS + Python `openpyxl`.
+Phase: 5 of 9 (Security Hardening and Production Readiness)
+Status: Complete (Phase 5 verified end-to-end with valid `SUPABASE_SECRET_KEY`, `RATE_LIMIT_PEPPER`, `NEXT_PUBLIC_APP_URL`, `12 RPM / 400 RPD / 200k TPM / 4 concurrent` quotas, dual-instance distributed Supabase rate limiting across `:3011` and `:3012`, live `gemini-3.5-flash-lite` guest analysis, live `.xlsx` download, authenticated save/reopen + RLS isolation, fail-closed `503` verification, zero-secret bundle check, and passing `lint`/`typecheck`/`vitest`/`playwright`/`build`; ready for Phase 6 upon explicit approval)
+Last activity: 2026-12-13 — Verified updated `SUPABASE_SECRET_KEY` (`sb_secret_*`) and live dual-instance distributed rate limiting across `:3011` and `:3012` (`POST /api/analyze` `200, 200, 200 -> 429 Retry-After: 48`; Supabase `gemini_global:rpm=3`, `gemini_global:rpd=3`; `POST /api/export/excel` `5x 200 -> 2x 429 Retry-After: 59`), authenticated project save/reopen/delete + cross-user RLS, fail-closed `503` without secret key, and final `lint`/`typecheck`/`56` Vitest/`9` Playwright/`build`/`audit`.
 
 ## Accumulated Context
 
@@ -39,15 +39,20 @@ Last activity: 2026-12-12 — Simplified 5-sheet Excel layout (`#075C32` titles,
 - Phase 4: Used `window.location.assign(...)` on Supabase Auth login/signup/reset/logout boundary transitions to prevent Next.js 16 `<Activity>` / `proxy.ts` RSC prefetch 404s and clear cached private trees on sign-out.
 - Phase 4.1: Implemented server-side OOXML `.xlsx` generation (`POST /api/export/excel` using `exceljs@4.4.0` in-memory `writeBuffer()` with Zod validation, formula injection neutralization, and `Cache-Control: private, no-store`) to export live workspace edits for both guests and authenticated users without client bundle bloat or unzipper extraction paths.
 - Phase 4.2: Simplified visible sheets (`Client Clarifications` 4-column active sheet, `Confirmed Requirements` 3 visible cols, `Deliverables Checklist` 3 visible cols), locked reference cells & hidden metadata via OOXML worksheet protection while leaving answer/status/notes cells unlocked with functional dropdowns and AutoFilter/sort support.
+- Phase 5: Hardened APIs (`verifySameOriginRequest`, `verifyJsonContentType`, `readBoundedJsonBody`, `.strict()` schemas), isolated `SUPABASE_SECRET_KEY` strictly inside `src/lib/security/rate-limiter.ts` with HMAC-SHA256 pseudonymous guest keys, enforced fail-closed `503` when production rate-limit DB is unavailable, added CSP + production headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, conditional HSTS), and verified zero secrets in production client bundles.
 
 ### Pending Todos
-- Await explicit user approval of Phase 4.2 before starting Phase 5 (Security Hardening).
+- Manually test live email inbox confirmation (`/signup` -> email link) and password recovery (`/forgot-password` -> email link -> `/reset-password`) with a real test mailbox before production launch.
+- Proceed to Phase 6 (Complete Testing and Quality Assurance) only after explicit approval.
 
 ### Blockers/Concerns
-- None blocking Phase 4. Free-tier `gemini-3.5-flash` quota remains daily-capped; `gemini-3.5-flash-lite` responded 200 OK during Phase 4 live verification.
+- **Residual Risks / Limitations (No Deployment Blockers Remaining):**
+  - **ExcelJS Advisories (`npm audit --omit=dev`):** `exceljs@4.4.0` carries 8 transitive advisories (6 moderate, 2 high: `unzipper <=0.12.4`, `glob <=14.0.5`, `archiver`/`archiver-utils`/`zip-stream`/`rimraf`, `uuid <11.1.1`). Reqwise only writes XLSX buffers in-memory (`workbook.xlsx.writeBuffer()`) and never reads/extracts untrusted ZIP archives.
+  - **Distributed vs Process-Local Controls:** PostgreSQL `consume_rate_limit` atomically enforces actor limits and global Gemini `12 RPM / 400 RPD` across instances, whereas concurrency (`4` slots) and `consumeGeminiTokenBudget` (`200,000 TPM`) are process-local per serverless instance (with global worst-case TPM bounded below `90,000 TPM` by `12 RPM × 7,296` max tokens).
+  - **Email Inbox Delivery:** SMTP inbox delivery/link round-trips remain manually verified pending a real inbox test.
 
 ## Session Continuity
 
-Last session: 2026-12-12
-Stopped at: Phase 4 completion verification
+Last session: 2026-12-13
+Stopped at: Phase 5 complete and verified (awaiting explicit approval for Phase 6)
 Resume file: None

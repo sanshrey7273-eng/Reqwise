@@ -66,6 +66,13 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(redirectUrl);
   }
 
+  if (isProtectedPathname(pathname)) {
+    supabaseResponse.headers.set(
+      "Cache-Control",
+      "private, no-store, no-cache, must-revalidate"
+    );
+  }
+
   return supabaseResponse;
 }
 

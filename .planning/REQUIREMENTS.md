@@ -35,7 +35,7 @@
 - [x] **UI-04**: Responsive layout verified at 375px, 768px, 1024px, and 1440px with reduced-motion support
 
 ### Security, QA, Deployment & Docs (Phases 5–9)
-- [ ] **SEC-01**: Dedicated security audit: server-only secrets, cross-user RLS verification with 2 accounts, persistent serverless-safe rate limiting, prompt-injection hardening, CSP/security headers, and `/privacy` disclosure
+- [~] **SEC-01**: Dedicated security audit: server-only secrets, cross-user RLS verification with 2 accounts, persistent serverless-safe rate limiting (`supabase/migrations/202612130001_rate_limits.sql` pending live apply + `SUPABASE_SECRET_KEY`), prompt-injection hardening, CSP/security headers, and `/privacy` disclosure
 - [ ] **QA-01**: Vitest unit tests, real Gemini & Supabase integration tests, Playwright E2E tests across test corpus, accessibility (WCAG 2.2 AA), and real browser inspection
 - [ ] **DEP-01**: Vercel production deployment verified end-to-end in incognito browser
 - [ ] **DOC-01**: Final `README.md` and genuine editable Draw.io files (`docs/reqwise-workflow.drawio`, `docs/reqwise-system-architecture.drawio`, `docs/reqwise-database-erd.drawio`)
@@ -55,7 +55,7 @@
 | WORK-01 .. WORK-04 | Phase 2 | Complete |
 | DB-01, AUTH-01, DASH-01 | Phase 3 | Complete |
 | UI-01 .. UI-04 | Phase 4 | Complete |
-| SEC-01 | Phase 5 | Pending |
+| SEC-01 | Phase 5 | Partial (code & live RLS/headers verified; live rate-limit DB apply pending) |
 | QA-01 | Phase 6 | Pending |
 | DEP-01 | Phase 7 | Pending |
 | DOC-01 | Phase 8 | Pending |

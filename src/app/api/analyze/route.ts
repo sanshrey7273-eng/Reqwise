@@ -1,22 +1,28 @@
+import { randomUUID } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { runAnalysisPipeline } from "@/lib/ai/analyze";
 import { generateStructuredAnalysisWithGemini } from "@/lib/ai/client";
 import {
-  checkLocalRateLimit,
   MAX_RAW_BODY_BYTES,
   toSafeApiError,
   validateAnalyzeInput,
 } from "@/lib/security/input-validation";
-
-function getClientIdentifier(request: NextRequest): string {
-  const forwardedFor = request.headers.get("x-forwarded-for");
-  if (forwardedFor) {
-    const firstIp = forwardedFor.split(",")[0]?.trim();
-    if (firstIp) return firstIp;
-  }
-  const realIp = request.headers.get("x-real-ip")?.trim();
-  return realIp || "local-dev";
-}
+import {
+  buildActorKey,
+  buildAnalyzeRateLimitRules,
+  buildGlobalGeminiAttemptRules,
+  consumeGeminiTokenBudget,
+  enforceRateLimitRules,
+  estimateGeminiAttemptTokens,
+  tryAcquireGeminiConcurrencySlot,
+} from "@/lib/security/rate-limiter";
+import {
+  readBoundedJsonBody,
+  verifyJsonContentType,
+  verifySameOriginRequest,
+} from "@/lib/security/request-guards";
+import { logSafeOperationalEvent } from "@/lib/security/safe-logger";
+import { getVerifiedServerUser } from "@/lib/supabase/server";
 
 function jsonError(
   status: number,
@@ -29,84 +35,179 @@ function jsonError(
     {
       status,
       headers: {
-        "Cache-Control": "no-store",
+        "Cache-Control": "private, no-store",
         ...extraHeaders,
       },
     }
   );
 }
 
+class GlobalBudgetError extends Error {
+  status = 429;
+  retryAfterSeconds: number;
+  code: string;
+
+  constructor(message: string, retryAfterSeconds: number, code: string) {
+    super(message);
+    this.retryAfterSeconds = retryAfterSeconds;
+    this.code = code;
+  }
+}
+
 export async function POST(request: NextRequest): Promise<NextResponse> {
-  // 1. Local Phase 1 rate limiting
-  const clientKey = getClientIdentifier(request);
-  const rateCheck = checkLocalRateLimit(clientKey);
-  if (!rateCheck.allowed) {
-    return jsonError(
-      429,
-      "RATE_LIMIT_EXCEEDED",
-      "Too many analysis requests. Please wait before trying again.",
-      { "Retry-After": String(rateCheck.retryAfterSeconds) }
-    );
+  const startedAt = Date.now();
+  const requestId = randomUUID();
+
+  // 1. Cross-origin CSRF/abuse guard & Content-Type enforcement
+  const originReject = verifySameOriginRequest(request);
+  if (originReject) return originReject;
+
+  const contentTypeReject = verifyJsonContentType(request);
+  if (contentTypeReject) return contentTypeReject;
+
+  // 2. Bounded streaming JSON body read & strict validation (reject before rate-limiting/AI)
+  const bodyResult = await readBoundedJsonBody(request, MAX_RAW_BODY_BYTES);
+  if (!bodyResult.ok) {
+    logSafeOperationalEvent({
+      event: "api.analyze",
+      requestId,
+      status: bodyResult.status,
+      durationMs: Date.now() - startedAt,
+      errorCode: bodyResult.code,
+    });
+    return jsonError(bodyResult.status, bodyResult.code, bodyResult.message);
   }
 
-  // 2. Hard body byte size limit check
-  const contentLengthHeader = request.headers.get("content-length");
-  if (contentLengthHeader) {
-    const declaredBytes = Number.parseInt(contentLengthHeader, 10);
-    if (Number.isFinite(declaredBytes) && declaredBytes > MAX_RAW_BODY_BYTES) {
-      return jsonError(
-        413,
-        "PAYLOAD_TOO_LARGE",
-        "Request payload exceeds the maximum allowed size."
-      );
-    }
-  }
-
-  let rawText: string;
-  try {
-    rawText = await request.text();
-  } catch {
-    return jsonError(400, "INVALID_BODY", "Unable to read request body.");
-  }
-
-  if (Buffer.byteLength(rawText, "utf8") > MAX_RAW_BODY_BYTES) {
-    return jsonError(
-      413,
-      "PAYLOAD_TOO_LARGE",
-      "Request payload exceeds the maximum allowed size."
-    );
-  }
-
-  let parsedBody: unknown;
-  try {
-    parsedBody = JSON.parse(rawText);
-  } catch {
-    return jsonError(400, "INVALID_JSON", "Request body must be valid JSON.");
-  }
-
-  // 3. Strict input validation & prompt-injection inspection
-  const validation = validateAnalyzeInput(parsedBody);
+  const validation = validateAnalyzeInput(bodyResult.parsed);
   if (!validation.ok) {
+    logSafeOperationalEvent({
+      event: "api.analyze",
+      requestId,
+      status: validation.status,
+      durationMs: Date.now() - startedAt,
+      errorCode: validation.code,
+    });
     return jsonError(validation.status, validation.code, validation.message);
   }
 
-  // 4. Execute Gemini analysis + deterministic verification pipeline
+  // 3. Identify verified user (if signed in) or pseudonymous guest key & enforce persistent rate limits
+  let verifiedUserId: string | null = null;
+  try {
+    const auth = await getVerifiedServerUser();
+    verifiedUserId = auth?.user.id ?? null;
+  } catch {
+    verifiedUserId = null;
+  }
+
+  const { actorKey, isAuthenticated } = buildActorKey(request, verifiedUserId);
+  const rateDecision = await enforceRateLimitRules(
+    buildAnalyzeRateLimitRules(actorKey, isAuthenticated)
+  );
+
+  if (!rateDecision.allowed) {
+    const status = rateDecision.unavailable ? 503 : 429;
+    logSafeOperationalEvent({
+      event: "api.analyze",
+      requestId,
+      status,
+      durationMs: Date.now() - startedAt,
+      errorCode: rateDecision.errorCode,
+    });
+    return jsonError(
+      status,
+      rateDecision.errorCode ?? "RATE_LIMIT_EXCEEDED",
+      rateDecision.message ??
+        "Too many analysis requests. Please wait before trying again.",
+      { "Retry-After": String(rateDecision.retryAfterSeconds) }
+    );
+  }
+
+  // 4. Concurrency guard + global Gemini budget per upstream attempt
+  const releaseSlot = tryAcquireGeminiConcurrencySlot();
+  if (!releaseSlot) {
+    logSafeOperationalEvent({
+      event: "api.analyze",
+      requestId,
+      status: 429,
+      durationMs: Date.now() - startedAt,
+      errorCode: "CONCURRENCY_LIMIT_EXCEEDED",
+    });
+    return jsonError(
+      429,
+      "CONCURRENCY_LIMIT_EXCEEDED",
+      "The analysis service is temporarily busy. Please retry in a few seconds.",
+      { "Retry-After": "5" }
+    );
+  }
+
   try {
     const result = await runAnalysisPipeline(validation.request, {
       projectTitle: validation.projectTitle,
       initialWarnings: validation.warnings,
       provider: (reqText, title) =>
-        generateStructuredAnalysisWithGemini(reqText, title),
+        generateStructuredAnalysisWithGemini(reqText, title, {
+          onAttempt: async () => {
+            const globalDecision = await enforceRateLimitRules(
+              buildGlobalGeminiAttemptRules()
+            );
+            if (!globalDecision.allowed) {
+              throw new GlobalBudgetError(
+                globalDecision.message ?? "AI analysis service limit reached.",
+                globalDecision.retryAfterSeconds,
+                globalDecision.errorCode ?? "GEMINI_BUDGET_EXCEEDED"
+              );
+            }
+            const tpmDecision = consumeGeminiTokenBudget(
+              estimateGeminiAttemptTokens(reqText)
+            );
+            if (!tpmDecision.allowed) {
+              throw new GlobalBudgetError(
+                tpmDecision.message ?? "AI token budget reached.",
+                tpmDecision.retryAfterSeconds,
+                tpmDecision.errorCode ?? "GEMINI_BUDGET_EXCEEDED"
+              );
+            }
+          },
+        }),
+    });
+
+    logSafeOperationalEvent({
+      event: "api.analyze",
+      requestId,
+      status: 200,
+      durationMs: Date.now() - startedAt,
     });
 
     return NextResponse.json(result, {
       status: 200,
       headers: {
-        "Cache-Control": "no-store",
+        "Cache-Control": "private, no-store",
       },
     });
   } catch (err) {
+    if (err instanceof GlobalBudgetError) {
+      logSafeOperationalEvent({
+        event: "api.analyze",
+        requestId,
+        status: 429,
+        durationMs: Date.now() - startedAt,
+        errorCode: err.code,
+      });
+      return jsonError(429, err.code, err.message, {
+        "Retry-After": String(err.retryAfterSeconds),
+      });
+    }
+
     const safeError = toSafeApiError(err);
+    logSafeOperationalEvent({
+      event: "api.analyze",
+      requestId,
+      status: safeError.status,
+      durationMs: Date.now() - startedAt,
+      errorCode: safeError.code,
+    });
     return jsonError(safeError.status, safeError.code, safeError.error);
+  } finally {
+    releaseSlot();
   }
 }

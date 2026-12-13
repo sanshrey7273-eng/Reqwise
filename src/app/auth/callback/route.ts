@@ -1,10 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { sanitizeRedirectPath } from "@/lib/security/redirects";
+import {
+  resolveTrustedAppOrigin,
+  sanitizeRedirectPath,
+} from "@/lib/security/redirects";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
-  const { searchParams, origin } = request.nextUrl;
+  const { searchParams } = request.nextUrl;
+  const origin = resolveTrustedAppOrigin(request);
   const code = searchParams.get("code");
   const next = sanitizeRedirectPath(searchParams.get("next"), "/dashboard");
 
