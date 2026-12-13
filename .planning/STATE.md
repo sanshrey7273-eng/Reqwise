@@ -16,13 +16,13 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-12)
 
 **Core value:** Separate explicitly Confirmed requirements from Unclear wording and Missing decisions with verified source evidence, never converting assumptions into facts.
-**Current focus:** Phase 7 — Final Closure (`main` @ `abce971` / `dpl_7XZRV78qtuExkug334k24C42xw1N` verified live with Gmail SMTP confirmation/login & 0 React `#418`; prefetcher-resistant `/auth/confirm` fix verified on `develop`, awaiting owner merge/deploy approval & end-to-end password recovery test)
+**Current focus:** Phase 7 — Final Production Release Deployed (`main` @ `9d5451f` / `dpl_HEYtiH29Bb6iTKF27GuRGDg79vKs` LIVE & READY at `https://reqwise-analyser.vercel.app`; awaiting owner live Gmail inbox password recovery 12-step verification before closing DEP-01)
 
 ## Current Position
 
 Phase: 7 of 9 (Post-Deployment & Authentication Verification)
-Status: Partially Complete (Production Ready for Merge Approval) — Owner configured Gmail Custom SMTP (`smtp.gmail.com:587`), updated Confirm Sign Up & Reset Password templates to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=...`, and merged PR #7 (`b43f68b`) to `main` (`abce971`, live at `https://reqwise-analyser.vercel.app`, `dpl_7XZRV78qtuExkug334k24C42xw1N`). Supabase Auth logs verified Custom SMTP confirmation (`POST /signup`, `POST /resend` -> `200`), OTP verification (`POST /verify` -> `200`, `20:47:48Z`), and password login (`POST /token` -> `200`, `20:49:13Z`), while live production checks verified `0` React `#418` warnings, guest Gemini analysis, 5-sheet Excel export, save/reopen/rename/logout, cross-user RLS (`0` rows / `404`), `429 Retry-After` distributed rate limit, and `0` leaked bundle secrets. Implemented prefetcher-resistant two-step `/auth/confirm` (`GET` render + explicit `POST /auth/confirm/verify`) on `develop` (`62/62` Vitest, `10/10` Playwright, `21`-route `next build`); **Remaining:** owner approval to merge `develop` -> `main` (deploying prefetcher defense) and execute live inbox end-to-end password recovery (`0` `/recover` events in Auth logs so far).
-Last activity: 2026-12-14 — Verified `main @ abce971` live production + Supabase Gmail SMTP/Auth logs, implemented prefetcher-resistant `/auth/confirm` flow on `develop`, and verified all quality gates.
+Status: Partially Complete (Approved Release Deployed LIVE; Owner Password Recovery Inbox Verification Pending) — PR #8 cleanly merged `develop` (`1136f89`) into `main` (`9d5451f00379da3f543968a2861434e7c0e11a2e`), deployed on existing Vercel project `reqwise` (`dpl_HEYtiH29Bb6iTKF27GuRGDg79vKs`, `READY`, region `bom1`, `https://reqwise-analyser.vercel.app`). Clean worktree (`1136f89`) passed `npm ci`, `lint`, `typecheck`, `63/63` Vitest, `21`-route `next build`, and `10/10` Playwright E2E. Live production `9d5451f` passed prefetcher-resistant `/auth/confirm` (`GET`/`HEAD` `200 no-store`, `GET /verify` `405`, cross-origin `403`, invalid `POST` `303`), `0` bundle secrets across `17` chunks, `0` mobile `375px` overflow, live Gemini analysis, 5-sheet `.xlsx` export, save/reopen/rename/delete/logout, `0` React `#418` hydration errors, cross-user RLS (`0` rows/`404`), and `429 Retry-After: 37`. **Remaining:** owner-executed live Gmail inbox password recovery 12-step test (`/forgot-password` -> recovery link -> `/auth/confirm` -> `/reset-password` -> re-login) before marking Phase 7 100% Complete.
+Last activity: 2026-12-14 — Merged PR #8 (`9d5451f`), verified Vercel `READY` deployment `dpl_HEYtiH29Bb6iTKF27GuRGDg79vKs` (`bom1`), and ran full live production security/regression verification.
 
 ## Accumulated Context
 
@@ -42,19 +42,17 @@ Last activity: 2026-12-14 — Verified `main @ abce971` live production + Supaba
 - Phase 5: Hardened APIs (`verifySameOriginRequest`, `verifyJsonContentType`, `readBoundedJsonBody`, `.strict()` schemas), isolated `SUPABASE_SECRET_KEY` strictly inside `src/lib/security/rate-limiter.ts` with HMAC-SHA256 pseudonymous guest keys, enforced fail-closed `503` when production rate-limit DB is unavailable, added CSP + production headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, conditional HSTS), and verified zero secrets in production client bundles.
 
 ### Pending Todos
-- Owner: approve merging `develop` -> `main` to deploy the prefetcher-resistant two-step `/auth/confirm` (`GET` interstitial -> explicit `POST /auth/confirm/verify`) security hardening to `https://reqwise-analyser.vercel.app`.
-- Owner: complete live end-to-end password recovery test (`/forgot-password` -> Gmail inbox link -> `/auth/confirm` -> `/reset-password` -> sign-in with updated password), as `0` `/recover` events exist in Supabase Auth logs.
-- Owner/Decision: confirm whether the 6 unrelated local unstaged edits (local revert of commit `1731881`, incl. `vercel.json` deletion) should remain excluded or be discarded.
-- Optional post-hackathon hardening: consider moving from personal Gmail SMTP (`smtp.gmail.com:587`) to a dedicated transactional email provider (e.g. Resend/Brevo) for production deliverability.
-- Proceed to Phase 8 (Final Documentation) only upon explicit approval.
+- Owner: execute the 12-step live Gmail inbox password recovery test on `https://reqwise-analyser.vercel.app/forgot-password` (request reset -> verify link does not auto-consume on open -> complete explicit confirm button -> update password on `/reset-password` -> sign out -> sign in with new password -> confirm old password fails -> confirm consumed recovery link cannot be reused).
+- Owner: confirm new-user signup confirmation + resend confirmation on `9d5451f` (`dpl_HEYtiH29Bb6iTKF27GuRGDg79vKs`) if additional inbox confidence is desired after the prefetcher-resistant `/auth/confirm` upgrade.
+- Owner/Decision: confirm whether the 6 unrelated local unstaged modifications (local revert of `1731881`, incl. `vercel.json` deletion) should remain preserved or be discarded before Phase 8.
+- Proceed to Phase 8 (Final Documentation) only upon explicit approval after password recovery verification.
 
 ### Blockers/Concerns
-- **Password Recovery End-to-End Inbox Check Pending:** Supabase Auth logs (`24h`) show `0` `/recover` events and `recoverySent: false` across all 4 users (`auth.admin.listUsers`); `/forgot-password`, `/auth/confirm?type=recovery`, and `/reset-password` session guarding passed automated checks, but real inbox recovery has not yet been triggered.
-- **Prefetcher-Resistant `/auth/confirm` Awaiting Merge (`develop` -> `main`):** Currently live `main @ abce971` still verifies OTP on `GET /auth/confirm`; `develop` converts `/auth/confirm` to a `GET` interstitial + explicit `POST /auth/confirm/verify` with CSRF origin guard and `no-store` caching.
-- **Residual Non-Blocking Items:** `exceljs` transitive npm advisories (8 total: 6 moderate, 2 high via `glob`, `unzipper`, `uuid`; write-only `writeBuffer()` path never extracts untrusted archives), Supabase dashboard warning regarding Gmail SMTP personal-sender deliverability, and manual desktop Excel GUI visual inspection.
+- **Password Recovery End-to-End Inbox Check Pending:** Live `9d5451f` `/forgot-password`, prefetcher-resistant `/auth/confirm?type=recovery`, and `/reset-password` session guard passed automated HTTP/browser tests, while real Gmail inbox recovery (`12`-step round-trip) requires owner inbox access and has `0` `/recover` events in Supabase Auth logs so far.
+- **Residual Non-Blocking Items:** `exceljs@4.4.0` transitive npm advisories (`8` total: `6` moderate, `2` high via `glob`, `unzipper`, `uuid`; write-only `writeBuffer()` path never parses untrusted ZIP/XLSX inputs), Supabase personal Gmail SMTP deliverability warning (recommend dedicated Resend/Brevo SMTP post-hackathon), and manual desktop Microsoft Excel GUI check.
 
 ## Session Continuity
 
 Last session: 2026-12-14
-Stopped at: Phase 7 closure verified against production `abce971` (`https://reqwise-analyser.vercel.app`) and prefetcher-resistant `/auth/confirm` fix verified on `develop` (awaiting owner approval to merge `develop` -> `main` and test live password recovery inbox flow)
+Stopped at: Phase 7 production release deployed cleanly (main @ 9d5451f, dpl_HEYtiH29Bb6iTKF27GuRGDg79vKs READY) and live-verified; awaiting owner 12-step Gmail inbox password recovery round-trip before marking Phase 7 100% Complete
 Resume file: None
