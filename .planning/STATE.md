@@ -16,13 +16,13 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-12)
 
 **Core value:** Separate explicitly Confirmed requirements from Unclear wording and Missing decisions with verified source evidence, never converting assumptions into facts.
-**Current focus:** Phase 7 — Final Authentication Fix & Production Verification (`NEXT_PUBLIC_APP_URL` & localhost Redirect URLs fixed; UTC hydration & Resend Confirmation UX verified on `develop`; blocked on Supabase Custom SMTP + email template updates & live inbox verification)
+**Current focus:** Phase 7 — Final Closure (`main` @ `abce971` / `dpl_7XZRV78qtuExkug334k24C42xw1N` verified live with Gmail SMTP confirmation/login & 0 React `#418`; prefetcher-resistant `/auth/confirm` fix verified on `develop`, awaiting owner merge/deploy approval & end-to-end password recovery test)
 
 ## Current Position
 
 Phase: 7 of 9 (Post-Deployment & Authentication Verification)
-Status: Partially Complete — Production origin `NEXT_PUBLIC_APP_URL=https://reqwise-analyser.vercel.app` and Supabase URL Configuration (`Site URL` + 3 production + 3 narrow localhost redirect URLs) verified; confirmed root cause of `"Waiting for verification"` (`Enable custom SMTP = OFF` locks Confirm Sign Up & Reset Password templates to `{{ .ConfirmationURL }}` / `2 emails/h` cap, yielding `403 One-time token not found` in Auth logs); implemented deterministic UTC date hydration fix (`formatUtcDateLabel`) and anti-enumerating confirmation resend UX (`auth-errors.ts`) on `develop` (`61/61` Vitest, `9/9` Playwright, `0` console/hydration errors); **Action Required:** owner configures Custom SMTP, updates Confirm Sign Up & Reset Password templates to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=...`, merges/deploys `develop`, and verifies live inbox signup & password recovery.
-Last activity: 2026-12-14 — Diagnosed Supabase Auth logs/templates (`dtbgdgsjlynuqvofelzv`), fixed Supabase localhost redirect allowlist, implemented UTC hydration + resend confirmation UX on `develop`, and verified all quality gates.
+Status: Partially Complete (Production Ready for Merge Approval) — Owner configured Gmail Custom SMTP (`smtp.gmail.com:587`), updated Confirm Sign Up & Reset Password templates to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=...`, and merged PR #7 (`b43f68b`) to `main` (`abce971`, live at `https://reqwise-analyser.vercel.app`, `dpl_7XZRV78qtuExkug334k24C42xw1N`). Supabase Auth logs verified Custom SMTP confirmation (`POST /signup`, `POST /resend` -> `200`), OTP verification (`POST /verify` -> `200`, `20:47:48Z`), and password login (`POST /token` -> `200`, `20:49:13Z`), while live production checks verified `0` React `#418` warnings, guest Gemini analysis, 5-sheet Excel export, save/reopen/rename/logout, cross-user RLS (`0` rows / `404`), `429 Retry-After` distributed rate limit, and `0` leaked bundle secrets. Implemented prefetcher-resistant two-step `/auth/confirm` (`GET` render + explicit `POST /auth/confirm/verify`) on `develop` (`62/62` Vitest, `10/10` Playwright, `21`-route `next build`); **Remaining:** owner approval to merge `develop` -> `main` (deploying prefetcher defense) and execute live inbox end-to-end password recovery (`0` `/recover` events in Auth logs so far).
+Last activity: 2026-12-14 — Verified `main @ abce971` live production + Supabase Gmail SMTP/Auth logs, implemented prefetcher-resistant `/auth/confirm` flow on `develop`, and verified all quality gates.
 
 ## Accumulated Context
 
@@ -42,20 +42,19 @@ Last activity: 2026-12-14 — Diagnosed Supabase Auth logs/templates (`dtbgdgsjl
 - Phase 5: Hardened APIs (`verifySameOriginRequest`, `verifyJsonContentType`, `readBoundedJsonBody`, `.strict()` schemas), isolated `SUPABASE_SECRET_KEY` strictly inside `src/lib/security/rate-limiter.ts` with HMAC-SHA256 pseudonymous guest keys, enforced fail-closed `503` when production rate-limit DB is unavailable, added CSP + production headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, conditional HSTS), and verified zero secrets in production client bundles.
 
 ### Pending Todos
-- Owner: configure Custom SMTP (e.g., Resend or Brevo) on Supabase project `dtbgdgsjlynuqvofelzv` so email templates unlock and public users beyond the team / `2 emails/h` limit receive auth emails.
-- Owner: replace Confirm Sign Up and Reset Password HTML templates with the `/auth/confirm?token_hash={{ .TokenHash }}&type=...` SSR templates (backups saved in artifact scratch JSON).
-- Owner: approve merging `develop` -> `main` (and redeploying Vercel) so the Resend Confirmation UX and UTC hydration fix go live on `https://reqwise-analyser.vercel.app`.
-- Owner: verify real inbox signup confirmation, existing unverified account resend/sign-in, and password recovery end-to-end on production.
-- Clarify whether local uncommitted reverts against commit `1731881` (6 files including `vercel.json` deletion) should be discarded or kept before merging/redeploying.
+- Owner: approve merging `develop` -> `main` to deploy the prefetcher-resistant two-step `/auth/confirm` (`GET` interstitial -> explicit `POST /auth/confirm/verify`) security hardening to `https://reqwise-analyser.vercel.app`.
+- Owner: complete live end-to-end password recovery test (`/forgot-password` -> Gmail inbox link -> `/auth/confirm` -> `/reset-password` -> sign-in with updated password), as `0` `/recover` events exist in Supabase Auth logs.
+- Owner/Decision: confirm whether the 6 unrelated local unstaged edits (local revert of commit `1731881`, incl. `vercel.json` deletion) should remain excluded or be discarded.
+- Optional post-hackathon hardening: consider moving from personal Gmail SMTP (`smtp.gmail.com:587`) to a dedicated transactional email provider (e.g. Resend/Brevo) for production deliverability.
 - Proceed to Phase 8 (Final Documentation) only upon explicit approval.
 
 ### Blockers/Concerns
-- **Supabase Custom SMTP Disabled (`Enable custom SMTP = OFF`):** Locks Confirm Sign Up and Reset Password templates in Dashboard (`Source` & `Save changes` disabled) to `{{ .ConfirmationURL }}` (`noreply@mail.app.supabase.io`, `2 emails/h`), causing `403 One-time token not found` on email links (`2 × GET /verify -> 303` observed in Auth logs).
-- **Hydration Warning Fixed Locally (`develop`):** Added `formatUtcDateLabel` (`timeZone: "UTC"`) across dashboard/settings/workspace; needs deploy from `develop` -> `main` for production `/dashboard` to clear `React #418`.
-- **Residual Non-Blocking Items:** `exceljs` transitive npm advisories (8 total: 6 moderate, 2 high; write-only `writeBuffer()` path never calls `unzipper`), `develop` updates await owner-approved deploy to `main`, and desktop Excel GUI check remains manual.
+- **Password Recovery End-to-End Inbox Check Pending:** Supabase Auth logs (`24h`) show `0` `/recover` events and `recoverySent: false` across all 4 users (`auth.admin.listUsers`); `/forgot-password`, `/auth/confirm?type=recovery`, and `/reset-password` session guarding passed automated checks, but real inbox recovery has not yet been triggered.
+- **Prefetcher-Resistant `/auth/confirm` Awaiting Merge (`develop` -> `main`):** Currently live `main @ abce971` still verifies OTP on `GET /auth/confirm`; `develop` converts `/auth/confirm` to a `GET` interstitial + explicit `POST /auth/confirm/verify` with CSRF origin guard and `no-store` caching.
+- **Residual Non-Blocking Items:** `exceljs` transitive npm advisories (8 total: 6 moderate, 2 high via `glob`, `unzipper`, `uuid`; write-only `writeBuffer()` path never extracts untrusted archives), Supabase dashboard warning regarding Gmail SMTP personal-sender deliverability, and manual desktop Excel GUI visual inspection.
 
 ## Session Continuity
 
 Last session: 2026-12-14
-Stopped at: Phase 7 authentication diagnosis, localhost URL allowlist update, resend confirmation UX, and UTC hydration fix verified on develop (awaiting owner Custom SMTP + template update, deploy approval, and live inbox verification before Phase 8)
+Stopped at: Phase 7 closure verified against production `abce971` (`https://reqwise-analyser.vercel.app`) and prefetcher-resistant `/auth/confirm` fix verified on `develop` (awaiting owner approval to merge `develop` -> `main` and test live password recovery inbox flow)
 Resume file: None

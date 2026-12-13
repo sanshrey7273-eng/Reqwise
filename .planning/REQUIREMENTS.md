@@ -37,7 +37,7 @@
 ### Security, QA, Deployment & Docs (Phases 5–9)
 - [x] **SEC-01**: Dedicated security audit: server-only secrets, cross-user RLS verification with 2 accounts, persistent serverless-safe rate limiting (`supabase/migrations/202612130001_rate_limits.sql` + `SUPABASE_SECRET_KEY`), prompt-injection hardening, CSP/security headers, and `/privacy` disclosure
 - [x] **QA-01**: Vitest unit tests (59 tests across 9 files incl. 25-scenario benchmark), real Gemini & Supabase integration verification (8 live scenarios + 3x Coffee consistency), Playwright E2E (9/9) + 7-viewport responsive/a11y/auth/Excel/`openpyxl` checks (real inbox & desktop Excel visual check delegated to manual owner checks; Firefox/WebKit binaries not installed)
-- [~] **DEP-01**: Vercel production deployment verified end-to-end in clean incognito browser (`https://reqwise-analyser.vercel.app`, `NEXT_PUBLIC_APP_URL` & narrow Supabase redirect allowlists verified; UTC hydration + confirmation resend UX ready on `develop`; blocked on owner Custom SMTP + email template update & real inbox verification)
+- [~] **DEP-01**: Vercel production deployment (`main` @ `abce971`) verified live with Gmail SMTP email confirmation/login, `0` React `#418` hydration errors, guest Gemini analysis, Excel export, save/reopen/logout, cross-user RLS, and distributed rate limiting; prefetcher-resistant `/auth/confirm` verified on `develop` awaiting owner merge approval & live inbox password recovery execution
 - [ ] **DOC-01**: Final `README.md` and genuine editable Draw.io files (`docs/reqwise-workflow.drawio`, `docs/reqwise-system-architecture.drawio`, `docs/reqwise-database-erd.drawio`)
 - [ ] **SUB-01**: Round 2 submission PDF (separate explicit approval required)
 
@@ -57,6 +57,6 @@
 | UI-01 .. UI-04 | Phase 4 | Complete |
 | SEC-01 | Phase 5 | Complete |
 | QA-01 | Phase 6 | Complete |
-| DEP-01 | Phase 7 | Partial (Custom SMTP & templates pending) |
+| DEP-01 | Phase 7 | Partial (Live Auth Verified; Prefetch Fix Merge & Recovery Inbox Test Pending) |
 | DOC-01 | Phase 8 | Pending |
 | SUB-01 | Phase 9 | Pending |

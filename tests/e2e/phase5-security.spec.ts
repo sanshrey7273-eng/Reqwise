@@ -158,4 +158,68 @@ test.describe("Phase 5 Security Hardening Checks", () => {
       await expect(page).toHaveURL(/\/login/);
     }
   });
+
+  test("email confirmation flow resists link prefetchers and requires explicit POST verification", async ({
+    request,
+    page,
+  }) => {
+    // 1. Missing or invalid type on GET /auth/confirm rejects safely without consuming tokens
+    await page.goto("/auth/confirm?type=email");
+    await expect(page).toHaveURL(/\/login\?error=invalid_auth_link/);
+
+    // 2. Email scanner / link prefetcher GET/HEAD does NOT verify OTP or redirect to /dashboard
+    const prefetchGet = await request.get(
+      "/auth/confirm?token_hash=sample_token_hash_123&type=email&next=/dashboard",
+      { maxRedirects: 0 }
+    );
+    expect(prefetchGet.status()).toBe(200);
+    expect(prefetchGet.headers()["cache-control"]).toContain("no-store");
+
+    const prefetchHead = await request.head(
+      "/auth/confirm?token_hash=sample_token_hash_123&type=email&next=/dashboard",
+      { maxRedirects: 0 }
+    );
+    expect(prefetchHead.status()).toBe(200);
+
+    // 3. Verification POST endpoint rejects GET requests (405) and cross-origin POSTs (403)
+    const methodGetRes = await request.get("/auth/confirm/verify", {
+      maxRedirects: 0,
+    });
+    expect(methodGetRes.status()).toBe(405);
+
+    const crossOriginPost = await request.post("/auth/confirm/verify", {
+      headers: { origin: "https://attacker.example" },
+      form: {
+        token_hash: "sample_token_hash_123",
+        type: "email",
+        next: "/dashboard",
+      },
+      maxRedirects: 0,
+    });
+    expect(crossOriginPost.status()).toBe(403);
+
+    // 4. Opening the confirmation page in browser stays on /auth/confirm until explicit button click
+    await page.goto(
+      "/auth/confirm?token_hash=invalid_test_token&type=email&next=/dashboard"
+    );
+    await expect(page).toHaveURL(/\/auth\/confirm/);
+    await expect(
+      page.getByRole("button", { name: "Confirm Email & Continue" })
+    ).toBeVisible();
+
+    await page.getByRole("button", { name: "Confirm Email & Continue" }).click();
+    await expect(page).toHaveURL(/\/login\?error=verification_failed/);
+
+    // 5. Recovery link renders explicit recovery confirmation CTA and /reset-password blocks without session
+    await page.goto(
+      "/auth/confirm?token_hash=invalid_recovery_token&type=recovery&next=/reset-password"
+    );
+    await expect(
+      page.getByRole("button", { name: "Continue to Reset Password" })
+    ).toBeVisible();
+    await page.goto("/reset-password");
+    await expect(
+      page.getByText(/No active recovery session found/i)
+    ).toBeVisible();
+  });
 });

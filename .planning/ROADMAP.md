@@ -15,7 +15,7 @@ Reqwise is built strictly phase-by-phase from foundation through verified AI ana
 - [x] **Phase 4.2: Simple & Professional Excel Formatting** - Simplify 5-sheet client/engineer Excel experience, set `Client Clarifications` as active tab, hide protected metadata, enable OOXML protection & print formatting
 - [x] **Phase 5: Security Hardening** - Complete: hardened redirects/bodies/origins/schemas, CSP/security headers, Supabase RLS & RPC isolation, `12 RPM / 400 RPD / 200k TPM / 4 concurrent` Gemini limits, live multi-instance Supabase distributed rate limiting, live Gemini & `.xlsx` verification, fail-closed `503`, and full automated gates
 - [x] **Phase 6: Complete Testing and Quality Assurance** - Complete: improved atomic capability splitting, tax/refund & multi-question coverage, domain missing rules, deliverables consistency, Sheet 2 `Project Overview` export, and mobile overflow wrapping; ran 25-scenario benchmark + live 8-scenario Gemini eval + 3x coffee consistency + 7-viewport Playwright/Chromium production QA + `openpyxl` readback; Round 2 feature freeze applied
-- [~] **Phase 7: Production Deployment & Authentication Verification** - `https://reqwise-analyser.vercel.app` (`main` @ `b3ea7ce`, `NEXT_PUBLIC_APP_URL` updated) verified end-to-end; localhost dev Redirect URLs added (`6` narrow allowlist entries) & UTC hydration/resend UX fixed on `develop`; blocked on owner Custom SMTP + email template updates (`{{ .TokenHash }}`) & real inbox verification
+- [~] **Phase 7: Production Deployment & Authentication Verification** - `https://reqwise-analyser.vercel.app` (`main` @ `abce971`, PR #7 merged with `b43f68b` UTC/resend fixes) verified live with Gmail SMTP signup/confirmation/login (`POST /verify` & `POST /token` `200` in Auth logs), `0` React `#418` errors, guest Gemini analysis, Excel export, RLS isolation, and distributed `429`; prefetcher-resistant `/auth/confirm` (`GET` interstitial -> `POST /auth/confirm/verify`) verified on `develop` (`62/62` Vitest, `10/10` Playwright), awaiting owner merge approval & real inbox password recovery test
 - [ ] **Phase 8: Final Documentation** - Author `README.md`, API/architecture/security docs, and genuine editable Draw.io diagrams (`docs/*.drawio`)
 - [ ] **Phase 9: Round 2 Submission PDF** - Compile verified 6–7 page Round 2 submission PDF upon separate explicit approval
 
@@ -32,6 +32,6 @@ Reqwise is built strictly phase-by-phase from foundation through verified AI ana
 | 4.2. Simple & Professional Excel Formatting | Complete | 2026-12-12 |
 | 5. Security Hardening | Complete | 2026-12-13 |
 | 6. Complete Testing and Quality Assurance | Complete (Release Candidate Frozen) | 2026-12-13 |
-| 7. Production Deployment | Partially Verified (Custom SMTP & templates pending) | 2026-12-14 |
+| 7. Production Deployment | Verified Live (`abce971`); Prefetch Fix on `develop` | 2026-12-14 |
 | 8. Final Documentation | Not started | - |
 | 9. Round 2 Submission PDF | Not started | - |
