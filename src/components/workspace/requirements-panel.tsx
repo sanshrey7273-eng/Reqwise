@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Ban, Check, Copy, MapPin } from "lucide-react";
+import { Ban, Check, Copy, MapPin, MessageSquareCheck } from "lucide-react";
 import { motion, MotionConfig } from "motion/react";
 import { cn } from "@/lib/utils";
 import type { Requirement, RequirementStatus } from "@/types/analysis";
