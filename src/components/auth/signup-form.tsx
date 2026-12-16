@@ -7,6 +7,7 @@ import { dispatchNavigationStart } from "@/components/layout/navigation-loader";
 import { Alert } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { mapSignupOrResendError } from "@/lib/supabase/auth-errors";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 
 export function SignupForm() {
