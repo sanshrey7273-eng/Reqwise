@@ -49,6 +49,30 @@ export function getRateLimitConfig() {
     exportRpm: parsePositiveInt(process.env.REQWISE_RATE_EXPORT_RPM, 5),
     exportRph: parsePositiveInt(process.env.REQWISE_RATE_EXPORT_RPH, 20),
     mutationRpm: parsePositiveInt(process.env.REQWISE_RATE_MUTATION_RPM, 20),
+    clarifySessionRpm: parsePositiveInt(
+      process.env.REQWISE_RATE_CLARIFY_SESSION_RPM,
+      10
+    ),
+    clarifySessionRph: parsePositiveInt(
+      process.env.REQWISE_RATE_CLARIFY_SESSION_RPH,
+      40
+    ),
+    publicClarifyRpm: parsePositiveInt(
+      process.env.REQWISE_RATE_PUBLIC_CLARIFY_RPM,
+      30
+    ),
+    publicClarifyRph: parsePositiveInt(
+      process.env.REQWISE_RATE_PUBLIC_CLARIFY_RPH,
+      120
+    ),
+    publicClarifySubmitRpm: parsePositiveInt(
+      process.env.REQWISE_RATE_PUBLIC_CLARIFY_SUBMIT_RPM,
+      5
+    ),
+    publicClarifySubmitRph: parsePositiveInt(
+      process.env.REQWISE_RATE_PUBLIC_CLARIFY_SUBMIT_RPH,
+      20
+    ),
     geminiGlobalRpm: parsePositiveInt(process.env.REQWISE_GEMINI_GLOBAL_RPM, 12),
     geminiGlobalRpd: parsePositiveInt(process.env.REQWISE_GEMINI_GLOBAL_RPD, 400),
     geminiGlobalTpm: parsePositiveInt(process.env.REQWISE_GEMINI_GLOBAL_TPM, 200_000),
@@ -464,6 +488,80 @@ export function buildMutationRateLimitRules(userId: string): RateLimitRule[] {
       windowSeconds: 60,
       errorCode: "RATE_LIMIT_EXCEEDED",
       message: "Too many save or profile requests. Please wait a moment and try again.",
+    },
+  ];
+}
+
+export function buildClarificationSessionRateLimitRules(
+  userId: string
+): RateLimitRule[] {
+  const cfg = getRateLimitConfig();
+  return [
+    {
+      scopeKey: `clarify_session:m:user:${userId}`,
+      bucketType: "minute",
+      maxRequests: cfg.clarifySessionRpm,
+      windowSeconds: 60,
+      errorCode: "RATE_LIMIT_EXCEEDED",
+      message:
+        "Too many clarification link operations. Please wait a minute before retrying.",
+    },
+    {
+      scopeKey: `clarify_session:h:user:${userId}`,
+      bucketType: "hour",
+      maxRequests: cfg.clarifySessionRph,
+      windowSeconds: 3600,
+      errorCode: "RATE_LIMIT_EXCEEDED",
+      message:
+        "Hourly clarification link limit reached. Please try again later.",
+    },
+  ];
+}
+
+export function buildPublicClarifyReadRateLimitRules(
+  guestKey: string
+): RateLimitRule[] {
+  const cfg = getRateLimitConfig();
+  return [
+    {
+      scopeKey: `public_clarify_get:m:${guestKey}`,
+      bucketType: "minute",
+      maxRequests: cfg.publicClarifyRpm,
+      windowSeconds: 60,
+      errorCode: "RATE_LIMIT_EXCEEDED",
+      message: "Too many clarification link requests. Please retry shortly.",
+    },
+    {
+      scopeKey: `public_clarify_get:h:${guestKey}`,
+      bucketType: "hour",
+      maxRequests: cfg.publicClarifyRph,
+      windowSeconds: 3600,
+      errorCode: "RATE_LIMIT_EXCEEDED",
+      message: "Hourly clarification link request limit reached. Please try again later.",
+    },
+  ];
+}
+
+export function buildPublicClarifySubmitRateLimitRules(
+  guestKey: string
+): RateLimitRule[] {
+  const cfg = getRateLimitConfig();
+  return [
+    {
+      scopeKey: `public_clarify_submit:m:${guestKey}`,
+      bucketType: "minute",
+      maxRequests: cfg.publicClarifySubmitRpm,
+      windowSeconds: 60,
+      errorCode: "RATE_LIMIT_EXCEEDED",
+      message: "Too many clarification submission attempts. Please wait a minute.",
+    },
+    {
+      scopeKey: `public_clarify_submit:h:${guestKey}`,
+      bucketType: "hour",
+      maxRequests: cfg.publicClarifySubmitRph,
+      windowSeconds: 3600,
+      errorCode: "RATE_LIMIT_EXCEEDED",
+      message: "Hourly clarification submission limit reached. Please try again later.",
     },
   ];
 }

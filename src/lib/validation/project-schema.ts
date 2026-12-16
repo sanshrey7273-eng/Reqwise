@@ -18,6 +18,7 @@ export const WorkspaceDeliverableInputSchema = z.object({
 
 export const WorkspaceQuestionInputSchema = z.object({
   id: z.string().min(1).max(80),
+  stableQuestionId: z.string().trim().min(1).max(80).optional(),
   requirementId: z.string().min(1).max(80),
   question: z.string().trim().min(1).max(320),
   priority: ClarificationPrioritySchema,

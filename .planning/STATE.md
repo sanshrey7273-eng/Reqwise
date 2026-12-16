@@ -2,11 +2,11 @@
 gsd_state_version: '1.0'
 status: active
 progress:
-  total_phases: 10
-  completed_phases: 6
-  total_plans: 10
-  completed_plans: 6
-  percent: 65
+  total_phases: 17
+  completed_phases: 11
+  total_plans: 17
+  completed_plans: 12
+  percent: 71
 ---
 
 # Project State
@@ -16,13 +16,13 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-12)
 
 **Core value:** Separate explicitly Confirmed requirements from Unclear wording and Missing decisions with verified source evidence, never converting assumptions into facts.
-**Current focus:** Phase 7 — Final Production Release Deployed (`main` @ `9d5451f` / `dpl_HEYtiH29Bb6iTKF27GuRGDg79vKs` LIVE & READY at `https://reqwise-analyser.vercel.app`; awaiting owner live Gmail inbox password recovery 12-step verification before closing DEP-01)
+**Current focus:** **Phase 11 (11.1–11.7 Interactive Client Clarification Engine)** Complete inside `D:\Reqwise-Round3` (`round3-dev` from `6c1cf48`) on isolated `Reqwise-Round3-Dev` (`fjafzenwowdlofkzqiiu`); awaiting explicit approval to begin **Phase 12 (Multi-Message Client Thread Support)**
 
 ## Current Position
 
-Phase: 7 of 9 (Post-Deployment & Authentication Verification)
-Status: Partially Complete (Approved Release Deployed LIVE; Owner Password Recovery Inbox Verification Pending) — PR #8 cleanly merged `develop` (`1136f89`) into `main` (`9d5451f00379da3f543968a2861434e7c0e11a2e`), deployed on existing Vercel project `reqwise` (`dpl_HEYtiH29Bb6iTKF27GuRGDg79vKs`, `READY`, region `bom1`, `https://reqwise-analyser.vercel.app`). Clean worktree (`1136f89`) passed `npm ci`, `lint`, `typecheck`, `63/63` Vitest, `21`-route `next build`, and `10/10` Playwright E2E. Live production `9d5451f` passed prefetcher-resistant `/auth/confirm` (`GET`/`HEAD` `200 no-store`, `GET /verify` `405`, cross-origin `403`, invalid `POST` `303`), `0` bundle secrets across `17` chunks, `0` mobile `375px` overflow, live Gemini analysis, 5-sheet `.xlsx` export, save/reopen/rename/delete/logout, `0` React `#418` hydration errors, cross-user RLS (`0` rows/`404`), and `429 Retry-After: 37`. **Remaining:** owner-executed live Gmail inbox password recovery 12-step test (`/forgot-password` -> recovery link -> `/auth/confirm` -> `/reset-password` -> re-login) before marking Phase 7 100% Complete.
-Last activity: 2026-12-14 — Merged PR #8 (`9d5451f`), verified Vercel `READY` deployment `dpl_HEYtiH29Bb6iTKF27GuRGDg79vKs` (`bom1`), and ran full live production security/regression verification.
+Phase: 11 of 17 (Interactive Client Clarification Engine — Sub-Phases 11.1–11.7 Complete)
+Status: Complete (Locally Verified on Dev DB & Live Gemini — Zero Commits/Pushes, Zero Production Mutations; Awaiting Phase 12 Approval) — Completed end-to-end client clarification loop: `POST /api/clarify/[token]/submit` (`submit_clarification_answers` RPC), `GET .../sessions/[sessionId]` developer inbox, `POST .../proposals` Gemini reclassification pipeline with `<UNTRUSTED_CLIENT_ANSWER>` prompt-injection isolation + verbatim answer quote/semantic verification + zero auto-approval (`create_requirement_change_proposals` RPC), `POST .../proposals/review` (`review_requirement_change_proposals_batch` RPC with `reqwise.trusted_mutation`, single `scope_revision` bump, non-conflicting sibling rebasing, and `STALE_PROPOSAL`/`CONFLICTING_PROPOSALS` guards), `ClarificationSessionInbox` diff/batch approval UI, `"Clarified via Answer"` badge in `RequirementsPanel`, and live Brief/Deliverables/Excel propagation. Verified `eslint`, `tsc`, `86/86` Vitest across `13` files, `28`-route Next.js production `build`, `15/15` Chromium E2E (`--workers=1`), and live dev DB + real Gemini `3.5-flash-lite` + 5-sheet Excel + XSS/CSRF/RLS/immutability integration (cleaned up to `0` synthetic rows).
+Last activity: 2026-12-16 — Completed Phase 11 (11.4–11.7) client clarification submission, AI reclassification, human approval workspace updates, and comprehensive QA in `D:\Reqwise-Round3`.
 
 ## Accumulated Context
 
@@ -40,19 +40,26 @@ Last activity: 2026-12-14 — Merged PR #8 (`9d5451f`), verified Vercel `READY` 
 - Phase 4.1: Implemented server-side OOXML `.xlsx` generation (`POST /api/export/excel` using `exceljs@4.4.0` in-memory `writeBuffer()` with Zod validation, formula injection neutralization, and `Cache-Control: private, no-store`) to export live workspace edits for both guests and authenticated users without client bundle bloat or unzipper extraction paths.
 - Phase 4.2: Simplified visible sheets (`Client Clarifications` 4-column active sheet, `Confirmed Requirements` 3 visible cols, `Deliverables Checklist` 3 visible cols), locked reference cells & hidden metadata via OOXML worksheet protection while leaving answer/status/notes cells unlocked with functional dropdowns and AutoFilter/sort support.
 - Phase 5: Hardened APIs (`verifySameOriginRequest`, `verifyJsonContentType`, `readBoundedJsonBody`, `.strict()` schemas), isolated `SUPABASE_SECRET_KEY` strictly inside `src/lib/security/rate-limiter.ts` with HMAC-SHA256 pseudonymous guest keys, enforced fail-closed `503` when production rate-limit DB is unavailable, added CSP + production headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, conditional HSTS), and verified zero secrets in production client bundles.
+- Phase 11.1: Enforced `SELECT`-only owner RLS on clarification tables (`clarification_sessions`, `clarification_session_questions`, `clarification_answers`, `requirement_change_proposals`), routed mutations through `auth.uid()`/`service_role` RPCs, preserved stable question IDs via `stable_question_id`, added `scope_revision` stale detection, and validated exact quote provenance on answer-derived requirements.
+
+- Phase 11.2: Implemented server-only `crypto.randomBytes(32)` `base64url` token generation + SHA-256 hashing (`src/lib/security/clarification-tokens.ts`), `NEXT_PUBLIC_APP_URL`-only share URL construction (`localhost` warning flag), `no-referrer` + `private, no-store` edge overrides in `next.config.ts`, owner-scoped session APIs (`GET`/`POST`/`PATCH`), and trigger-based `reqwise.trusted_mutation` protection on `projects.scope_revision` & `requirements` provenance (`202612160003`).
+
+- Phase 11.3: Implemented unauthenticated `GET`/`HEAD /api/clarify/[token]` with isolated `SUPABASE_SECRET_KEY` `token_hash` lookup, strict DTO field allowlisting, consistent generic `404` on malformed/unknown tokens, non-leaking `410`/`409` status states, `30 RPM / 120 RPH` rate limiting, `X-Robots-Tag: noindex, nofollow, noarchive` + `Referrer-Policy: no-referrer` + `private, no-store` headers, and `/clarify/[token]` client Q&A portal (`Answered` / `Needs Discussion` / `Not Applicable`, `2,000`-char limit, submission disabled pending Phase 11.4).
+- Phase 11.4–11.7: Implemented continuous major-phase delivery (compile-checked during build, one comprehensive testing gate at phase end) for `POST /api/clarify/[token]/submit`, `GET .../sessions/[sessionId]`, `POST .../proposals`, `POST .../proposals/review`, `202612160004_phase11_batch_review_and_proposal_guards.sql` (`create_requirement_change_proposals` + `review_requirement_change_proposals_batch` with `reqwise.allow_proposal_rebase` non-conflicting sibling rebase), `ClarificationSessionInbox`, and workspace provenance/brief/deliverables sync without mutating `original_request` or `original_analysis`.
 
 ### Pending Todos
-- Owner: execute the 12-step live Gmail inbox password recovery test on `https://reqwise-analyser.vercel.app/forgot-password` (request reset -> verify link does not auto-consume on open -> complete explicit confirm button -> update password on `/reset-password` -> sign out -> sign in with new password -> confirm old password fails -> confirm consumed recovery link cannot be reused).
-- Owner: confirm new-user signup confirmation + resend confirmation on `9d5451f` (`dpl_HEYtiH29Bb6iTKF27GuRGDg79vKs`) if additional inbox confidence is desired after the prefetcher-resistant `/auth/confirm` upgrade.
-- Owner/Decision: confirm whether the 6 unrelated local unstaged modifications (local revert of `1731881`, incl. `vercel.json` deletion) should remain preserved or be discarded before Phase 8.
-- Proceed to Phase 8 (Final Documentation) only upon explicit approval after password recovery verification.
+- Owner Approval: Explicitly authorise starting **Phase 12 (Multi-Message Client Thread Support)** inside `D:\Reqwise-Round3` (`round3-dev`).
+- Major-Phase Execution Policy: Implement sub-phases within each major phase continuously with lightweight `tsc`/`eslint` checks and run the single comprehensive unit/E2E/live verification gate at major-phase completion.
+- Optional Dev Auth Templates: Configure Custom SMTP on `Reqwise-Round3-Dev` (`fjafzenwowdlofkzqiiu`) ONLY if live dev inbox verification is needed beyond `admin.auth.admin` synthetic test accounts / default `2 emails/h` limit (production Gmail SMTP left untouched).
+- Carried-over Round 2 Production Item: Owner 12-step Gmail inbox password recovery check on `https://reqwise-analyser.vercel.app` (non-blocking for Round 3 dev).
 
 ### Blockers/Concerns
-- **Password Recovery End-to-End Inbox Check Pending:** Live `9d5451f` `/forgot-password`, prefetcher-resistant `/auth/confirm?type=recovery`, and `/reset-password` session guard passed automated HTTP/browser tests, while real Gmail inbox recovery (`12`-step round-trip) requires owner inbox access and has `0` `/recover` events in Supabase Auth logs so far.
-- **Residual Non-Blocking Items:** `exceljs@4.4.0` transitive npm advisories (`8` total: `6` moderate, `2` high via `glob`, `unzipper`, `uuid`; write-only `writeBuffer()` path never parses untrusted ZIP/XLSX inputs), Supabase personal Gmail SMTP deliverability warning (recommend dedicated Resend/Brevo SMTP post-hackathon), and manual desktop Microsoft Excel GUI check.
+- **Isolated Dev DB Provisioned (`fjafzenwowdlofkzqiiu`):** Round 2 (`initial_schema`, `rls_and_save_rpc`, `revoke_trigger_rpc`, `rate_limits`) and Phase 11.1 (`phase11_clarification_foundation`, `fix_session_question_fk_null_trigger`) migrations applied and verified; `Site URL = http://localhost:3000` and 3 narrow localhost redirect URLs persisted. Custom SMTP is OFF on `fjafzenwowdlofkzqiiu`.
+- **Remaining Technical Debt for Phase 12:** `original_request` `protect_project_immutables` trigger must stay intact when Phase 12 introduces `client_messages` (`message_index >= 1`, lazily synthesizing Message #1 for legacy Round 2 rows).
+- **Gemini Free-Tier Quota Guard:** Keep `500 RPD / 15 RPM` limits protected by mocking `ModelAnalysisProvider` in Vitest/Playwright.
 
 ## Session Continuity
 
-Last session: 2026-12-14
-Stopped at: Phase 7 production release deployed cleanly (main @ 9d5451f, dpl_HEYtiH29Bb6iTKF27GuRGDg79vKs READY) and live-verified; awaiting owner 12-step Gmail inbox password recovery round-trip before marking Phase 7 100% Complete
+Last session: 2026-12-16
+Stopped at: Phase 11 (Sub-Phases 11.1–11.7) complete and comprehensively verified on D:\Reqwise-Round3 and Reqwise-Round3-Dev (fjafzenwowdlofkzqiiu); awaiting explicit approval to start Phase 12
 Resume file: None

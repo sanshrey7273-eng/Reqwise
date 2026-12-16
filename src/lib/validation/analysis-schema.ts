@@ -161,8 +161,67 @@ export const RequirementSchema = z
     evidenceEnd: z.number().int().nonnegative().nullable(),
     verificationStatus: VerificationStatusSchema,
     explanation: z.string().min(1).max(500),
+    provenanceType: z
+      .enum(["original_request", "clarification_answer", "human_edit"])
+      .optional(),
+    sourceAnswerId: z.string().uuid().nullable().optional(),
+    approvedAt: z.string().nullable().optional(),
   })
   .superRefine((req, ctx) => {
+    const provenance = req.provenanceType ?? "original_request";
+
+    if (provenance === "clarification_answer") {
+      if (req.status === "missing") {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Answer-derived requirements cannot remain missing.",
+        });
+      }
+      if (!req.sourceAnswerId || !req.evidenceQuote || !req.evidenceQuote.trim()) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message:
+            "Answer-derived requirements must include sourceAnswerId and supporting evidenceQuote.",
+        });
+      }
+      if (req.evidenceStart !== null || req.evidenceEnd !== null) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message:
+            "Answer-derived requirements must not invent character offsets into the original request.",
+        });
+      }
+      return;
+    }
+
+    if (provenance === "human_edit") {
+      if (req.status === "missing") {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Human-edited non-original requirements cannot remain missing.",
+        });
+      }
+      if (
+        req.evidenceStart !== null ||
+        req.evidenceEnd !== null ||
+        (req.sourceAnswerId !== undefined && req.sourceAnswerId !== null)
+      ) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message:
+            "Human-edited requirements must keep null request offsets and null sourceAnswerId.",
+        });
+      }
+      return;
+    }
+
+    if (req.sourceAnswerId !== undefined && req.sourceAnswerId !== null) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Original-request requirements cannot reference a clarification answer.",
+      });
+    }
+
     if (req.status === "missing") {
       if (
         req.evidenceQuote !== null ||

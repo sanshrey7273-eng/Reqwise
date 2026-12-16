@@ -1,3 +1,5 @@
+import type { RequirementProvenanceType } from "@/types/clarification";
+
 export type RequirementStatus = "confirmed" | "unclear" | "missing";
 
 export type VerificationStatus =
@@ -43,6 +45,9 @@ export interface Requirement {
   evidenceEnd: number | null;
   verificationStatus: VerificationStatus;
   explanation: string;
+  provenanceType?: RequirementProvenanceType;
+  sourceAnswerId?: string | null;
+  approvedAt?: string | null;
 }
 
 export interface ClarificationQuestion {

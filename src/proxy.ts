@@ -66,10 +66,23 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(redirectUrl);
   }
 
-  if (isProtectedPathname(pathname) || pathname.startsWith("/auth/")) {
+  if (
+    isProtectedPathname(pathname) ||
+    pathname.startsWith("/auth/") ||
+    pathname.startsWith("/clarify/") ||
+    pathname.startsWith("/api/clarify/")
+  ) {
     supabaseResponse.headers.set(
       "Cache-Control",
       "private, no-store, no-cache, must-revalidate"
+    );
+  }
+
+  if (pathname.startsWith("/clarify/") || pathname.startsWith("/api/clarify/")) {
+    supabaseResponse.headers.set("Referrer-Policy", "no-referrer");
+    supabaseResponse.headers.set(
+      "X-Robots-Tag",
+      "noindex, nofollow, noarchive"
     );
   }
 
