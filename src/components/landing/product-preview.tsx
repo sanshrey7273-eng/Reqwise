@@ -4,10 +4,8 @@ import { useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
-  ArrowDown,
   ArrowUpRight,
   CheckCircle2,
-  FileSpreadsheet,
   HelpCircle,
   Sparkles,
 } from "lucide-react";
@@ -22,7 +20,6 @@ import {
   useSpring,
   useTransform,
 } from "motion/react";
-import ScrollReveal from "@/components/react-bits/ScrollReveal";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
@@ -31,27 +28,21 @@ type PreviewItemId = "req-1" | "req-2" | "req-3" | "req-4";
 
 interface PreviewCardItem {
   id: PreviewItemId;
-  code: string;
-  evidenceTag: string;
   title: string;
   detail: string;
   status: "confirmed" | "unclear" | "missing";
   statusLabel: string;
-  offsets: string;
   inspectorNote: string;
 }
 
 interface PreviewScenario {
   key: ScenarioKey;
   label: string;
-  citationsCount: string;
-  summaryText: string;
   segments: Array<
     | { type: "text"; value: string }
     | {
         type: "cite";
         itemId: PreviewItemId;
-        tag: string;
         value: string;
         tone: "confirmed" | "unclear";
       }
@@ -63,14 +54,11 @@ const SCENARIOS: Record<ScenarioKey, PreviewScenario> = {
   clothing: {
     key: "clothing",
     label: "Clothing Shop",
-    citationsCount: "3 CITATIONS · 1 GAP",
-    summaryText: "2 Confirmed · 1 Unclear · 1 Missing · Ready for 5-sheet .XLSX",
     segments: [
       { type: "text", value: "“Build a modern " },
       {
         type: "cite",
         itemId: "req-1",
-        tag: "E-01",
         value: "website for my clothing business with login",
         tone: "confirmed",
       },
@@ -78,7 +66,6 @@ const SCENARIOS: Record<ScenarioKey, PreviewScenario> = {
       {
         type: "cite",
         itemId: "req-2",
-        tag: "E-02",
         value: "No payment gateway",
         tone: "confirmed",
       },
@@ -86,7 +73,6 @@ const SCENARIOS: Record<ScenarioKey, PreviewScenario> = {
       {
         type: "cite",
         itemId: "req-3",
-        tag: "E-03",
         value: "ASAP",
         tone: "unclear",
       },
@@ -95,65 +81,50 @@ const SCENARIOS: Record<ScenarioKey, PreviewScenario> = {
     cards: [
       {
         id: "req-1",
-        code: "REQ-01",
-        evidenceTag: "E-01",
         title: "Clothing Website & User Login",
-        detail: "Verified customer authentication explicitly requested in note.",
+        detail: "Requested directly in the client message.",
         status: "confirmed",
         statusLabel: "Confirmed",
-        offsets: "chars 15–58",
         inspectorNote:
-          "Exact verbatim match inside request — included in Project Brief & Deliverables.",
+          "Verified verbatim from client note — added to Project Brief.",
       },
       {
         id: "req-2",
-        code: "REQ-02",
-        evidenceTag: "E-02",
-        title: "Payment Gateway Excluded",
-        detail: "Explicitly out of scope so checkout is never built by assumption.",
+        title: "No Payment Gateway",
+        detail: "Explicitly excluded from initial scope.",
         status: "confirmed",
         statusLabel: "Confirmed",
-        offsets: "chars 60–78",
         inspectorNote:
-          "Negative boundary locked in Out-of-Scope section of brief & Excel export.",
+          "Locked in Out-of-Scope so checkout is never built by assumption.",
       },
       {
         id: "req-3",
-        code: "REQ-03",
-        evidenceTag: "E-03",
         title: "ASAP Delivery Timeline",
-        detail: "Ambiguous urgency phrasing — converted into High-priority question.",
+        detail: "Urgent phrasing without a target date.",
         status: "unclear",
         statusLabel: "Unclear",
-        offsets: "chars 88–92",
         inspectorNote:
-          "Question generated: “What exact target date does ‘ASAP’ represent for launch?”",
+          "Question queued: “What exact target date does ‘ASAP’ mean?”",
       },
       {
         id: "req-4",
-        code: "REQ-04",
-        evidenceTag: "GAP",
-        title: "Catalog Pages & Hosting Undefined",
-        detail: "No product count, pages list, or hosting preference mentioned.",
+        title: "Catalog Size & Hosting",
+        detail: "Not mentioned anywhere in the request.",
         status: "missing",
         statusLabel: "Missing",
-        offsets: "0 matched spans",
         inspectorNote:
-          "Question generated: “How many products/categories and which hosting do you prefer?”",
+          "Question queued: “How many products and which host do you prefer?”",
       },
     ],
   },
   portfolio: {
     key: "portfolio",
     label: "Portfolio Site",
-    citationsCount: "3 CITATIONS · 1 GAP",
-    summaryText: "2 Confirmed · 1 Unclear · 1 Missing · Ready for 5-sheet .XLSX",
     segments: [
       { type: "text", value: "“Build a five-page " },
       {
         type: "cite",
         itemId: "req-3",
-        tag: "E-01",
         value: "portfolio website",
         tone: "unclear",
       },
@@ -161,7 +132,6 @@ const SCENARIOS: Record<ScenarioKey, PreviewScenario> = {
       {
         type: "cite",
         itemId: "req-1",
-        tag: "E-02",
         value: "Home, About, Projects, Contact and Resume pages",
         tone: "confirmed",
       },
@@ -169,7 +139,6 @@ const SCENARIOS: Record<ScenarioKey, PreviewScenario> = {
       {
         type: "cite",
         itemId: "req-2",
-        tag: "E-03",
         value: "Deliver it by 20 December",
         tone: "confirmed",
       },
@@ -178,51 +147,39 @@ const SCENARIOS: Record<ScenarioKey, PreviewScenario> = {
     cards: [
       {
         id: "req-1",
-        code: "REQ-01",
-        evidenceTag: "E-02",
-        title: "Five Core Portfolio Pages",
-        detail: "Home, About, Projects, Contact & Resume explicitly named.",
+        title: "Five Core Pages",
+        detail: "Home, About, Projects, Contact & Resume named.",
         status: "confirmed",
         statusLabel: "Confirmed",
-        offsets: "chars 38–88",
         inspectorNote:
-          "Exact page list anchored to client text and added to Deliverables checklist.",
+          "Exact page list verified and added to Deliverables.",
       },
       {
         id: "req-2",
-        code: "REQ-02",
-        evidenceTag: "E-03",
-        title: "Target Date: 20 December",
-        detail: "Explicit calendar delivery milestone verified in message.",
+        title: "20 December Launch Date",
+        detail: "Explicit delivery deadline provided.",
         status: "confirmed",
         statusLabel: "Confirmed",
-        offsets: "chars 129–154",
         inspectorNote:
-          "Deadline populated into Project Brief Timeline section automatically.",
+          "Deadline synced into the Project Brief timeline automatically.",
       },
       {
         id: "req-3",
-        code: "REQ-03",
-        evidenceTag: "E-01",
-        title: "Visual Theme & Brand Direction",
-        detail: "No color palette, theme, or visual layout examples specified.",
+        title: "Visual Theme & Branding",
+        detail: "No style, palette, or references shared.",
         status: "unclear",
         statusLabel: "Unclear",
-        offsets: "chars 18–35",
         inspectorNote:
-          "Question generated: “Do you prefer light/dark styling or have reference sites?”",
+          "Question queued: “Do you prefer light or dark styling?”",
       },
       {
         id: "req-4",
-        code: "REQ-04",
-        evidenceTag: "GAP",
-        title: "Contact Form & Hosting Stack",
-        detail: "Contact mechanism (email vs form) and deployment host missing.",
+        title: "Contact Flow & Hosting",
+        detail: "Form vs. email and host left unspecified.",
         status: "missing",
         statusLabel: "Missing",
-        offsets: "0 matched spans",
         inspectorNote:
-          "Question generated: “Should Contact submit emails via form or link directly?”",
+          "Question queued: “Should Contact submit a form or direct email?”",
       },
     ],
   },
@@ -259,7 +216,17 @@ export function ProductPreview() {
   const activeCard =
     scenario.cards.find((item) => item.id === selectedId) ?? scenario.cards[0];
 
-  // Scroll-linked 3D depth
+  const confirmedCount = scenario.cards.filter(
+    (c) => c.status === "confirmed"
+  ).length;
+  const unclearCount = scenario.cards.filter(
+    (c) => c.status === "unclear"
+  ).length;
+  const missingCount = scenario.cards.filter(
+    (c) => c.status === "missing"
+  ).length;
+
+  // Scroll-linked subtle depth
   const { scrollYProgress } = useScroll({
     target: cardStageRef,
     offset: ["start start", "end start"],
@@ -272,25 +239,20 @@ export function ProductPreview() {
   const scrollY = useTransform(
     smoothScroll,
     [0, 1],
-    prefersReduced ? [0, 0] : [0, -24]
+    prefersReduced ? [0, 0] : [0, -20]
   );
   const scrollScale = useTransform(
     smoothScroll,
     [0, 1],
-    prefersReduced ? [1, 1] : [1, 0.985]
+    prefersReduced ? [1, 1] : [1, 0.988]
   );
   const scrollTiltX = useTransform(
     smoothScroll,
     [0, 1],
-    prefersReduced ? [0, 0] : [0, -1.6]
-  );
-  const dividerTracking = useTransform(
-    smoothScroll,
-    [0, 1],
-    prefersReduced ? ["0.09em", "0.09em"] : ["0.09em", "0.15em"]
+    prefersReduced ? [0, 0] : [0, -1.4]
   );
 
-  // GPU pointer 3D tilt + magnetic emerald cursor spotlight (zero React re-renders)
+  // GPU pointer tilt + soft emerald cursor glow
   const rawHoverX = useMotionValue(0);
   const rawHoverY = useMotionValue(0);
   const cursorX = useMotionValue(280);
@@ -319,7 +281,7 @@ export function ProductPreview() {
     ([sx, hx]: number[]) => sx + hx
   );
 
-  const spotlightBackground = useMotionTemplate`radial-gradient(360px circle at ${smoothCursorX}px ${smoothCursorY}px, rgba(54, 230, 160, 0.14), rgba(213, 198, 161, 0.04) 45%, transparent 72%)`;
+  const spotlightBackground = useMotionTemplate`radial-gradient(340px circle at ${smoothCursorX}px ${smoothCursorY}px, rgba(54, 230, 160, 0.10), transparent 70%)`;
 
   const canTilt = finePointer && !prefersReduced;
 
@@ -333,8 +295,8 @@ export function ProductPreview() {
     cursorOpacity.set(1);
     const px = (localX / rect.width - 0.5) * 2;
     const py = (localY / rect.height - 0.5) * 2;
-    rawHoverX.set(-py * 2.5);
-    rawHoverY.set(px * 2.6);
+    rawHoverX.set(-py * 2);
+    rawHoverY.set(px * 2.2);
   }
 
   function handleMouseLeave() {
@@ -352,13 +314,13 @@ export function ProductPreview() {
     <MotionConfig reducedMotion="user">
       <div
         ref={cardStageRef}
-        className="relative mx-auto w-full max-w-[585px] min-w-0 lg:mr-0 lg:ml-auto"
+        className="relative mx-auto w-full max-w-[570px] min-w-0 lg:mr-0 lg:ml-auto"
         style={{ perspective: "1200px" }}
       >
-        {/* Atmospheric Deep Forest + Electric Jade glow behind preview frame */}
+        {/* Soft ambient backdrop glow */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -inset-4 -z-10 rounded-[28px] bg-[radial-gradient(ellipse_at_50%_40%,rgba(54,230,160,0.16)_0%,rgba(16,34,26,0.28)_50%,transparent_78%)] blur-2xl"
+          className="pointer-events-none absolute -inset-4 -z-10 rounded-[28px] bg-[radial-gradient(ellipse_at_50%_40%,rgba(54,230,160,0.14)_0%,rgba(16,34,26,0.22)_52%,transparent_78%)] blur-2xl"
         />
 
         <motion.div
@@ -375,9 +337,9 @@ export function ProductPreview() {
             transformStyle: "preserve-3d",
             willChange: "transform",
           }}
-          className="relative flex w-full max-w-full flex-col gap-2.5 overflow-hidden rounded-2xl border border-white/[0.12] bg-[#0B100E]/90 p-4 text-[#F1F5F2] shadow-[0_30px_80px_-26px_rgba(0,0,0,0.92)] backdrop-blur-md transition-colors duration-200 hover:border-[#36E6A0]/40 sm:p-4.5"
+          className="relative flex w-full max-w-full flex-col gap-4 overflow-hidden rounded-2xl border border-white/[0.10] bg-[#0B100E]/92 p-4 text-[#F1F5F2] shadow-[0_28px_72px_-24px_rgba(0,0,0,0.9)] backdrop-blur-md transition-colors duration-200 hover:border-[#36E6A0]/35 sm:p-5"
         >
-          {/* Cursor-following radiant emerald aura */}
+          {/* Cursor spotlight */}
           {canTilt && (
             <motion.div
               aria-hidden="true"
@@ -389,67 +351,42 @@ export function ProductPreview() {
             />
           )}
 
-          {/* Top hairline shimmer */}
+          {/* Top hairline highlight */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#36E6A0]/65 to-transparent"
+            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#36E6A0]/55 to-transparent"
           />
-          {!prefersReduced && (
-            <motion.div
-              aria-hidden="true"
-              animate={{ x: ["-100%", "220%"] }}
-              transition={{
-                duration: 4.8,
-                repeat: Infinity,
-                repeatDelay: 2.5,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-              className="pointer-events-none absolute top-0 left-0 h-px w-1/3 bg-gradient-to-r from-transparent via-[#D5C6A1]/75 to-transparent"
-            />
-          )}
 
-          {/* Header Bar + Interactive Sample Toggle */}
-          <div className="relative z-10 flex flex-wrap items-center justify-between gap-2.5 border-b border-white/[0.085] pb-2.5">
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <span className="flex items-center gap-1">
-                  <span className="h-2 w-2 rounded-full bg-[#EF6464]/75" />
-                  <span className="h-2 w-2 rounded-full bg-[#F5B942]/75" />
-                  <span className="h-2 w-2 rounded-full bg-[#36E6A0]/85" />
-                </span>
-                <span className="font-mono text-[10px] font-semibold tracking-[0.12em] text-[#36E6A0] uppercase">
-                  REQWISE ENGINE
-                </span>
-              </div>
-              <ScrollReveal
-                as="h2"
-                mode="enter"
-                splitBy="words"
-                effect="fade"
-                stagger={0.02}
-                duration={0.35}
-                baseOpacity={0.25}
-                baseRotation={0}
-                enableBlur={false}
-                textClassName="font-editorial text-[16px] leading-snug font-bold tracking-[-0.01em] text-[#F1F5F2] sm:text-[17px]"
-              >
+          {/* 1. Clean Header + Scenario Switcher */}
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <span
+                aria-hidden="true"
+                className="h-2 w-2 rounded-full bg-[#36E6A0] shadow-[0_0_8px_rgba(54,230,160,0.85)]"
+              />
+              <h2 className="font-editorial text-[16px] leading-none font-bold tracking-[-0.015em] text-[#F1F5F2] sm:text-[17px]">
                 Live Evidence Traceability
-              </ScrollReveal>
+              </h2>
             </div>
 
-            {/* Interactive Preset Pill Switcher */}
-            <div className="flex items-center gap-1 rounded-full border border-white/[0.09] bg-[#080B0A]/90 p-0.5">
+            <div
+              role="tablist"
+              aria-label="Sample client requests"
+              className="inline-flex items-center gap-1 rounded-full border border-white/[0.08] bg-[#070A09]/90 p-0.5"
+            >
               {(["clothing", "portfolio"] as const).map((key) => {
                 const active = scenarioKey === key;
                 return (
                   <button
                     key={key}
                     type="button"
+                    role="tab"
+                    aria-selected={active}
                     onClick={() => handleSelectScenario(key)}
                     className={cn(
-                      "cursor-pointer rounded-full px-2.5 py-1 font-mono text-[10px] font-medium transition-all",
+                      "cursor-pointer rounded-full px-3 py-1 font-sans text-[11.5px] font-medium transition-all",
                       active
-                        ? "bg-[#10221A] text-[#36E6A0] shadow-[inset_0_0_0_1px_rgba(54,230,160,0.4)]"
+                        ? "bg-[#12271D] text-[#36E6A0] shadow-[inset_0_0_0_1px_rgba(54,230,160,0.38)]"
                         : "text-[#8E9B94] hover:text-[#F1F5F2]"
                     )}
                   >
@@ -460,18 +397,18 @@ export function ProductPreview() {
             </div>
           </div>
 
-          {/* Interactive Untouched Client Message Box */}
-          <div className="relative z-10 flex flex-col gap-1.5 rounded-xl border border-white/[0.09] bg-[#080B0A]/92 px-3.5 py-2.5 shadow-[inset_0_1px_0_rgba(241,245,242,0.03)]">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-sans text-[10.5px] font-semibold tracking-[0.09em] text-[#D5C6A1] uppercase">
-                SOURCE REQUEST · HOVER OR CLICK QUOTES
+          {/* 2. Client Message Quote */}
+          <div className="relative z-10 rounded-xl border border-white/[0.07] bg-[#070B09]/88 px-4 py-3.5">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <span className="font-sans text-[11px] font-medium text-[#9AA69F]">
+                Client note
               </span>
-              <span className="rounded-md border border-[#36E6A0]/25 bg-[#10221A]/85 px-2 py-0.5 font-mono text-[10px] font-medium text-[#36E6A0]">
-                {scenario.citationsCount}
+              <span className="font-sans text-[11px] text-[#6E7B74]">
+                Hover or click highlights
               </span>
             </div>
 
-            <p className="font-sans text-[12.5px] leading-[1.7] text-[#BAC8C0]">
+            <p className="font-sans text-[13.5px] leading-[1.75] text-[#B7C4BD]">
               {scenario.segments.map((seg, idx) => {
                 if (seg.type === "text") {
                   return <span key={idx}>{seg.value}</span>;
@@ -480,191 +417,168 @@ export function ProductPreview() {
                 const isConfirmed = seg.tone === "confirmed";
                 return (
                   <button
-                    key={seg.tag}
+                    key={`${seg.itemId}-${idx}`}
                     type="button"
                     onMouseEnter={() => setSelectedId(seg.itemId)}
                     onClick={() => setSelectedId(seg.itemId)}
                     className={cn(
-                      "box-decoration-clone inline cursor-pointer rounded-[6px] border-b-2 px-1.5 py-0.5 text-left transition-all duration-[140ms]",
+                      "box-decoration-clone inline cursor-pointer rounded-[4px] px-[3px] py-[1px] text-left underline decoration-[1.5px] underline-offset-[4px] transition-colors duration-150",
                       active
                         ? isConfirmed
-                          ? "border-[#36E6A0] bg-[#10221A] text-[#F1F5F2] shadow-[0_0_16px_-4px_rgba(54,230,160,0.48)]"
-                          : "border-[#F5B942] bg-[#2B1F06] text-[#F1F5F2] shadow-[0_0_16px_-4px_rgba(245,185,66,0.42)]"
+                          ? "bg-[#122D21] text-[#F1F5F2] decoration-[#36E6A0]"
+                          : "bg-[#2E2107] text-[#F1F5F2] decoration-[#F5B942]"
                         : isConfirmed
-                          ? "border-[#36E6A0]/45 bg-[#10221A]/55 text-[#C9FFE6] hover:bg-[#10221A]"
-                          : "border-[#F5B942]/45 bg-[#2B1F06]/60 text-[#FFE2A3] hover:bg-[#2B1F06]"
+                          ? "bg-[#10221A]/55 text-[#CFFAE4] decoration-[#36E6A0]/50 hover:bg-[#122D21]"
+                          : "bg-[#2B1F06]/55 text-[#FCE0A2] decoration-[#F5B942]/50 hover:bg-[#2E2107]"
                     )}
                   >
-                    <span
-                      className={cn(
-                        "mr-1 font-mono text-[10px] font-semibold",
-                        isConfirmed ? "text-[#36E6A0]" : "text-[#F5B942]"
-                      )}
-                    >
-                      {seg.tag}
-                    </span>
-                    <span>{seg.value}</span>
+                    {seg.value}
                   </button>
                 );
               })}
             </p>
           </div>
 
-          {/* Directional Traceability Divider */}
-          <div className="relative z-10 flex items-center justify-center gap-2.5">
-            <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#36E6A0]/35" />
-            <motion.span
-              animate={prefersReduced ? undefined : { y: [0, 2, 0] }}
-              transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
-              className="inline-flex items-center"
-            >
-              <ArrowDown
-                className="h-3.5 w-3.5 shrink-0 text-[#36E6A0]"
-                aria-hidden="true"
-              />
-            </motion.span>
-            <motion.span
-              style={{ letterSpacing: dividerTracking }}
-              className="font-sans text-[10.5px] font-semibold text-[#9AA69F] uppercase"
-            >
-              EXTRACTED · VERIFIED · GAP-CHECKED
-            </motion.span>
-            <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[#36E6A0]/35" />
-          </div>
-
-          {/* 4-Row Tri-State Requirements List (Confirmed / Unclear / Missing) */}
+          {/* 3. Extracted Requirements List */}
           <div className="relative z-10 flex flex-col gap-2">
-            {scenario.cards.map((card) => {
-              const isSelected = selectedId === card.id;
-              const isConfirmed = card.status === "confirmed";
-              const isUnclear = card.status === "unclear";
-              const Icon = isConfirmed
-                ? CheckCircle2
-                : isUnclear
-                  ? HelpCircle
-                  : AlertCircle;
+            <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
+              <span className="font-sans text-[11px] font-medium text-[#9AA69F]">
+                Extracted scope
+              </span>
 
-              return (
-                <button
-                  key={card.id}
-                  type="button"
-                  onMouseEnter={() => setSelectedId(card.id)}
-                  onClick={() => setSelectedId(card.id)}
-                  className={cn(
-                    "group relative flex w-full min-w-0 cursor-pointer items-start justify-between gap-3 rounded-xl border px-3 py-2 text-left transition-all duration-[150ms]",
-                    isSelected
-                      ? isConfirmed
-                        ? "border-[#36E6A0]/55 bg-[#10221A]/85 shadow-[0_12px_28px_-16px_rgba(54,230,160,0.38)]"
-                        : isUnclear
-                          ? "border-[#F5B942]/55 bg-[#241B07]/85 shadow-[0_12px_28px_-16px_rgba(245,185,66,0.32)]"
-                          : "border-[#EF6464]/55 bg-[#281010]/85 shadow-[0_12px_28px_-16px_rgba(239,100,100,0.32)]"
-                      : "border-white/[0.08] bg-[#101513]/90 hover:border-white/[0.16] hover:bg-[#141B18]/95"
-                  )}
-                >
-                  {isSelected && (
-                    <span
-                      aria-hidden="true"
-                      className={cn(
-                        "absolute top-2 bottom-2 left-0 w-[3px] rounded-r-full",
-                        isConfirmed
-                          ? "bg-[#36E6A0]"
+              <div className="flex items-center gap-3 font-sans text-[11px] text-[#8E9B94]">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#36E6A0]" />
+                  {confirmedCount} Confirmed
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#F5B942]" />
+                  {unclearCount} Unclear
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#EF6464]" />
+                  {missingCount} Missing
+                </span>
+              </div>
+            </div>
+
+            <div className="divide-y divide-white/[0.06] overflow-hidden rounded-xl border border-white/[0.08] bg-[#080C0A]/85">
+              {scenario.cards.map((card) => {
+                const isSelected = selectedId === card.id;
+                const isConfirmed = card.status === "confirmed";
+                const isUnclear = card.status === "unclear";
+                const Icon = isConfirmed
+                  ? CheckCircle2
+                  : isUnclear
+                    ? HelpCircle
+                    : AlertCircle;
+
+                return (
+                  <button
+                    key={card.id}
+                    type="button"
+                    onMouseEnter={() => setSelectedId(card.id)}
+                    onClick={() => setSelectedId(card.id)}
+                    className={cn(
+                      "relative flex w-full min-w-0 cursor-pointer items-center justify-between gap-3 px-3.5 py-2.5 text-left transition-colors duration-150",
+                      isSelected
+                        ? isConfirmed
+                          ? "bg-[#0F2219]"
                           : isUnclear
-                            ? "bg-[#F5B942]"
-                            : "bg-[#EF6464]"
-                      )}
-                    />
-                  )}
-
-                  <div className="flex min-w-0 flex-1 flex-col gap-0.5 pl-1.5">
-                    <div className="flex flex-wrap items-center gap-2">
+                            ? "bg-[#221A08]"
+                            : "bg-[#241011]"
+                        : "hover:bg-white/[0.025]"
+                    )}
+                  >
+                    {isSelected && (
                       <span
+                        aria-hidden="true"
                         className={cn(
-                          "rounded border px-1.5 py-0.5 font-mono text-[9.5px] font-semibold leading-none",
+                          "absolute top-2 bottom-2 left-0 w-[2.5px] rounded-r-full",
                           isConfirmed
-                            ? "border-[#36E6A0]/35 bg-[#0A291C] text-[#36E6A0]"
+                            ? "bg-[#36E6A0]"
                             : isUnclear
-                              ? "border-[#F5B942]/35 bg-[#2B1F06] text-[#F5B942]"
-                              : "border-[#EF6464]/35 bg-[#311010] text-[#FFDAD6]"
+                              ? "bg-[#F5B942]"
+                              : "bg-[#EF6464]"
                         )}
-                      >
-                        {card.code}
-                      </span>
-                      <span className="font-editorial text-[14px] leading-snug font-bold tracking-[-0.01em] text-[#F1F5F2]">
-                        {card.title}
-                      </span>
-                      <span className="font-mono text-[10px] text-[#7D8C84]">
-                        {card.offsets}
-                      </span>
+                      />
+                    )}
+
+                    <div className="flex min-w-0 flex-1 items-start gap-2.5 pl-0.5">
+                      <Icon
+                        className={cn(
+                          "mt-0.5 h-4 w-4 shrink-0",
+                          isConfirmed
+                            ? "text-[#36E6A0]"
+                            : isUnclear
+                              ? "text-[#F5B942]"
+                              : "text-[#EF6464]"
+                        )}
+                        aria-hidden="true"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="font-sans text-[13px] font-semibold leading-snug text-[#F1F5F2]">
+                          {card.title}
+                        </p>
+                        <p className="mt-0.5 font-sans text-[11.5px] leading-snug text-[#8E9B94]">
+                          {card.detail}
+                        </p>
+                      </div>
                     </div>
 
-                    <p className="font-sans text-[11.5px] leading-snug text-[#9AA69F]">
-                      {card.detail}
-                    </p>
-                  </div>
-
-                  <Badge
-                    variant={card.status}
-                    className="mt-0.5 min-w-[86px] shrink-0 justify-center gap-1 py-0.5 text-[10.5px]"
-                  >
-                    <Icon className="h-3 w-3 shrink-0" aria-hidden="true" />
-                    {card.statusLabel}
-                  </Badge>
-                </button>
-              );
-            })}
+                    <Badge
+                      variant={card.status}
+                      className="shrink-0 py-0.5 text-[10.5px] font-medium"
+                    >
+                      {card.statusLabel}
+                    </Badge>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          {/* Live Inspector Bar + Export Summary Footer */}
-          <div className="relative z-10 flex flex-col gap-2 rounded-xl border border-white/[0.08] bg-[#080B0A]/92 px-3.5 py-2.5">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={`${scenarioKey}-${activeCard.id}`}
-                initial={{ opacity: 0, y: 4 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -3 }}
-                transition={{ duration: 0.16 }}
-                className="flex items-start gap-2"
-              >
-                <Sparkles
-                  className={cn(
-                    "mt-0.5 h-3.5 w-3.5 shrink-0",
-                    activeCard.status === "confirmed"
-                      ? "text-[#36E6A0]"
-                      : activeCard.status === "unclear"
-                        ? "text-[#F5B942]"
-                        : "text-[#EF6464]"
-                  )}
-                  aria-hidden="true"
-                />
-                <p className="font-sans text-[11.5px] leading-snug text-[#C8D4CE]">
-                  <span className="mr-1.5 font-mono text-[10px] font-semibold text-[#D5C6A1]">
-                    [{activeCard.code}]
-                  </span>
-                  {activeCard.inspectorNote}
-                </p>
-              </motion.div>
-            </AnimatePresence>
-
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.07] pt-2">
-              <span className="inline-flex items-center gap-1.5 font-mono text-[10px] text-[#8E9B94]">
-                <FileSpreadsheet
-                  className="h-3 w-3 text-[#36E6A0]"
-                  aria-hidden="true"
-                />
-                {scenario.summaryText}
-              </span>
-              <Link
-                href={
-                  scenarioKey === "clothing"
-                    ? "/workspace/new?example=clothing"
-                    : "/workspace/new"
-                }
-                className="inline-flex items-center gap-1 font-mono text-[10.5px] font-medium text-[#36E6A0] transition-colors hover:text-[#7CEFC0]"
-              >
-                Test live
-                <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-              </Link>
+          {/* 4. Clean Active Insight + Action Footer */}
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] pt-3">
+            <div className="min-w-0 flex-1">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={`${scenarioKey}-${activeCard.id}`}
+                  initial={{ opacity: 0, y: 3 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -3 }}
+                  transition={{ duration: 0.15 }}
+                  className="flex items-start gap-2"
+                >
+                  <Sparkles
+                    className={cn(
+                      "mt-0.5 h-3.5 w-3.5 shrink-0",
+                      activeCard.status === "confirmed"
+                        ? "text-[#36E6A0]"
+                        : activeCard.status === "unclear"
+                          ? "text-[#F5B942]"
+                          : "text-[#EF6464]"
+                    )}
+                    aria-hidden="true"
+                  />
+                  <p className="font-sans text-[11.5px] leading-snug text-[#C5D1CA]">
+                    {activeCard.inspectorNote}
+                  </p>
+                </motion.div>
+              </AnimatePresence>
             </div>
+
+            <Link
+              href={
+                scenarioKey === "clothing"
+                  ? "/workspace/new?example=clothing"
+                  : "/workspace/new"
+              }
+              className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#36E6A0]/35 bg-[#10221A]/85 px-3 py-1 font-sans text-[11.5px] font-medium text-[#36E6A0] transition-colors hover:border-[#36E6A0]/60 hover:bg-[#142D22] hover:text-[#7CEFC0]"
+            >
+              Test live
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
           </div>
         </motion.div>
       </div>
