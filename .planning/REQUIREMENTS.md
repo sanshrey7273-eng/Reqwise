@@ -37,14 +37,14 @@
 ### Security, QA, Deployment & Docs (Phases 5–9)
 - [x] **SEC-01**: Dedicated security audit: server-only secrets, cross-user RLS verification with 2 accounts, persistent serverless-safe rate limiting (`supabase/migrations/202612130001_rate_limits.sql` + `SUPABASE_SECRET_KEY`), prompt-injection hardening, CSP/security headers, and `/privacy` disclosure
 - [x] **QA-01**: Vitest unit tests (59 tests across 9 files incl. 25-scenario benchmark), real Gemini & Supabase integration verification (8 live scenarios + 3x Coffee consistency), Playwright E2E (9/9) + 7-viewport responsive/a11y/auth/Excel/`openpyxl` checks (real inbox & desktop Excel visual check delegated to manual owner checks; Firefox/WebKit binaries not installed)
-- [ ] **DEP-01**: Vercel production deployment verified end-to-end in incognito browser
+- [~] **DEP-01**: Vercel production deployment (`main` @ `9d5451f`, `dpl_HEYtiH29Bb6iTKF27GuRGDg79vKs`, `bom1`) verified end-to-end in clean Chromium session (`https://reqwise-analyser.vercel.app` Gmail SMTP signup/login in Auth logs, prefetcher-resistant `/auth/confirm`, `0` React `#418` hydration errors, guest Gemini analysis, Excel export, save/reopen/rename/delete/logout, cross-user RLS, distributed rate limit, `375px` responsiveness, `0` bundle secrets); awaiting owner 12-step live inbox password recovery round-trip to close Phase 7
 - [ ] **DOC-01**: Final `README.md` and genuine editable Draw.io files (`docs/reqwise-workflow.drawio`, `docs/reqwise-system-architecture.drawio`, `docs/reqwise-database-erd.drawio`)
 - [ ] **SUB-01**: Round 2 submission PDF (separate explicit approval required)
 
-## Round 3 Commitments (Reserved)
-- **R3-01**: Interactive Client Clarification Engine
-- **R3-02**: Advanced Evidence and Conflict Detection (30+ labelled requests benchmark)
-- **R3-03**: Explainable Project Readiness Report
+## Round 3 Commitments (Source of Truth: `reqwise-Round-2.pdf` Page 7)
+- [x] **R3-01 (Phase 11)**: Interactive Client Clarification Engine — Shareable tokenized client Q&A links, no-signup client answer submission, AI-proposed requirement reclassification & brief/deliverable diffs requiring human review & approval while preserving original text/evidence
+- [ ] **R3-02 (Phases 12–13)**: Multi-Message Threads & Advanced Evidence / Contradiction Detection — Multi-message client thread intake with per-message offsets, cross-message contradiction detection (deadlines, features, inclusions/exclusions, numeric constraints), clearer multi-phrase source highlights & human-approved resolution
+- [ ] **R3-03 (Phases 14–15)**: Explainable Project Readiness Score & Client-Ready Export — Transparent rule-based Readiness Indicator from Confirmed/Unclear/Missing ratios, blockers & conflicts (never a guarantee of success), plus one-click Markdown and downloadable client-ready PDF export
 
 ## Traceability
 
@@ -57,7 +57,7 @@
 | UI-01 .. UI-04 | Phase 4 | Complete |
 | SEC-01 | Phase 5 | Complete |
 | QA-01 | Phase 6 | Complete |
-| DEP-01 | Phase 7 | Pending |
+| DEP-01 | Phase 7 | Partial (Deployed `9d5451f`; Recovery Inbox Test Pending) |
 | DOC-01 | Phase 8 | Pending |
 | SUB-01 | Phase 9 | Pending |
 

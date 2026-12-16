@@ -50,6 +50,7 @@ import type {
   ClarificationPriority,
   ProjectBrief,
 } from "@/types/analysis";
+import type { RequirementChangeProposalRecord } from "@/types/clarification";
 import type {
   BriefFieldKey,
   WorkspaceAnalysisSession,
@@ -364,6 +365,88 @@ export function AnalysisWorkspace({
 
   function handleSelectEvidenceFromCard(reqId: string) {
     setSelectedRequirementId(reqId);
+  }
+
+  async function handleProposalsApplied(
+    appliedProposals: RequirementChangeProposalRecord[]
+  ) {
+    if (!projectId) return;
+
+    try {
+      const res = await fetch(
+        `/api/projects/${encodeURIComponent(projectId)}`,
+        {
+          method: "GET",
+          cache: "no-store",
+        }
+      );
+      const data = (await res.json().catch(() => ({}))) as {
+        project?: {
+          title?: string;
+          session?: WorkspaceAnalysisSession;
+        };
+      };
+
+      if (!res.ok || !data.project?.session) {
+        router.refresh();
+        return;
+      }
+
+      const serverSession = data.project.session;
+      const serverTitle = data.project.title;
+      const approvedBriefKeys = new Set(
+        appliedProposals
+          .filter((p) => p.targetType === "brief_field")
+          .map((p) => p.targetIdentifier as BriefFieldKey)
+      );
+
+      if (serverTitle && !dirtySinceSave) {
+        setSavedTitle(serverTitle);
+      }
+
+      setSession((prev) => {
+        if (!prev || !dirtySinceSave) {
+          return serverSession;
+        }
+
+        const mergedDraft: ProjectBrief = {
+          ...serverSession.briefState.draft,
+        };
+        const mergedEditedFields = new Set(
+          serverSession.briefState.editedFields
+        );
+
+        for (const editedKey of prev.briefState.editedFields) {
+          if (!approvedBriefKeys.has(editedKey)) {
+            (mergedDraft as Record<BriefFieldKey, string | string[]>)[
+              editedKey
+            ] = prev.briefState.draft[editedKey];
+            mergedEditedFields.add(editedKey);
+          }
+        }
+
+        const existingDeliverableTitles = new Set(
+          prev.deliverables.map((d) => d.title.trim().toLowerCase())
+        );
+        const newlyApprovedDeliverables = serverSession.deliverables.filter(
+          (d) => !existingDeliverableTitles.has(d.title.trim().toLowerCase())
+        );
+
+        return {
+          ...serverSession,
+          briefState: {
+            draft: mergedDraft,
+            editedFields: Array.from(mergedEditedFields),
+          },
+          deliverables: [...prev.deliverables, ...newlyApprovedDeliverables],
+          questions: prev.questions,
+        };
+      });
+
+      router.refresh();
+    } catch {
+      router.refresh();
+    }
   }
 
   function handleUpdateBriefField(

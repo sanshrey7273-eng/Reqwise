@@ -39,6 +39,16 @@ function getAllowedOrigins(request: NextRequest): Set<string> {
     origins.add(`https://${vercelUrl.replace(/^https?:\/\//i, "")}`);
   }
 
+  const branchUrl = process.env.VERCEL_BRANCH_URL?.trim();
+  if (branchUrl) {
+    origins.add(`https://${branchUrl.replace(/^https?:\/\//i, "")}`);
+  }
+
+  const prodUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+  if (prodUrl) {
+    origins.add(`https://${prodUrl.replace(/^https?:\/\//i, "")}`);
+  }
+
   return origins;
 }
 

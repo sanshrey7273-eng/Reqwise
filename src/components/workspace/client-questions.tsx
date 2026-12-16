@@ -18,12 +18,16 @@ import {
 } from "@/components/workspace/custom-dropdown";
 import { cn } from "@/lib/utils";
 import type { ClarificationPriority, Requirement } from "@/types/analysis";
+import type { RequirementChangeProposalRecord } from "@/types/clarification";
 import type { WorkspaceQuestion } from "@/types/workspace";
 
 interface ClientQuestionsProps {
   questions: WorkspaceQuestion[];
   requirements: Requirement[];
   copiedKey: string | null;
+  isAuthenticated?: boolean;
+  projectId?: string;
+  hasUnsavedEdits?: boolean;
   onEditQuestion: (id: string, nextQuestion: string) => void;
   onAddManualQuestion: (
     question: string,
@@ -32,6 +36,10 @@ interface ClientQuestionsProps {
   onRemoveQuestion: (id: string) => void;
   onCopyQuestion: (q: WorkspaceQuestion) => void;
   onCopyAllQuestions: () => void;
+  onCopyShareUrl?: (shareUrl: string) => void;
+  onProposalsApplied?: (
+    appliedProposals: RequirementChangeProposalRecord[]
+  ) => Promise<void>;
 }
 
 const PRIORITY_STYLES: Record<
@@ -73,11 +81,16 @@ export function ClientQuestions({
   questions,
   requirements,
   copiedKey,
+  isAuthenticated = false,
+  projectId,
+  hasUnsavedEdits = false,
   onEditQuestion,
   onAddManualQuestion,
   onRemoveQuestion,
   onCopyQuestion,
   onCopyAllQuestions,
+  onCopyShareUrl,
+  onProposalsApplied,
 }: ClientQuestionsProps) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingText, setEditingText] = useState("");

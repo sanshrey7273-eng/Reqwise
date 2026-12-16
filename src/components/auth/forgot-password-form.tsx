@@ -5,6 +5,8 @@ import Link from "next/link";
 import { Alert } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
+import { mapRecoveryError } from "@/lib/supabase/auth-errors";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 
 export function ForgotPasswordForm() {
@@ -35,9 +37,7 @@ export function ForgotPasswordForm() {
       );
 
       if (error) {
-        setErrorMessage(
-          "Unable to send recovery email right now. Please try again shortly."
-        );
+        setErrorMessage(mapRecoveryError(error));
         return;
       }
 

@@ -117,6 +117,36 @@ const nextConfig: NextConfig = {
         source: "/auth/:path*",
         headers: noStoreHeaders,
       },
+      {
+        source: "/api/projects/:id/clarifications/:path*",
+        headers: [
+          ...noStoreHeaders,
+          { key: "Referrer-Policy", value: "no-referrer" },
+        ],
+      },
+      {
+        source: "/workspace/:path*",
+        headers: [
+          ...noStoreHeaders,
+          { key: "Referrer-Policy", value: "no-referrer" },
+        ],
+      },
+      {
+        source: "/clarify/:path*",
+        headers: [
+          ...noStoreHeaders,
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+        ],
+      },
+      {
+        source: "/api/clarify/:path*",
+        headers: [
+          ...noStoreHeaders,
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+        ],
+      },
     ];
   },
 };

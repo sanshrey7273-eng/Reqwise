@@ -19,6 +19,7 @@ export interface WorkspaceDeliverable extends DeliverableItem {
 }
 
 export interface WorkspaceQuestion extends ClarificationQuestion {
+  stableQuestionId?: string;
   source: "ai" | "manual";
   isEdited?: boolean;
 }

@@ -98,7 +98,7 @@ export function RequestInput({
   const isEmpty = requestText.trim().length === 0;
   const isOversized = charCount > DEFAULT_MAX_REQUEST_CHARS;
   const validationMessage = isOversized
-    ? `Request exceeds the ${DEFAULT_MAX_REQUEST_CHARS.toLocaleString()} character limit (${charCount.toLocaleString()} characters). Please shorten it before analysing.`
+    ? `Request exceeds the ${DEFAULT_MAX_REQUEST_CHARS.toLocaleString("en-US")} character limit (${charCount.toLocaleString("en-US")} characters). Please shorten it before analysing.`
     : touched && isEmpty
       ? "Please paste a client request or select a sample before analysing."
       : null;

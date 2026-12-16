@@ -21,10 +21,16 @@ export function SignupForm() {
     string | null
   >(null);
 
+  const [isResending, setIsResending] = useState(false);
+  const [resendMessage, setResendMessage] = useState<string | null>(null);
+  const [resendError, setResendError] = useState<string | null>(null);
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setErrorMessage(null);
     setVerificationEmailSent(null);
+    setResendMessage(null);
+    setResendError(null);
 
     const trimmedName = fullName.trim();
     const trimmedEmail = email.trim();
@@ -56,14 +62,12 @@ export function SignupForm() {
         password,
         options: {
           data: { full_name: trimmedName },
-          emailRedirectTo: `${origin}/auth/callback?next=/dashboard`,
+          emailRedirectTo: `${origin}/auth/callback`,
         },
       });
 
       if (error) {
-        setErrorMessage(
-          error.message || "Unable to create account. Please try again."
-        );
+        setErrorMessage(mapSignupOrResendError(error));
         return;
       }
 
@@ -80,6 +84,37 @@ export function SignupForm() {
       setErrorMessage("Unable to create account right now. Please try again.");
     } finally {
       setIsLoading(false);
+    }
+  }
+
+  async function handleResendConfirmation() {
+    if (!verificationEmailSent || isResending) return;
+    setIsResending(true);
+    setResendMessage(null);
+    setResendError(null);
+
+    try {
+      const supabase = createBrowserSupabaseClient();
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email: verificationEmailSent,
+        options: {
+          emailRedirectTo: `${window.location.origin}/auth/callback`,
+        },
+      });
+
+      if (error) {
+        setResendError(mapSignupOrResendError(error));
+        return;
+      }
+
+      setResendMessage(
+        "A fresh confirmation email has been requested. Please check your inbox and spam folder."
+      );
+    } catch {
+      setResendError("Unable to resend confirmation email right now.");
+    } finally {
+      setIsResending(false);
     }
   }
 

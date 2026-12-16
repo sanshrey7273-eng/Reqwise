@@ -78,6 +78,18 @@ export function isProtectedPathname(pathname: string): boolean {
  * arbitrary Host or X-Forwarded-Host headers in production deployments.
  */
 export function resolveTrustedAppOrigin(request: NextRequest): string {
+  const isVercelPreview = process.env.VERCEL_ENV === "preview";
+  const previewCandidates = [
+    process.env.VERCEL_BRANCH_URL?.trim(),
+    process.env.VERCEL_URL?.trim(),
+  ]
+    .filter((v): v is string => Boolean(v))
+    .map((host) => `https://${host.replace(/^https?:\/\//i, "")}`);
+
+  if (isVercelPreview && previewCandidates.includes(request.nextUrl.origin)) {
+    return request.nextUrl.origin;
+  }
+
   const configured = process.env.NEXT_PUBLIC_APP_URL?.trim();
   if (configured) {
     try {
@@ -88,6 +100,15 @@ export function resolveTrustedAppOrigin(request: NextRequest): string {
     } catch {
       // Fall through to Vercel/request check if misconfigured.
     }
+  }
+
+  const prodUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+  if (
+    process.env.VERCEL_ENV === "production" &&
+    prodUrl &&
+    process.env.NODE_ENV === "production"
+  ) {
+    return `https://${prodUrl.replace(/^https?:\/\//i, "")}`;
   }
 
   const vercelUrl = process.env.VERCEL_URL?.trim();

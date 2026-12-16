@@ -15,9 +15,17 @@ Reqwise is built strictly phase-by-phase from foundation through verified AI ana
 - [x] **Phase 4.2: Simple & Professional Excel Formatting** - Simplify 5-sheet client/engineer Excel experience, set `Client Clarifications` as active tab, hide protected metadata, enable OOXML protection & print formatting
 - [x] **Phase 5: Security Hardening** - Complete: hardened redirects/bodies/origins/schemas, CSP/security headers, Supabase RLS & RPC isolation, `12 RPM / 400 RPD / 200k TPM / 4 concurrent` Gemini limits, live multi-instance Supabase distributed rate limiting, live Gemini & `.xlsx` verification, fail-closed `503`, and full automated gates
 - [x] **Phase 6: Complete Testing and Quality Assurance** - Complete: improved atomic capability splitting, tax/refund & multi-question coverage, domain missing rules, deliverables consistency, Sheet 2 `Project Overview` export, and mobile overflow wrapping; ran 25-scenario benchmark + live 8-scenario Gemini eval + 3x coffee consistency + 7-viewport Playwright/Chromium production QA + `openpyxl` readback; Round 2 feature freeze applied
-- [ ] **Phase 7: Production Deployment** - Audit repo, deploy unified Next.js app to Vercel, configure production env vars & Supabase URLs, verify live site
+- [~] **Phase 7: Production Deployment & Authentication Verification** - Approved release merged via PR #8 (`develop` `1136f89` -> `main` `9d5451f`) and deployed (`dpl_HEYtiH29Bb6iTKF27GuRGDg79vKs`, `READY`, `bom1`) at `https://reqwise-analyser.vercel.app`; clean worktree gates (`63/63` Vitest, `10/10` E2E, `21` routes), Gmail SMTP signup/login (`Auth logs`), live prefetcher-resistant `/auth/confirm`, guest Gemini/Excel, save/reopen/rename/delete/logout, `0` React `#418`, cross-user RLS, distributed `429`, `375px` mobile, and `0` bundle secrets verified; awaiting owner 12-step live inbox password recovery round-trip to close `DEP-01`
 - [ ] **Phase 8: Final Documentation** - Author `README.md`, API/architecture/security docs, and genuine editable Draw.io diagrams (`docs/*.drawio`)
-- [ ] **Phase 9: Round 2 Submission PDF** - Compile verified 6–7 page Round 2 submission PDF upon separate explicit approval
+- [ ] **Phase 9: Round 2 Submission PDF** - Verified Round 2 submission deliverables generated under `round2-deliverables/` (`Reqwise_Round2_Final_Submission.pdf` & `C:\Users\Sanshrey\Downloads\reqwise-Round-2.pdf`)
+- [x] **Phase 10: Round 3 Baseline Audit, Requirements & Planning** - Audited codebase, DB schema/triggers/RLS, `reqwise-Round-2.pdf` Page 7 commitments, local env, and baseline quality gates (`lint`, `typecheck`, `62/62` unit, `21`-route build, `10/10` E2E); designed DB schema extensions & Phase 11–17 roadmap locally
+- [x] **Phase 11: Interactive Client Clarification Engine** - Phases 11.1–11.7 complete on `fjafzenwowdlofkzqiiu`: tokenized link creation/revocation, public `/clarify/[token]` Q&A submission (`submit_clarification_answers`), Gemini reclassification with `<UNTRUSTED_CLIENT_ANSWER>` isolation + exact quote verification, human diff/batch approval inbox (`review_requirement_change_proposals_batch`), `"Clarified via Answer"` provenance badge, live Brief/Deliverables/Excel propagation, and full security/regression verification
+- [ ] **Phase 12: Multi-Message Client Thread Support** - Follow-up message intake (`client_messages`), per-message evidence offsets, cross-message extraction, and legacy single-message backward compatibility
+- [ ] **Phase 13: Advanced Evidence & Contradiction Detection** - Contradictory deadline/feature/inclusion/numeric detection, multi-phrase source highlights, conflict-resolution questions & human approval
+- [ ] **Phase 14: Explainable Project Readiness Score** - Transparent rule-based readiness calculation from Confirmed/Unclear/Missing ratios, blockers, conflict awareness & dynamic recalculation
+- [ ] **Phase 15: Client-Ready Markdown & PDF Export** - One-click Markdown summary and downloadable client-ready PDF export (preserving existing ExcelJS `.xlsx` export)
+- [ ] **Phase 16: Complete Functional Integration** - Unify multi-message threads, contradictions, interactive clarification approvals, readiness score & exports end-to-end across guest and persisted workspaces
+- [ ] **Phase 17: Functional Testing, Accuracy, Security & Regression** - Full isolated unit, integration, security/token/RLS, and Playwright E2E regression across Round 2 + Round 3 features
 
 ## Progress
 
@@ -32,7 +40,7 @@ Reqwise is built strictly phase-by-phase from foundation through verified AI ana
 | 4.2. Simple & Professional Excel Formatting | Complete | 2026-12-12 |
 | 5. Security Hardening | Complete | 2026-12-13 |
 | 6. Complete Testing and Quality Assurance | Complete (Release Candidate Frozen) | 2026-12-13 |
-| 7. Production Deployment | Not started | - |
+| 7. Production Deployment | Deployed Live (`9d5451f`, Recovery Inbox Pending) | 2026-12-14 |
 | 8. Final Documentation | Not started | - |
 | 9. Round 2 Submission PDF | Not started | - |
 

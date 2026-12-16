@@ -162,6 +162,15 @@ export function RequirementsPanel({
                           Explicit Exclusion
                         </span>
                       )}
+                      {req.provenanceType === "clarification_answer" && (
+                        <span className="inline-flex items-center gap-1 rounded-md border border-sky-400/40 bg-sky-400/15 px-2 py-0.5 text-[11px] font-medium text-sky-300">
+                          <MessageSquareCheck
+                            className="h-3 w-3"
+                            aria-hidden="true"
+                          />
+                          Clarified via Answer
+                        </span>
+                      )}
                     </div>
 
                     <h3 className="mt-2 font-editorial text-[15px] font-bold leading-snug text-[#F1F5F2]">

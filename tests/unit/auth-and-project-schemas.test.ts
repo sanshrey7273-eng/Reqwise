@@ -3,10 +3,20 @@ import {
   BACKEND_MAX_WAIT_MS,
   CLIENT_ANALYSIS_TIMEOUT_MS,
 } from "@/lib/ai/timeouts";
+import { formatUtcDateLabel } from "@/lib/formatters/date";
 import {
   isProtectedPathname,
   sanitizeRedirectPath,
 } from "@/lib/security/redirects";
+import {
+  ALLOWED_OTP_TYPES,
+  parseConfirmLinkParams,
+} from "@/lib/supabase/confirm-auth";
+import {
+  mapRecoveryError,
+  mapSignInError,
+  mapSignupOrResendError,
+} from "@/lib/supabase/auth-errors";
 import {
   RenameProjectRequestSchema,
   SaveProjectRequestSchema,
@@ -107,5 +117,89 @@ describe("project & profile validation schemas", () => {
       questions: [],
     });
     expect(res.success).toBe(false);
+  });
+});
+
+describe("Phase 7 auth error mapping and deterministic UTC date formatting", () => {
+  it("formats timestamps deterministically in UTC across midnight timezone boundaries", () => {
+    // 19:30Z is Dec 13 in UTC, Dec 14 01:00 in Asia/Kolkata (+05:30).
+    // SSR and client hydration must render the exact same UTC date label.
+    expect(formatUtcDateLabel("2026-12-13T19:30:00.000Z")).toBe("Dec 13, 2026");
+    expect(formatUtcDateLabel("2026-12-13T23:59:59.999Z")).toBe("Dec 13, 2026");
+    expect(formatUtcDateLabel("2026-12-14T00:00:00.000Z")).toBe("Dec 14, 2026");
+    expect(formatUtcDateLabel("not-a-date")).toBe("Unknown date");
+  });
+
+  it("maps unconfirmed email, rate limit, and credential errors safely without exposing internals", () => {
+    expect(
+      mapSignInError({ code: "email_not_confirmed", message: "Email not confirmed" })
+    ).toEqual({
+      message:
+        "Your email address is not confirmed yet. Open the latest verification link in your inbox, or request a fresh confirmation email below.",
+      needsVerification: true,
+    });
+
+    expect(
+      mapSignInError({ status: 429, message: "Request rate limit reached" })
+    ).toEqual({
+      message:
+        "Too many sign-in attempts right now. Please wait a minute and try again.",
+      needsVerification: false,
+    });
+
+    expect(
+      mapSignInError({ code: "invalid_credentials", message: "Invalid login credentials" })
+    ).toEqual({
+      message: "Invalid email or password. Please try again.",
+      needsVerification: false,
+    });
+
+    expect(
+      mapSignupOrResendError({
+        status: 429,
+        code: "over_email_send_rate_limit",
+        message: "For security purposes, you can only request this after 45 seconds.",
+      })
+    ).toContain("rate limit reached");
+
+    expect(
+      mapRecoveryError({ status: 429, message: "Rate limit exceeded" })
+    ).toContain("Too many password reset requests");
+  });
+
+  it("validates /auth/confirm link parameters and rejects unsafe redirects or invalid types", () => {
+    expect(ALLOWED_OTP_TYPES.has("email")).toBe(true);
+    expect(ALLOWED_OTP_TYPES.has("recovery")).toBe(true);
+
+    expect(
+      parseConfirmLinkParams("pkce_abc123.def", "email", "/dashboard")
+    ).toEqual({
+      valid: true,
+      tokenHash: "pkce_abc123.def",
+      type: "email",
+      nextPath: "/dashboard",
+    });
+
+    expect(
+      parseConfirmLinkParams("tok_rec_123", "recovery", "//evil.example")
+    ).toEqual({
+      valid: true,
+      tokenHash: "tok_rec_123",
+      type: "recovery",
+      nextPath: "/reset-password",
+    });
+
+    expect(parseConfirmLinkParams("", "email", "/dashboard")).toEqual({
+      valid: false,
+      reason: "invalid_auth_link",
+    });
+    expect(parseConfirmLinkParams("tok", "magic_unknown", "/dashboard")).toEqual({
+      valid: false,
+      reason: "invalid_auth_link",
+    });
+    expect(parseConfirmLinkParams("<script>", "email", "/dashboard")).toEqual({
+      valid: false,
+      reason: "invalid_auth_link",
+    });
   });
 });
