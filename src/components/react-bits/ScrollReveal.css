@@ -1,0 +1,15 @@
+@layer components {
+  .scroll-reveal {
+    margin: 0;
+    overflow: visible;
+  }
+
+  .scroll-reveal-text {
+    display: block;
+  }
+
+  .scroll-reveal-word,
+  .scroll-reveal-piece {
+    display: inline-block;
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "phase": "E2",
+  "title": "Public Experience — Sticky Scroll Nav, Rich Product Content & Walkthrough Choreography",
+  "mode": "implement",
+  "objective": "Elevate /, /how-to-use, /privacy, SiteHeader, SiteFooter, ProductPreview, FeatureBento, and WorkspaceShowcase with Midnight Obsidian / Deep Forest / Electric Jade / Muted Champagne aesthetics, Space Grotesk display typography, sticky scroll-reactive header, subtle scroll parallax, genuine rich sections (Classification Anatomy, .xlsx Clarification Lifecycle, Role Scenarios, FAQ), and animated walkthroughs.",
+  "risk": "low",
+  "budget": "balanced",
+  "planning_policy": {
+    "planning": "compact",
+    "context_depth": "dependency",
+    "verification_depth": "impact",
+    "delegation": "none",
+    "reason_codes": ["public-pages", "rich-content", "scroll-animations"]
+  },
+  "allowed_write_scope": [
+    ".planning/ROADMAP.md",
+    ".planning/REQUIREMENTS.md",
+    ".planning/STATE.md",
+    ".planning/contracts/",
+    "src/app/page.tsx",
+    "src/app/how-to-use/",
+    "src/app/privacy/",
+    "src/components/landing/",
+    "src/components/how-to-use/"
+  ],
+  "prohibited_write_scope": [
+    "package.json",
+    "package-lock.json",
+    "next.config.ts",
+    "src/proxy.ts",
+    "src/app/api/",
+    "src/app/auth/",
+    "src/lib/",
+    "src/types/",
+    "supabase/",
+    "tests/"
+  ],
+  "acceptance_criteria": [
+    "SiteHeader transforms smoothly on scroll and supports active route/section awareness without horizontal overflow down to 320px.",
+    "Landing page includes Hero, Why Reqwise Exists, Capabilities, How Reqwise Works, 3-State Classification Anatomy, Interactive Workspace Showcase, .xlsx Clarification Loop, Team/Role Workflows, and Product FAQ Accordion with zero fabricated statistics, client logos, or testimonials.",
+    "H1 remains exact 'Turn vague requests into clear requirements.' and SiteFooter renders 'Team Deploy_or_Die' cleanly.",
+    "/how-to-use and /privacy share unified Space Grotesk display headings, scroll choreography, interactive Try This Example link, and complete honest disclosures.",
+    "typecheck, lint, unit tests, production build, and tests/e2e/phase4-ui.spec.ts pass completely."
+  ],
+  "validators": [
+    "npm run typecheck",
+    "npm run lint",
+    "npm run test",
+    "npm run build",
+    "npx playwright test tests/e2e/phase4-ui.spec.ts"
+  ]
+}

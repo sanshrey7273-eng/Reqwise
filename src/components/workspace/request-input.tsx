@@ -9,6 +9,14 @@ import {
   Sparkles,
   Trash2,
 } from "lucide-react";
+import { motion, MotionConfig } from "motion/react";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Input, Textarea } from "@/components/ui/input";
+import {
+  CustomDropdown,
+  type DropdownOption,
+} from "@/components/workspace/custom-dropdown";
 import {
   SAMPLE_PROJECT_REQUESTS,
   type SampleProjectRequest,
@@ -17,11 +25,12 @@ import {
   DEFAULT_MAX_REQUEST_CHARS,
   MAX_PROJECT_TITLE_CHARS,
 } from "@/lib/validation/analysis-schema";
+import { cn } from "@/lib/utils";
 
 const LOADING_MESSAGES = [
   "Analysing your client request...",
-  "Identifying requirements and source evidence...",
-  "Preparing your project brief...",
+  "Finding clear facts and missing details...",
+  "Building your project brief and questions...",
 ];
 
 interface RequestInputProps {
@@ -38,6 +47,15 @@ interface RequestInputProps {
   onSubmit: () => void;
   onRetry: () => void;
 }
+
+const SAMPLE_OPTIONS: DropdownOption<string>[] = SAMPLE_PROJECT_REQUESTS.map(
+  (sample) => ({
+    value: sample.id,
+    label: sample.label,
+    badge: sample.category,
+    description: sample.request,
+  })
+);
 
 export function RequestInput({
   projectTitle,
@@ -73,6 +91,10 @@ export function RequestInput({
   }, [isLoading]);
 
   const charCount = requestText.length;
+  const usagePct = Math.min(
+    100,
+    Math.round((charCount / DEFAULT_MAX_REQUEST_CHARS) * 100)
+  );
   const isEmpty = requestText.trim().length === 0;
   const isOversized = charCount > DEFAULT_MAX_REQUEST_CHARS;
   const validationMessage = isOversized
@@ -91,8 +113,7 @@ export function RequestInput({
     onSubmit();
   }
 
-  function handleSampleChange(e: React.ChangeEvent<HTMLSelectElement>) {
-    const id = e.target.value;
+  function handleSampleSelect(id: string) {
     setSelectedSampleId(id);
     const found = SAMPLE_PROJECT_REQUESTS.find((s) => s.id === id);
     if (found) {
@@ -108,203 +129,226 @@ export function RequestInput({
   }
 
   return (
-    <section
-      aria-label="Project request input"
-      className="rounded-2xl border border-[#272B29] bg-[#0E1010] p-5 sm:p-6"
-    >
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className="text-base font-semibold text-[#F4F4F5] sm:text-lg">
-            Client Request Input
-          </h2>
-          <p className="mt-0.5 text-xs text-[#A1A1AA]">
-            Paste an informal chat, email, or message exactly as received.
-            Reqwise preserves original wording to verify source evidence.
-          </p>
+    <MotionConfig reducedMotion="user">
+      <section
+        aria-label="Project request input"
+        className="relative rounded-[28px] bg-[#0B110E]/82 p-5 shadow-[0_24px_60px_-28px_rgba(0,0,0,0.88)] backdrop-blur-xl sm:p-6"
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 right-10 h-52 w-52 rounded-full bg-[#36E6A0]/8 blur-3xl"
+        />
+
+        {/* Composer Top Bar — Clean inline flow, no outer wrapper boxes */}
+        <div className="relative flex flex-col gap-3 border-b border-white/[0.07] pb-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="font-editorial text-lg font-bold text-[#F1F5F2] sm:text-xl">
+              Client Request Input
+            </h2>
+            <p className="mt-0.5 text-xs text-[#9AA69F]">
+              Paste an exact chat or email message so every requirement links
+              back to real words.
+            </p>
+          </div>
+
+          <div className="w-full sm:w-72 shrink-0">
+            <CustomDropdown
+              id={sampleId}
+              options={SAMPLE_OPTIONS}
+              value={selectedSampleId}
+              placeholder="Try a sample client message..."
+              onChange={handleSampleSelect}
+              disabled={isLoading}
+              nativeSelectLabel="Load a sample request (populates input only)"
+              align="right"
+            />
+          </div>
         </div>
 
-        <div className="flex flex-col gap-1 sm:min-w-[240px]">
-          <label
-            htmlFor={sampleId}
-            className="text-[11px] font-medium text-[#A1A1AA]"
-          >
-            Load a sample request (populates input only)
-          </label>
-          <select
-            id={sampleId}
-            value={selectedSampleId}
-            onChange={handleSampleChange}
-            disabled={isLoading}
-            className="min-h-[38px] rounded-lg border border-[#272B29] bg-[#141616] px-3 py-1.5 text-xs text-[#F4F4F5] transition-colors focus:border-[#16D364] focus:outline-none disabled:opacity-50"
-          >
-            <option value="">Select an example...</option>
-            {SAMPLE_PROJECT_REQUESTS.map((sample) => (
-              <option key={sample.id} value={sample.id}>
-                {sample.label} ({sample.category})
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
+        <form onSubmit={handleFormSubmit} className="mt-4 space-y-4" noValidate>
+          {/* Fluid Two-Row Single Canvas (Zero inner rectangular card boxes) */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-12 sm:items-end">
+            <div className="sm:col-span-8">
+              <label
+                htmlFor={titleId}
+                className="block text-xs font-medium text-[#A9B7AF]"
+              >
+                Project Title <span className="text-[#7D8C84]">(optional)</span>
+              </label>
+              <Input
+                id={titleId}
+                type="text"
+                value={projectTitle}
+                maxLength={MAX_PROJECT_TITLE_CHARS}
+                disabled={isLoading}
+                onChange={(e) => onProjectTitleChange(e.target.value)}
+                placeholder="e.g., Clothing Business Website"
+                className="mt-1.5 rounded-2xl border-white/[0.08] bg-[#070B09]/85"
+              />
+            </div>
 
-      <form onSubmit={handleFormSubmit} className="mt-4 space-y-4" noValidate>
-        <div>
-          <label
-            htmlFor={titleId}
-            className="block text-xs font-medium text-[#A1A1AA]"
-          >
-            Project Title <span className="text-[#71717A]">(optional)</span>
-          </label>
-          <input
-            id={titleId}
-            type="text"
-            value={projectTitle}
-            maxLength={MAX_PROJECT_TITLE_CHARS}
-            disabled={isLoading}
-            onChange={(e) => onProjectTitleChange(e.target.value)}
-            placeholder="e.g., Clothing Business Website"
-            className="mt-1.5 w-full rounded-lg border border-[#272B29] bg-[#141616] px-3.5 py-2 text-sm text-[#F4F4F5] placeholder:text-[#71717A] focus:border-[#16D364] focus:outline-none disabled:opacity-50"
-          />
-        </div>
+            <div className="flex items-center justify-between gap-2 pb-2 sm:col-span-4 sm:justify-end">
+              <span
+                className={cn(
+                  "rounded-full px-3 py-1 font-mono text-[11px] tabular-nums",
+                  isOversized
+                    ? "bg-[#2A1010] font-semibold text-[#FFDAD6]"
+                    : usagePct >= 80
+                      ? "bg-[#241B07] text-[#FFE2A3]"
+                      : "bg-white/[0.05] text-[#9AA69F]"
+                )}
+                aria-live="polite"
+              >
+                {charCount.toLocaleString()} /{" "}
+                {DEFAULT_MAX_REQUEST_CHARS.toLocaleString()} characters
+              </span>
+              <span className="font-mono text-[10.5px] text-[#7D8C84]">
+                {usagePct}%
+              </span>
+            </div>
+          </div>
 
-        <div>
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
             <label
               htmlFor={textareaId}
-              className="block text-xs font-medium text-[#A1A1AA]"
+              className="block text-xs font-medium text-[#F1F5F2]"
             >
               Original Client Request <span className="text-[#EF6464]">*</span>
             </label>
-            <span
-              className={`text-xs font-mono ${
-                isOversized ? "font-semibold text-[#EF6464]" : "text-[#71717A]"
-              }`}
-              aria-live="polite"
+
+            <Textarea
+              id={textareaId}
+              rows={6}
+              value={requestText}
+              disabled={isLoading}
+              hasError={Boolean(validationMessage)}
+              aria-describedby={validationMessage ? validationId : undefined}
+              onChange={(e) => {
+                onRequestTextChange(e.target.value);
+                if (!touched) setTouched(true);
+              }}
+              placeholder='Paste the raw client message here, e.g.: "Build a modern website for my clothing business with login. No payment gateway. Need it ASAP."'
+              className="mt-1.5 min-h-[150px] rounded-[22px] border-white/[0.08] bg-[#060908]/92 p-4 leading-[1.7] focus:border-[#36E6A0]/55"
+            />
+
+            <div
+              aria-hidden="true"
+              className="mt-2 h-1 w-full overflow-hidden rounded-full bg-white/[0.06]"
             >
-              {charCount.toLocaleString("en-US")} /{" "}
-              {DEFAULT_MAX_REQUEST_CHARS.toLocaleString("en-US")} characters
-            </span>
+              <motion.div
+                initial={false}
+                animate={{ width: `${usagePct}%` }}
+                transition={{ duration: 0.2 }}
+                className={cn(
+                  "h-full rounded-full",
+                  isOversized
+                    ? "bg-[#EF6464]"
+                    : "bg-gradient-to-r from-[#36E6A0] to-[#D5C6A1]"
+                )}
+              />
+            </div>
+
+            {validationMessage && (
+              <p
+                id={validationId}
+                role="alert"
+                className="mt-2 flex items-center gap-1.5 text-xs text-[#FFDAD6]"
+              >
+                <AlertCircle
+                  className="h-3.5 w-3.5 shrink-0 text-[#EF6464]"
+                  aria-hidden="true"
+                />
+                {validationMessage}
+              </p>
+            )}
           </div>
 
-          <textarea
-            id={textareaId}
-            rows={7}
-            value={requestText}
-            disabled={isLoading}
-            aria-invalid={Boolean(validationMessage)}
-            aria-describedby={validationMessage ? validationId : undefined}
-            onChange={(e) => {
-              onRequestTextChange(e.target.value);
-              if (!touched) setTouched(true);
-            }}
-            placeholder='Paste the raw client message here, e.g.: "Build a modern website for my clothing business with login. No payment gateway. Need it ASAP."'
-            className="mt-1.5 w-full resize-y rounded-lg border border-[#272B29] bg-[#141616] px-3.5 py-2.5 text-sm leading-relaxed text-[#F4F4F5] placeholder:text-[#71717A] focus:border-[#16D364] focus:outline-none disabled:opacity-50"
-          />
-
-          {validationMessage && (
-            <p
-              id={validationId}
-              role="alert"
-              className="mt-1.5 flex items-center gap-1.5 text-xs text-[#EF6464]"
+          {errorMessage && (
+            <Alert
+              variant="error"
+              title="Analysis Failed"
+              className="rounded-2xl"
+              action={
+                <Button
+                  type="button"
+                  variant="destructive"
+                  size="sm"
+                  onClick={onRetry}
+                  disabled={!canSubmit}
+                  className="rounded-full"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                  Retry Analysis
+                </Button>
+              }
             >
-              <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              {validationMessage}
-            </p>
+              {errorMessage}
+              {retryAfterSeconds
+                ? ` Retry suggested in ~${retryAfterSeconds}s.`
+                : ""}
+            </Alert>
           )}
-        </div>
 
-        <div className="flex items-start gap-2 rounded-lg border border-[#272B29]/80 bg-[#141616]/80 px-3 py-2.5 text-xs text-[#A1A1AA]">
-          <ShieldAlert
-            className="mt-0.5 h-4 w-4 shrink-0 text-[#F5B942]"
-            aria-hidden="true"
-          />
-          <p className="leading-relaxed">
-            <strong className="font-medium text-[#F4F4F5]">
-              External AI &amp; Guest Mode Notice:
-            </strong>{" "}
-            Submitted text is sent to Google Gemini for structured analysis. Do
-            not paste passwords, API keys, or confidential data without
-            permission. Guest results stay in temporary browser memory only and
-            are cleared if you refresh or close the tab.
-          </p>
-        </div>
+          {isLoading && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="flex items-center justify-between gap-3 rounded-full bg-[#10221A]/90 px-4 py-2.5 text-sm text-[#F1F5F2]"
+            >
+              <div className="flex items-center gap-2.5">
+                <Loader2
+                  className="h-4 w-4 shrink-0 animate-spin text-[#36E6A0]"
+                  aria-hidden="true"
+                />
+                <span>{LOADING_MESSAGES[loadingMessageIndex]}</span>
+              </div>
+              <span className="font-mono text-[10px] text-[#36E6A0]">
+                VERIFYING
+              </span>
+            </div>
+          )}
 
-        {errorMessage && (
-          <div
-            role="alert"
-            className="flex flex-col gap-3 rounded-lg border border-[#EF6464]/40 bg-[#EF6464]/10 p-3.5 text-xs text-[#F4F4F5] sm:flex-row sm:items-center sm:justify-between"
-          >
-            <div className="flex items-start gap-2.5">
-              <AlertCircle
-                className="mt-0.5 h-4 w-4 shrink-0 text-[#EF6464]"
+          {/* Footer: Inline privacy note + Pill Actions */}
+          <div className="flex flex-col gap-3 border-t border-white/[0.06] pt-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="flex items-start gap-2 text-[11.5px] text-[#84928B] sm:max-w-xl">
+              <ShieldAlert
+                className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D5C6A1]"
                 aria-hidden="true"
               />
-              <div>
-                <p className="font-medium text-[#EF6464]">Analysis Failed</p>
-                <p className="mt-0.5 text-[#F4F4F5]/90">
-                  {errorMessage}
-                  {retryAfterSeconds
-                    ? ` Retry suggested in ~${retryAfterSeconds}s.`
-                    : ""}
-                </p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={onRetry}
-              disabled={!canSubmit}
-              className="inline-flex min-h-[36px] shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#EF6464]/50 bg-[#141616] px-3 py-1.5 text-xs font-medium text-[#F4F4F5] transition-colors hover:bg-[#1B1E1C] disabled:opacity-50"
-            >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              Retry Analysis
-            </button>
-          </div>
-        )}
+              <span>
+                Text is sent to Google Gemini for analysis—avoid passwords or
+                secrets. Guest sessions stay in this tab only.
+              </span>
+            </p>
 
-        {isLoading && (
-          <div
-            role="status"
-            aria-live="polite"
-            className="flex items-center gap-3 rounded-lg border border-[#16D364]/40 bg-[#075C32]/25 px-4 py-3 text-sm text-[#F4F4F5]"
-          >
-            <Loader2
-              className="h-4 w-4 shrink-0 animate-spin text-[#16D364]"
-              aria-hidden="true"
-            />
-            <span>{LOADING_MESSAGES[loadingMessageIndex]}</span>
-          </div>
-        )}
+            <div className="flex shrink-0 items-center justify-end gap-2.5">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={handleClearClick}
+                disabled={isLoading || (!projectTitle && !requestText)}
+                className="rounded-full px-4"
+              >
+                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                Clear Input
+              </Button>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <button
-            type="button"
-            onClick={handleClearClick}
-            disabled={isLoading || (!projectTitle && !requestText)}
-            className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[#272B29] bg-[#141616] px-4 py-2 text-xs font-medium text-[#A1A1AA] transition-colors hover:border-[#71717A] hover:text-[#F4F4F5] disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-            Clear Input
-          </button>
-
-          <button
-            type="submit"
-            disabled={isLoading}
-            className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#16D364] px-6 py-2 text-sm font-semibold text-[#080909] shadow-lg shadow-[#16D364]/15 transition-colors hover:bg-[#12B956] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16D364] disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {isLoading ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                Analysing...
-              </>
-            ) : (
-              <>
+              <Button
+                type="submit"
+                variant="primary"
+                size="md"
+                isLoading={isLoading}
+                loadingText="Analysing..."
+                className="rounded-full px-6 shadow-[0_0_24px_-6px_rgba(54,230,160,0.55)]"
+              >
                 <Sparkles className="h-4 w-4" aria-hidden="true" />
                 {hasExistingResult ? "Re-analyse Request" : "Analyse Request"}
-              </>
-            )}
-          </button>
-        </div>
-      </form>
-    </section>
+              </Button>
+            </div>
+          </div>
+        </form>
+      </section>
+    </MotionConfig>
   );
 }

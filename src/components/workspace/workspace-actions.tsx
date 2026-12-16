@@ -3,16 +3,22 @@
 import { useState } from "react";
 import Link from "next/link";
 import {
-  AlertCircle,
   Check,
+  ChevronDown,
   Copy,
+  Download,
   FilePlus2,
   FileSpreadsheet,
   Info,
-  Loader2,
   Save,
-  X,
+  Table2,
 } from "lucide-react";
+import { AnimatePresence, motion, MotionConfig } from "motion/react";
+import { Alert } from "@/components/ui/alert";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 
 interface WorkspaceActionsProps {
   mode: "new" | "saved";
@@ -33,6 +39,74 @@ interface WorkspaceActionsProps {
   onSaveProject: () => void;
   onCloseFallback: () => void;
 }
+
+const WORKBOOK_SHEETS_PREVIEW = [
+  {
+    id: "clarifications",
+    code: "01",
+    name: "Client Clarifications",
+    detail:
+      "Lists unclear and missing items with yellow reply cells and Status dropdowns.",
+    columns: ["ID", "Priority", "Clarification Question", "Client Answer", "Status"],
+    rows: [
+      ["Q-01", "HIGH", "What target launch date do you need?", "Waiting on client...", "Open"],
+      ["Q-02", "MEDIUM", "Which pages should be included?", "Waiting on client...", "Open"],
+    ],
+    highlightYellowCol: 3,
+  },
+  {
+    id: "overview",
+    code: "02",
+    name: "Project Overview",
+    detail:
+      "Exports every edited Project Brief section in a structured client sign-off layout.",
+    columns: ["#", "Brief Section", "Status", "Content Preview"],
+    rows: [
+      ["01", "Project Overview", "Extracted", "Confirmed goals and exclusions summary"],
+      ["06", "Constraints & Exclusions", "Verified", "Explicit client exclusions listed clearly"],
+    ],
+    highlightYellowCol: -1,
+  },
+  {
+    id: "confirmed",
+    code: "03",
+    name: "Confirmed Requirements",
+    detail:
+      "Includes only scope items backed directly by exact client words and exclusions.",
+    columns: ["Code", "Category", "Title", "Verification", "Cited Quote"],
+    rows: [
+      ["REQ-01", "Features", "User account login", "Verified", "\"login for users\""],
+      ["REQ-02", "Exclusions", "No payment gateway", "Verified", "\"No payment gateway\""],
+    ],
+    highlightYellowCol: -1,
+  },
+  {
+    id: "deliverables",
+    code: "04",
+    name: "Deliverables Checklist",
+    detail:
+      "Includes both AI-generated and custom items along with current completion status.",
+    columns: ["Code", "Deliverable", "Source", "State"],
+    rows: [
+      ["DEL-01", "Implement user login flow", "Source-backed", "Completed"],
+      ["DEL-02", "Client kickoff review call", "Manual item", "Pending"],
+    ],
+    highlightYellowCol: -1,
+  },
+  {
+    id: "evidence",
+    code: "05",
+    name: "Evidence Map",
+    detail:
+      "Auditable log mapping every requirement to exact character positions in the message.",
+    columns: ["Requirement", "Quote Span", "Start", "End", "Match Status"],
+    rows: [
+      ["REQ-01", "\"login for users\"", "38", "53", "Exact Substring"],
+      ["REQ-03", "\"modern\"", "11", "17", "Flagged Ambiguous"],
+    ],
+    highlightYellowCol: -1,
+  },
+] as const;
 
 export function WorkspaceActions({
   mode,
@@ -55,8 +129,14 @@ export function WorkspaceActions({
 }: WorkspaceActionsProps) {
   const [confirmingNew, setConfirmingNew] = useState(false);
   const [showGuestSavePrompt, setShowGuestSavePrompt] = useState(false);
+  const [showWorkbookPreview, setShowWorkbookPreview] = useState(false);
+  const [activeSheetId, setActiveSheetId] =
+    useState<(typeof WORKBOOK_SHEETS_PREVIEW)[number]["id"]>("clarifications");
 
   const isCopiedAll = copiedKey === "all";
+  const activeSheet =
+    WORKBOOK_SHEETS_PREVIEW.find((s) => s.id === activeSheetId) ??
+    WORKBOOK_SHEETS_PREVIEW[0];
 
   function handleNewClick() {
     if (hasUnsavedEdits) {
@@ -80,80 +160,93 @@ export function WorkspaceActions({
   }
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <div className="space-y-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#272B29] bg-[#0E1010] px-4 py-3">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-[#A1A1AA]">
+        {/* Clean Pill Dock Toolbar (Zero heavy outer rectangular framing) */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-[24px] bg-[#0B110E]/75 px-4 py-2.5 backdrop-blur-xl xl:rounded-full">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-[#9AA69F]">
             {isAuthenticated ? (
               <>
-                <span className="inline-flex items-center gap-1.5 rounded-md border border-[#16D364]/30 bg-[#075C32]/30 px-2 py-0.5 font-medium text-[#16D364]">
-                  <Info className="h-3.5 w-3.5" aria-hidden="true" />
-                  {mode === "saved" ? "Saved Project" : "Authenticated Workspace"}
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#10221A] px-3 py-1 font-medium text-[#36E6A0]">
+                  <span
+                    aria-hidden="true"
+                    className="h-1.5 w-1.5 rounded-full bg-[#36E6A0]"
+                  />
+                  {mode === "saved" ? "Saved Project" : "Signed In"}
                 </span>
                 <span>
                   {hasUnsavedEdits
-                    ? "Unsaved changes in workspace."
-                    : saveStatusMessage || "Changes are saved explicitly when you click Save."}
+                    ? "Unsaved edits in session."
+                    : saveStatusMessage || "Click Save anytime to keep edits."}
                 </span>
               </>
             ) : (
               <>
-                <span className="inline-flex items-center gap-1.5 rounded-md border border-[#16D364]/30 bg-[#075C32]/30 px-2 py-0.5 font-medium text-[#16D364]">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#D5C6A1]/12 px-3 py-1 font-medium text-[#D5C6A1]">
                   <Info className="h-3.5 w-3.5" aria-hidden="true" />
                   Guest Workspace
                 </span>
-                <span>
-                  Stored in temporary browser memory only. Refreshing clears
-                  unsaved work.
-                </span>
+                <span>Temporary tab memory only. Refreshing clears work.</span>
               </>
             )}
           </div>
 
           {hasSession && (
-            <div className="flex flex-wrap items-center gap-2">
-              <button
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Button
                 type="button"
+                variant="outline-emerald"
+                size="compact"
                 onClick={handleSaveClick}
-                disabled={isSaving}
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#16D364]/60 bg-[#075C32]/40 px-3.5 py-1.5 text-xs font-semibold text-[#F4F4F5] transition-colors hover:bg-[#075C32]/70 disabled:opacity-60"
+                isLoading={isSaving}
+                loadingText="Saving..."
+                className="rounded-full"
               >
-                {isSaving ? (
-                  <>
-                    <Loader2 className="h-3.5 w-3.5 animate-spin text-[#16D364]" aria-hidden="true" />
-                    Saving...
-                  </>
-                ) : (
-                  <>
-                    <Save className="h-3.5 w-3.5 text-[#16D364]" aria-hidden="true" />
-                    {mode === "saved" ? "Save Changes" : "Save Project"}
-                  </>
-                )}
-              </button>
+                <Save className="h-3.5 w-3.5 text-[#36E6A0]" aria-hidden="true" />
+                {mode === "saved" ? "Save Changes" : "Save Project"}
+              </Button>
 
-              <button
+              <Button
                 type="button"
+                variant="secondary"
+                size="compact"
                 onClick={onExportExcel}
-                disabled={isExporting}
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#16D364]/60 bg-[#075C32]/40 px-3.5 py-1.5 text-xs font-semibold text-[#F4F4F5] transition-colors hover:bg-[#075C32]/70 disabled:opacity-60"
+                isLoading={isExporting}
+                loadingText="Exporting..."
+                className="rounded-full"
               >
-                {isExporting ? (
-                  <>
-                    <Loader2 className="h-3.5 w-3.5 animate-spin text-[#16D364]" aria-hidden="true" />
-                    Exporting...
-                  </>
-                ) : (
-                  <>
-                    <FileSpreadsheet className="h-3.5 w-3.5 text-[#16D364]" aria-hidden="true" />
-                    Export Excel
-                  </>
-                )}
-              </button>
+                <FileSpreadsheet
+                  className="h-3.5 w-3.5 text-[#D5C6A1]"
+                  aria-hidden="true"
+                />
+                Export Excel
+              </Button>
 
-              <button
+              <Button
                 type="button"
+                variant={showWorkbookPreview ? "outline" : "ghost"}
+                size="compact"
+                aria-expanded={showWorkbookPreview}
+                onClick={() => setShowWorkbookPreview((prev) => !prev)}
+                className="rounded-full px-3 text-[#D5C6A1] hover:text-[#F1F5F2]"
+              >
+                <Table2 className="h-3.5 w-3.5" aria-hidden="true" />
+                Preview Workbook
+                <ChevronDown
+                  className={cn(
+                    "h-3.5 w-3.5 transition-transform duration-200",
+                    showWorkbookPreview && "rotate-180"
+                  )}
+                  aria-hidden="true"
+                />
+              </Button>
+
+              <Button
+                type="button"
+                variant="primary"
+                size="compact"
                 onClick={onCopyAll}
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#16D364] px-3.5 py-1.5 text-xs font-semibold text-[#080909] transition-colors hover:bg-[#12B956]"
+                className="rounded-full"
               >
                 {isCopiedAll ? (
                   <>
@@ -166,34 +259,36 @@ export function WorkspaceActions({
                     Copy All Output
                   </>
                 )}
-              </button>
+              </Button>
 
               {mode === "new" &&
                 (!confirmingNew ? (
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="compact"
                     onClick={handleNewClick}
-                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#272B29] bg-[#141616] px-3.5 py-1.5 text-xs font-medium text-[#F4F4F5] transition-colors hover:border-[#71717A]"
+                    className="rounded-full"
                   >
                     <FilePlus2 className="h-3.5 w-3.5" aria-hidden="true" />
                     New Analysis
-                  </button>
+                  </Button>
                 ) : (
-                  <div className="flex flex-wrap items-center gap-2 rounded-lg border border-[#F5B942]/40 bg-[#F5B942]/10 px-2.5 py-1">
-                    <span className="text-xs text-[#F5B942]">
+                  <div className="flex flex-wrap items-center gap-1.5 rounded-full bg-[#2B1F06]/85 px-3 py-1">
+                    <span className="text-xs text-[#FFE2A3]">
                       Discard unsaved edits?
                     </span>
                     <button
                       type="button"
                       onClick={handleConfirmNew}
-                      className="rounded bg-[#F5B942] px-2 py-0.5 text-xs font-semibold text-[#080909]"
+                      className="cursor-pointer rounded-full bg-[#F5B942] px-2.5 py-0.5 text-xs font-semibold text-[#1F1400]"
                     >
                       Yes, Start New
                     </button>
                     <button
                       type="button"
                       onClick={() => setConfirmingNew(false)}
-                      className="rounded px-2 py-0.5 text-xs text-[#A1A1AA] hover:text-[#F4F4F5]"
+                      className="cursor-pointer rounded-full px-2 py-0.5 text-xs text-[#9AA69F] hover:text-[#F1F5F2]"
                     >
                       Keep Editing
                     </button>
@@ -203,152 +298,220 @@ export function WorkspaceActions({
           )}
         </div>
 
+        <AnimatePresence>
+          {hasSession && showWorkbookPreview && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              className="overflow-hidden"
+            >
+              <div className="rounded-[24px] bg-[#070B09]/92 p-4 shadow-[0_20px_50px_-24px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
+                  <div>
+                    <span className="font-mono text-[10.5px] font-semibold tracking-[0.06em] text-[#D5C6A1]">
+                      5-SHEET .XLSX WORKBOOK PREVIEW
+                    </span>
+                    <p className="mt-0.5 text-xs text-[#9AA69F]">
+                      {activeSheet.detail}
+                    </p>
+                  </div>
+
+                  <Button
+                    type="button"
+                    variant="outline-emerald"
+                    size="compact"
+                    onClick={onExportExcel}
+                    isLoading={isExporting}
+                    loadingText="Preparing..."
+                    className="rounded-full"
+                  >
+                    <Download
+                      className="h-3.5 w-3.5 text-[#36E6A0]"
+                      aria-hidden="true"
+                    />
+                    Download .XLSX
+                  </Button>
+                </div>
+
+                <div className="overflow-x-auto rounded-2xl bg-[#0B100E]">
+                  <table className="w-full min-w-[540px] border-collapse text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-white/[0.07] bg-[#101714]">
+                        {activeSheet.columns.map((col) => (
+                          <th
+                            key={col}
+                            className="px-3.5 py-2 font-mono text-[10.5px] font-semibold text-[#9AA69F]"
+                          >
+                            {col}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-white/[0.05]">
+                      {activeSheet.rows.map((row, rIdx) => (
+                        <tr key={`${activeSheet.id}-${rIdx}`}>
+                          {row.map((cell, cIdx) => (
+                            <td
+                              key={`${activeSheet.id}-${rIdx}-${cIdx}`}
+                              className={cn(
+                                "px-3.5 py-2",
+                                cIdx === activeSheet.highlightYellowCol
+                                  ? "bg-[#3A2E07]/55 font-medium text-[#FFE2A3]"
+                                  : cIdx === 0
+                                    ? "font-mono text-[11px] text-[#36E6A0]"
+                                    : "text-[#D7E2DC]"
+                              )}
+                            >
+                              {cell}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div
+                  role="tablist"
+                  aria-label="Workbook sheets preview"
+                  className="mt-3 flex flex-wrap items-center gap-1.5"
+                >
+                  {WORKBOOK_SHEETS_PREVIEW.map((sheet) => {
+                    const active = sheet.id === activeSheet.id;
+                    return (
+                      <button
+                        key={sheet.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => setActiveSheetId(sheet.id)}
+                        className={cn(
+                          "cursor-pointer rounded-full px-3 py-1 text-[11.5px] font-medium transition-colors",
+                          active
+                            ? "bg-[#10221A] text-[#36E6A0] shadow-[inset_0_0_0_1px_rgba(54,230,160,0.45)]"
+                            : "bg-white/[0.04] text-[#8E9B94] hover:text-[#F1F5F2]"
+                        )}
+                      >
+                        <span className="mr-1.5 font-mono text-[10px] opacity-80">
+                          {sheet.code}
+                        </span>
+                        {sheet.name}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
         {exportStatusMessage && !exportErrorMessage && (
-          <div
-            role="status"
-            aria-live="polite"
-            className="flex min-w-0 items-center gap-2 rounded-lg border border-[#16D364]/40 bg-[#075C32]/25 px-3.5 py-2 text-xs text-[#16D364]"
-          >
-            <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span className="min-w-0 break-all">{exportStatusMessage}</span>
-          </div>
+          <Alert variant="success" className="rounded-2xl break-all">
+            {exportStatusMessage}
+          </Alert>
         )}
 
         {exportErrorMessage && (
-          <div
-            role="alert"
-            className="flex min-w-0 items-center gap-2 rounded-lg border border-[#EF6464]/40 bg-[#EF6464]/10 px-3.5 py-2.5 text-xs text-[#F4F4F5]"
-          >
-            <AlertCircle className="h-4 w-4 shrink-0 text-[#EF6464]" aria-hidden="true" />
-            <span className="min-w-0 break-words">{exportErrorMessage}</span>
-          </div>
+          <Alert variant="error" className="rounded-2xl">
+            {exportErrorMessage}
+          </Alert>
         )}
 
         {saveErrorMessage && (
-          <div
-            role="alert"
-            className="flex min-w-0 items-center gap-2 rounded-lg border border-[#EF6464]/40 bg-[#EF6464]/10 px-3.5 py-2.5 text-xs text-[#F4F4F5]"
-          >
-            <AlertCircle className="h-4 w-4 shrink-0 text-[#EF6464]" aria-hidden="true" />
-            <span className="min-w-0 break-words">{saveErrorMessage}</span>
-          </div>
+          <Alert variant="error" className="rounded-2xl">
+            {saveErrorMessage}
+          </Alert>
         )}
       </div>
 
-      {showGuestSavePrompt && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Sign in required to save project"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
-        >
-          <div className="w-full max-w-md rounded-xl border border-[#272B29] bg-[#0E1010] p-5 shadow-xl">
-            <div className="flex items-start justify-between gap-3">
-              <h3 className="text-sm font-semibold text-[#F4F4F5]">
-                Sign in required to save projects
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowGuestSavePrompt(false)}
-                aria-label="Close save prompt"
-                className="rounded-md p-1 text-[#A1A1AA] hover:bg-[#1B1E1C] hover:text-[#F4F4F5]"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
+      <Dialog
+        open={showGuestSavePrompt}
+        onClose={() => setShowGuestSavePrompt(false)}
+        ariaLabel="Sign in required to save project"
+        title="Sign in required to save projects"
+        description="Guest analyses stay in this browser tab only. Signing in opens a new page and clears unsaved guest work, so copy your output first if you want to keep it."
+      >
+        <div className="flex flex-col gap-2">
+          <Button
+            type="button"
+            variant="secondary"
+            size="md"
+            onClick={onCopyAll}
+            className="w-full rounded-full"
+          >
+            {isCopiedAll ? (
+              <>
+                <Check className="h-3.5 w-3.5 text-[#36E6A0]" aria-hidden="true" />
+                Copied Output
+              </>
+            ) : (
+              <>
+                <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                Copy Output Before Leaving
+              </>
+            )}
+          </Button>
 
-            <p className="mt-2 text-xs leading-relaxed text-[#A1A1AA]">
-              Guest analyses are kept in temporary browser memory only and are
-              never stored in a database. Navigating to Sign In or Sign Up will
-              discard your current unsaved analysis, so copy your output first
-              if you want to keep it.
-            </p>
-
-            <div className="mt-4 flex flex-col gap-2">
-              <button
-                type="button"
-                onClick={onCopyAll}
-                className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg border border-[#272B29] bg-[#141616] px-4 py-2 text-xs font-medium text-[#F4F4F5] hover:border-[#16D364]/60"
-              >
-                {isCopiedAll ? (
-                  <>
-                    <Check className="h-3.5 w-3.5 text-[#16D364]" aria-hidden="true" />
-                    Copied Output
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                    Copy Output Before Leaving
-                  </>
-                )}
-              </button>
-
-              <div className="grid grid-cols-2 gap-2 pt-1">
-                <Link
-                  href="/login?next=/workspace/new"
-                  className="inline-flex min-h-[38px] items-center justify-center rounded-lg bg-[#16D364] px-4 py-2 text-xs font-semibold text-[#080909] hover:bg-[#12B956]"
-                >
-                  Sign In
-                </Link>
-                <Link
-                  href="/signup"
-                  className="inline-flex min-h-[38px] items-center justify-center rounded-lg border border-[#272B29] bg-[#141616] px-4 py-2 text-xs font-medium text-[#F4F4F5] hover:border-[#16D364]/50"
-                >
-                  Create Account
-                </Link>
-              </div>
-            </div>
+          <div className="grid grid-cols-2 gap-2 pt-1">
+            <Link
+              href="/login?next=/workspace/new"
+              className={buttonVariants({
+                variant: "primary",
+                size: "md",
+                className: "rounded-full",
+              })}
+            >
+              Sign In
+            </Link>
+            <Link
+              href="/signup"
+              className={buttonVariants({
+                variant: "outline",
+                size: "md",
+                className: "rounded-full",
+              })}
+            >
+              Create Account
+            </Link>
           </div>
         </div>
-      )}
+      </Dialog>
 
-      {clipboardFallback && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Manual copy fallback"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
-        >
-          <div className="w-full max-w-xl rounded-xl border border-[#272B29] bg-[#0E1010] p-5 shadow-xl">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <h3 className="text-sm font-semibold text-[#F4F4F5]">
-                  Copy {clipboardFallback.label} Manually
-                </h3>
-                <p className="mt-1 text-xs text-[#F5B942]">
-                  {clipboardFallback.error}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={onCloseFallback}
-                aria-label="Close manual copy dialog"
-                className="rounded-md p-1 text-[#A1A1AA] hover:bg-[#1B1E1C] hover:text-[#F4F4F5]"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
-
-            <textarea
+      <Dialog
+        open={Boolean(clipboardFallback)}
+        onClose={onCloseFallback}
+        ariaLabel="Manual copy fallback"
+        title={
+          clipboardFallback ? `Copy ${clipboardFallback.label} Manually` : ""
+        }
+        description={clipboardFallback?.error}
+        maxWidthClassName="max-w-xl"
+      >
+        {clipboardFallback && (
+          <>
+            <Textarea
               readOnly
               rows={10}
               value={clipboardFallback.text}
               onFocus={(e) => e.currentTarget.select()}
-              className="mt-3 w-full rounded-lg border border-[#272B29] bg-[#141616] p-3 font-mono text-xs text-[#F4F4F5] focus:border-[#16D364] focus:outline-none"
+              className="rounded-2xl font-mono text-xs"
             />
-
-            <div className="mt-3 flex justify-end">
-              <button
+            <div className="mt-4 flex justify-end">
+              <Button
                 type="button"
+                variant="primary"
+                size="sm"
                 onClick={onCloseFallback}
-                className="rounded-lg bg-[#16D364] px-4 py-1.5 text-xs font-semibold text-[#080909]"
+                className="rounded-full"
               >
                 Done
-              </button>
+              </Button>
             </div>
-          </div>
-        </div>
-      )}
-    </>
+          </>
+        )}
+      </Dialog>
+    </MotionConfig>
   );
 }

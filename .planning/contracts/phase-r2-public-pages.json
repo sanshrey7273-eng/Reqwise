@@ -1,0 +1,64 @@
+{
+  "phase": "R2",
+  "title": "Public Pages",
+  "mode": "implement",
+  "objective": "Redesign Landing Page (/), How to Use (/how-to-use), Privacy (/privacy), SiteHeader, SiteFooter, ProductPreview, and FeatureBento using a consistent dark obsidian & emerald visual system (#080909, #0E1010, #141616, #1B1E1C, #16D364) and Phase R1 primitives while preserving E2E contracts, CSP compliance, and honest disclosures.",
+  "risk": "low",
+  "budget": "balanced",
+  "planning_policy": {
+    "planning": "compact",
+    "context_depth": "dependency",
+    "verification_depth": "impact",
+    "delegation": "none",
+    "reason_codes": ["public-pages-redesign", "e2e-selector-preservation", "csp-compliance"]
+  },
+  "allowed_write_scope": [
+    ".planning/ROADMAP.md",
+    ".planning/REQUIREMENTS.md",
+    ".planning/STATE.md",
+    ".planning/contracts/phase-r2-public-pages.json",
+    "src/app/page.tsx",
+    "src/app/how-to-use/page.tsx",
+    "src/app/privacy/page.tsx",
+    "src/components/landing/",
+    "src/components/how-to-use/how-to-use-client.tsx"
+  ],
+  "prohibited_write_scope": [
+    "package.json",
+    "package-lock.json",
+    "next.config.ts",
+    "src/proxy.ts",
+    "src/app/api/",
+    "src/app/auth/",
+    "src/app/login/",
+    "src/app/signup/",
+    "src/app/forgot-password/",
+    "src/app/reset-password/",
+    "src/app/dashboard/",
+    "src/app/settings/",
+    "src/app/workspace/",
+    "src/components/auth/",
+    "src/components/dashboard/",
+    "src/components/settings/",
+    "src/components/workspace/",
+    "src/lib/",
+    "src/types/",
+    "supabase/",
+    "tests/"
+  ],
+  "acceptance_criteria": [
+    "Landing page (/) uses a cohesive dark obsidian & emerald theme (#080909 hero, #0E1010/#080909 alternating sections, #141616 cards, #16D364 accents) with dark sticky SiteHeader and Manrope/Inter/JetBrains Mono typography.",
+    "No external CDN fonts, stylesheets, or remote googleusercontent image URLs are introduced (CSP compliant).",
+    "Landing page preserves H1 text 'Turn vague requests into clear requirements.', 'Team Deploy_or_Die' footer credit, 'Analyse a Request' link, and 'How to Use' link.",
+    "How to Use (/how-to-use) preserves all walkthrough steps, classification guide, 'Explore Sample Output' interactive demo (zero /api/analyze calls), and 'Try This Example' link.",
+    "Privacy (/privacy) preserves all 6 honest data-handling disclosures including Google Gemini processing and sensitive data warning.",
+    "All public routes pass typecheck, lint, unit tests, production build, and tests/e2e/phase4-ui.spec.ts + tests/e2e/phase5-security.spec.ts."
+  ],
+  "validators": [
+    "npm run typecheck",
+    "npm run lint",
+    "npm run test",
+    "npm run build",
+    "npx playwright test tests/e2e/phase4-ui.spec.ts tests/e2e/workspace.spec.ts tests/e2e/phase5-security.spec.ts"
+  ]
+}
