@@ -41,10 +41,10 @@
 - [ ] **DOC-01**: Final `README.md` and genuine editable Draw.io files (`docs/reqwise-workflow.drawio`, `docs/reqwise-system-architecture.drawio`, `docs/reqwise-database-erd.drawio`)
 - [ ] **SUB-01**: Round 2 submission PDF (separate explicit approval required)
 
-## Round 3 Commitments (Reserved)
-- **R3-01**: Interactive Client Clarification Engine
-- **R3-02**: Advanced Evidence and Conflict Detection (30+ labelled requests benchmark)
-- **R3-03**: Explainable Project Readiness Report
+## Round 3 Commitments (Source of Truth: `reqwise-Round-2.pdf` Page 7)
+- [x] **R3-01 (Phase 11)**: Interactive Client Clarification Engine — Shareable tokenized client Q&A links, no-signup client answer submission, AI-proposed requirement reclassification & brief/deliverable diffs requiring human review & approval while preserving original text/evidence
+- [ ] **R3-02 (Phases 12–13)**: Multi-Message Threads & Advanced Evidence / Contradiction Detection — Multi-message client thread intake with per-message offsets, cross-message contradiction detection (deadlines, features, inclusions/exclusions, numeric constraints), clearer multi-phrase source highlights & human-approved resolution
+- [ ] **R3-03 (Phases 14–15)**: Explainable Project Readiness Score & Client-Ready Export — Transparent rule-based Readiness Indicator from Confirmed/Unclear/Missing ratios, blockers & conflicts (never a guarantee of success), plus one-click Markdown and downloadable client-ready PDF export
 
 ## Traceability
 
@@ -59,4 +59,7 @@
 | QA-01 | Phase 6 | Complete |
 | DEP-01 | Phase 7 | Partial (Deployed `9d5451f`; Recovery Inbox Test Pending) |
 | DOC-01 | Phase 8 | Pending |
-| SUB-01 | Phase 9 | Pending |
+| SUB-01 | Phase 9 | Reference Delivered |
+| R3-01 (Planning -> Execution) | Phase 10 -> 11, 16, 17 | Phase 11 Complete (Integration & Regression in 16–17) |
+| R3-02 (Planning -> Execution) | Phase 10 -> 12, 13, 16, 17 | Planned (Phase 10 Complete) |
+| R3-03 (Planning -> Execution) | Phase 10 -> 14, 15, 16, 17 | Planned (Phase 10 Complete) |

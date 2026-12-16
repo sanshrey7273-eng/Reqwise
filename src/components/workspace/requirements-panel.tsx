@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Ban, Check, Copy, MapPin } from "lucide-react";
+import { Ban, Check, Copy, MapPin, MessageSquareCheck } from "lucide-react";
 import type { Requirement, RequirementStatus } from "@/types/analysis";
 
 type FilterValue = "all" | RequirementStatus;
@@ -34,6 +34,9 @@ const STATUS_BADGE: Record<
 
 function formatVerificationLabel(req: Requirement): string {
   if (req.status === "missing") return "No source evidence (omitted)";
+  if (req.provenanceType === "clarification_answer") {
+    return "Verified via approved client answer";
+  }
   if (req.verificationStatus === "verified") {
     return "Source matched (verify meaning)";
   }
@@ -140,6 +143,15 @@ export function RequirementsPanel({
                           Explicit Exclusion
                         </span>
                       )}
+                      {req.provenanceType === "clarification_answer" && (
+                        <span className="inline-flex items-center gap-1 rounded-md border border-sky-400/40 bg-sky-400/15 px-2 py-0.5 text-[11px] font-medium text-sky-300">
+                          <MessageSquareCheck
+                            className="h-3 w-3"
+                            aria-hidden="true"
+                          />
+                          Clarified via Answer
+                        </span>
+                      )}
                     </div>
                     <h3 className="text-sm font-semibold text-[#F4F4F5]">
                       {req.title}
@@ -168,6 +180,45 @@ export function RequirementsPanel({
                   <p className="mt-3 rounded-lg border border-dashed border-[#272B29] bg-[#0E1010] px-3 py-2 text-xs text-[#71717A]">
                     Not specified in the original request.
                   </p>
+                ) : req.provenanceType === "clarification_answer" ? (
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-sky-400/30 bg-[#0E1010] p-2.5">
+                    <div className="inline-flex min-w-0 flex-1 items-start gap-2 text-left text-xs text-[#F4F4F5]">
+                      <MessageSquareCheck
+                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-300"
+                        aria-hidden="true"
+                      />
+                      <span className="min-w-0 break-words">
+                        <span className="mr-1.5 text-[11px] font-medium text-sky-300">
+                          Client answer evidence:
+                        </span>
+                        &ldquo;{req.evidenceQuote}&rdquo;
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onCopyQuote(req.id, req.evidenceQuote ?? "")
+                      }
+                      aria-label={`Copy evidence quote for ${req.title}`}
+                      className="inline-flex min-h-[30px] shrink-0 items-center gap-1 rounded-md border border-[#272B29] bg-[#141616] px-2.5 py-1 text-[11px] font-medium text-[#A1A1AA] transition-colors hover:text-[#F4F4F5]"
+                    >
+                      {isQuoteCopied ? (
+                        <>
+                          <Check
+                            className="h-3 w-3 text-[#16D364]"
+                            aria-hidden="true"
+                          />
+                          Copied
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3 w-3" aria-hidden="true" />
+                          Copy Quote
+                        </>
+                      )}
+                    </button>
+                  </div>
                 ) : (
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#272B29] bg-[#0E1010] p-2.5">
                     <button

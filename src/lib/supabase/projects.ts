@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { computeSummaryCounts } from "@/lib/formatters/brief-generator";
 import { AnalysisResultSchema } from "@/lib/validation/analysis-schema";
 import type { SaveProjectRequest } from "@/lib/validation/project-schema";
+import type { RequirementProvenanceType } from "@/types/clarification";
 import type {
   AnalysisResult,
   ClarificationPriority,
@@ -32,6 +33,7 @@ export interface DashboardProjectSummary {
 export interface SavedProjectRecord {
   id: string;
   title: string;
+  scopeRevision?: number;
   createdAt: string;
   updatedAt: string;
   session: WorkspaceAnalysisSession;
@@ -114,7 +116,7 @@ export async function getSavedProjectById(
   const { data: project, error: projErr } = await supabase
     .from("projects")
     .select(
-      "id, user_id, title, original_request, original_analysis, brief_json, created_at, updated_at"
+      "id, user_id, title, scope_revision, original_request, original_analysis, brief_json, created_at, updated_at"
     )
     .eq("id", projectId)
     .maybeSingle();
@@ -128,7 +130,7 @@ export async function getSavedProjectById(
     supabase
       .from("requirements")
       .select(
-        "id, source_requirement_id, category, title, description, status, evidence_quote, evidence_start, evidence_end, verification_status, explanation"
+        "id, source_requirement_id, category, title, description, status, evidence_quote, evidence_start, evidence_end, verification_status, explanation, provenance_type, source_answer_id, approved_at"
       )
       .eq("project_id", projectId)
       .order("sort_order", { ascending: true }),
@@ -140,7 +142,7 @@ export async function getSavedProjectById(
     supabase
       .from("clarification_questions")
       .select(
-        "id, requirement_id, question, priority, reason, source_type, is_edited"
+        "id, stable_question_id, requirement_id, question, priority, reason, source_type, is_edited"
       )
       .eq("project_id", projectId)
       .order("sort_order", { ascending: true }),
@@ -153,6 +155,9 @@ export async function getSavedProjectById(
   const reqUuidToSourceId = new Map<string, string>();
   const requirements: Requirement[] = (reqRes.data ?? []).map((row) => {
     reqUuidToSourceId.set(row.id as string, row.source_requirement_id as string);
+    const provenanceType =
+      (row.provenance_type as RequirementProvenanceType | undefined) ??
+      "original_request";
     return {
       id: row.source_requirement_id as string,
       category: row.category as RequirementCategory,
@@ -164,6 +169,9 @@ export async function getSavedProjectById(
       evidenceEnd: (row.evidence_end as number | null) ?? null,
       verificationStatus: row.verification_status as VerificationStatus,
       explanation: row.explanation as string,
+      provenanceType,
+      sourceAnswerId: (row.source_answer_id as string | null) ?? null,
+      approvedAt: (row.approved_at as string | null) ?? null,
     };
   });
 
@@ -217,8 +225,11 @@ export async function getSavedProjectById(
     const reqId = row.requirement_id
       ? (reqUuidToSourceId.get(row.requirement_id as string) ?? "manual")
       : "manual";
+    const stableQuestionId =
+      (row.stable_question_id as string | null) ?? (row.id as string);
     return {
-      id: row.id as string,
+      id: stableQuestionId,
+      stableQuestionId,
       requirementId: sourceType === "manual" ? "manual" : reqId,
       question: row.question as string,
       priority: row.priority as ClarificationPriority,
@@ -231,6 +242,10 @@ export async function getSavedProjectById(
   return {
     id: project.id as string,
     title: project.title as string,
+    scopeRevision:
+      typeof project.scope_revision === "number"
+        ? project.scope_revision
+        : undefined,
     createdAt: project.created_at as string,
     updatedAt: project.updated_at as string,
     session: {

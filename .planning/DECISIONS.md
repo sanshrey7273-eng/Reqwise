@@ -64,3 +64,40 @@
 | DEC-023 | Normalize server/client date formatting with `formatUtcDateLabel` (`timeZone: "UTC"`) and explicit `"en-US"` number formatting | Eliminates React `#418` hydration mismatches between UTC Vercel/Node SSR and non-UTC client browsers (e.g., IST) without suppressing hydration warnings. | Active |
 | DEC-024 | Add anti-enumerating `auth-errors.ts` mappers + `supabase.auth.resend({ type: "signup" })` UX without bypassing email confirmation | Gives unverified users a recovery path once Custom SMTP + `{{ .TokenHash }}` templates are configured while preventing account-existence leaks (`email_not_confirmed`, rate limits). | Active |
 | DEC-025 | Replace immediate `GET /auth/confirm` `verifyOtp()` with a two-step confirmation screen (`src/app/auth/confirm/page.tsx`) + explicit same-origin `POST /auth/confirm/verify` Route Handler | Prevents email security scanners and link prefetchers (`GET`/`HEAD`) from consuming single-use `token_hash` values before human click, preserves `no-store` caching via `src/proxy.ts`, and verifies origin/method (`403` cross-origin / `405` `GET`). | Active |
+
+## Phase 10 — Round 3 Baseline Audit & Architecture Planning
+
+| ID | Decision | Rationale | Status |
+|----|----------|-----------|--------|
+| DEC-026 | Anchor Round 3 scope strictly to Page 7 of submitted `reqwise-Round-2.pdf` (`R3-01` Clarification Engine, `R3-02` Multi-Message Contradiction Detection, `R3-03` Explainable Readiness + Markdown/PDF Client Export) | Ensures alignment with official Round 2 judge commitments while keeping non-committed `.xlsx` import and unrelated features out of scope. | Active |
+| DEC-027 | Preserve immutable `projects.original_request` / `original_analysis` trigger (`protect_project_immutables`) and introduce additive `client_messages` + `requirement_evidence_refs` + `provenance_type` | Guarantees zero mutation of initial client text while cleanly supporting multi-message evidence offsets and clarification-answer requirement promotions without breaking Round 2 projects. | Active |
+| DEC-028 | Snapshot question text & `stable_question_id` inside `clarification_session_questions` rather than relying solely on transient `clarification_questions.id` UUIDs | Current `save_project_analysis` deletes/re-inserts `clarification_questions` on update; snapshotting prevents brief/deliverable edits from invalidating active shareable client Q&A links. | Active |
+| DEC-029 | Use SHA-256 hashed 256-bit share tokens + strict least-privilege server Route Handlers (via `SUPABASE_SECRET_KEY` scoped strictly to minimal Q&A projections) for anonymous client links | Avoids exposing full project workspaces, `original_analysis`, brief drafts, or owner identity to anonymous token holders, while enforcing expiry, revocation, and duplicate submission protection. | Active |
+
+## Phase 11.1 — Clarification Engine Database Foundation
+
+| ID | Decision | Rationale | Status |
+|----|----------|-----------|--------|
+| DEC-030 | Enforce `SELECT`-only owner RLS (zero direct `INSERT`/`UPDATE`/`DELETE` policies for `authenticated`, zero privileges for `anon`) on clarification tables + route mutations through `SECURITY DEFINER` RPCs (`auth.uid()` ownership checks, `submit_clarification_answers` restricted to `service_role` only) | Prevents authenticated project owners from bypassing token expiry/revocation, rewriting submitted answers, forging submissions, or auto-approving proposals via direct `/rest/v1/` writes while tolerating Postgres advisor lint `0029` intentionally with `SET search_path = public`. | Active |
+| DEC-031 | Use `fk_requirements_source_answer_project` (`ON DELETE NO ACTION DEFERRABLE INITIALLY DEFERRED`) and nullable `ON DELETE SET NULL (source_question_id)` trigger-safe immutability | Allows `DELETE FROM projects` to cascade cleanly across answer-derived requirements and submitted answers without constraint deadlocks while still rejecting standalone answer deletion or snapshot tampering. | Active |
+
+## Phase 11.2 — Secure Clarification Link Generation
+
+| ID | Decision | Rationale | Status |
+|----|----------|-----------|--------|
+| DEC-032 | Guard `projects.scope_revision` and `requirements` provenance/`approved_at`/`status` via trigger check requiring `set_config('reqwise.trusted_mutation', '1', true)` inside transactional RPCs | Prevents authenticated owners from manipulating `scope_revision` or forging `clarification_answer` provenance via direct PostgREST REST writes while preserving `renameUserProject` (`UPDATE title`) and `SECURITY INVOKER` `save_project_analysis`. | Active |
+| DEC-033 | Override `Referrer-Policy: no-referrer` + `Cache-Control: private, no-store` in `next.config.ts` for `/api/projects/:id/clarifications/*`, `/workspace/*`, and `/clarify/*` | Next.js `headers()` config overwrote per-route `Referrer-Policy` headers; route-scoped edge headers prevent token leakage via `Referer` while keeping `strict-origin-when-cross-origin` on marketing/public routes. | Active |
+
+## Phase 11.3 — Public Client Clarification Q&A Portal
+
+| ID | Decision | Rationale | Status |
+|----|----------|-----------|--------|
+| DEC-034 | Restrict `GET`/`HEAD /api/clarify/[token]` to a dedicated `service_role` lookup scoped exclusively by SHA-256 `token_hash` returning an allowlisted DTO (`projectTitle`, `clientLabel`, `expiresAt`, snapshotted `questions` on `active` only; `404 INVALID_CLARIFICATION_LINK` identically for malformed/unknown tokens) | Keeps `anon` completely blocked from direct DB access (`0` RLS policies), prevents token/status enumeration, hides private project internals/reasons/answers on error or non-active states, and leaves `GET`/`HEAD` strictly read-only against email/chat link scanners. | Active |
+| DEC-035 | Enforce `2,000`-char client response bound and explicit `questionnaireReady` vs `submissionReady: false` boundary in Phase 11.3 | Prevents premature or fake answer persistence before Phase 11.4 `POST /api/clarify/[token]` submission RPC wiring, avoids `localStorage` leaks, and validates inputs verbatim without modifying client wording. | Superseded in 11.4 (`submissionReady: true`) |
+
+## Phase 11.4–11.7 — Answer Submission, AI Reclassification, Batch Review & Major-Phase Verification
+
+| ID | Decision | Rationale | Status |
+|----|----------|-----------|--------|
+| DEC-036 | Stage answer-derived changes strictly as `pending` rows via `create_requirement_change_proposals` (requiring exact `position(evidenceQuote in answer_text) > 0` + semantic check + `<UNTRUSTED_CLIENT_ANSWER>` prompt isolation) and apply approved batches via `review_requirement_change_proposals_batch` (`reqwise.allow_proposal_rebase` re-basing only non-conflicting sibling pending proposals on the same baseline revision) | Guarantees human-in-the-loop approval before scope mutation, keeps `Needs Discussion`/`Not Applicable` & exclusion conflicts conservative, avoids spurious invalidation of independent proposals in the same session, and blocks stale/conflicting concurrent writes (`409 STALE_PROPOSAL` / `CONFLICTING_PROPOSALS`). | Active |
+| DEC-037 | Execute sub-phases continuously within each major Round 3 phase with lightweight `tsc`/`eslint` checks and run the full unit/E2E/live verification gate once at major-phase completion | Cuts repeated build/E2E overhead and preserves free-tier Gemini quota while enforcing full end-to-end verification before approving the next major phase. | Active |
