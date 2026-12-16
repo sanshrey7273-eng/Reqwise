@@ -102,11 +102,71 @@ test.describe("Phase 4 public UI, guided flow & responsive checks", () => {
     }
   });
 
+  test("hackathon page and global 600ms navigation loader work cleanly", async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+    page.on("console", (msg) => {
+      if (msg.type() === "error") {
+        errors.push(msg.text());
+      }
+    });
+
+    await page.goto("/");
+    const navStartedAt = Date.now();
+    await page.getByRole("link", { name: "Hackathon" }).first().click();
+
+    const loader = page.getByTestId("reqwise-navigation-loader");
+    await expect(loader).toBeVisible({ timeout: 500 });
+
+    await expect(page).toHaveURL(/\/hackathon/, { timeout: 15_000 });
+    await expect(
+      page.getByRole("heading", { level: 1 })
+    ).toContainText("Turn messy chats into clear project plans.");
+
+    await expect(loader).not.toBeVisible({ timeout: 3000 });
+    expect(Date.now() - navStartedAt).toBeGreaterThanOrEqual(500);
+
+    // Verify below-the-fold sections appear smoothly when scrolled into view
+    const round1Heading = page.getByText("Round 1: Our Original Idea & Strict Rules");
+    await round1Heading.scrollIntoViewIfNeeded();
+    await expect(round1Heading).toBeVisible();
+
+    const round2Heading = page.getByText("Round 2: What We Actually Built & Shipped");
+    await round2Heading.scrollIntoViewIfNeeded();
+    await expect(round2Heading).toBeVisible();
+
+    for (const label of [
+      "PROMISE 01: Advanced Requirement Verification",
+      "PROMISE 02: Collaborative Project Review and Approval",
+      "PROMISE 03: Smart Project Progress Tracking",
+      "Samyak Gedam",
+    ]) {
+      const target = page.getByText(label);
+      await target.scrollIntoViewIfNeeded();
+      await expect(target).toBeVisible();
+    }
+
+    // Verify browser back navigation also clears cleanly without hanging loader
+    await page.goBack();
+    await expect(page).toHaveURL(/\/$/, { timeout: 10_000 });
+    await expect(loader).not.toBeVisible({ timeout: 3000 });
+    expect(errors).toEqual([]);
+  });
+
   test("public routes maintain zero horizontal overflow across viewports", async ({
     page,
   }) => {
     test.setTimeout(120_000);
-    const routes = ["/", "/how-to-use", "/privacy", "/workspace/new", "/login"];
+    const routes = [
+      "/",
+      "/hackathon",
+      "/how-to-use",
+      "/privacy",
+      "/workspace/new",
+      "/login",
+    ];
 
     for (const vp of VIEWPORTS) {
       await page.setViewportSize({ width: vp.width, height: vp.height });

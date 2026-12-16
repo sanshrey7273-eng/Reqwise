@@ -4,7 +4,7 @@ import { AnalysisWorkspace } from "@/components/workspace/analysis-workspace";
 import { getVerifiedServerUser } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
-  title: "Analysis Workspace — Reqwise",
+  title: "Analysis Workspace",
   description:
     "Analyse informal client project requests into verified requirements, editable project briefs, deliverables checklists, and prioritised client questions.",
 };
@@ -41,7 +41,7 @@ export default function NewWorkspacePage({ searchParams }: NewWorkspacePageProps
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#080909] text-xs text-[#A1A1AA]">
+        <div className="flex min-h-screen items-center justify-center bg-transparent text-xs text-[#9AA69F]">
           Loading workspace...
         </div>
       }

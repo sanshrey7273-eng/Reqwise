@@ -1,15 +1,43 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import {
+  Changa_One,
+  Inter,
+  JetBrains_Mono,
+  Libre_Baskerville,
+} from "next/font/google";
+import { GlobalBackground } from "@/components/layout/global-background";
+import { GlobalPageTransition } from "@/components/layout/global-page-transition";
+import { NavigationLoader } from "@/components/layout/navigation-loader";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const changaOne = Changa_One({
+  variable: "--font-changa-one",
   subsets: ["latin"],
+  weight: "400",
+  style: "normal",
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const libreBaskerville = Libre_Baskerville({
+  variable: "--font-libre-baskerville",
   subsets: ["latin"],
+  weight: "variable",
+  style: "normal",
+  display: "swap",
+});
+
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -26,10 +54,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${changaOne.variable} ${libreBaskerville.variable} ${inter.variable} ${jetbrainsMono.variable} h-full bg-[#090B0A] antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[#080909] text-[#F4F4F5] selection:bg-[#16D364]/30 selection:text-[#F4F4F5]">
-        {children}
+      <body className="relative flex min-h-full flex-col bg-transparent font-body text-[#F1F5F2] selection:bg-[#36E6A0] selection:text-[#090B0A]">
+        <GlobalBackground />
+        <Suspense fallback={null}>
+          <NavigationLoader />
+        </Suspense>
+        <div className="relative z-10 flex min-h-full flex-1 flex-col">
+          <Suspense fallback={children}>
+            <GlobalPageTransition>{children}</GlobalPageTransition>
+          </Suspense>
+        </div>
       </body>
     </html>
   );

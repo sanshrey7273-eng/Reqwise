@@ -60,3 +60,40 @@
 | DEP-01 | Phase 7 | Pending |
 | DOC-01 | Phase 8 | Pending |
 | SUB-01 | Phase 9 | Pending |
+
+---
+
+## Milestone 2: Reqwise UI Redesign Requirements (Stitch Design System)
+
+**Source of Truth:** `design.zip` (`stitch_reqwise_workspace_platform_redesign/reqwise_design_system.md` & page HTMLs).
+
+- [x] **REDESIGN-01 (Phase R1):** Implement Stitch design tokens (`#080909`..`#1B1E1C`, `#16D364`, `#075C32`, `#12B956`, `#F5B942`, `#EF6464`, light editorial surfaces), typography (`Manrope`, `Inter`, `JetBrains Mono`), spacing/radii, reusable UI primitives (`Button`, `Input`, `Card`, `Badge`, `Alert`, `Dialog`, `Tabs`, `Motion`), updated `ReqwiseLogo`, and shared authenticated `AppShell`.
+- [x] **REDESIGN-02 (Phase R2):** Redesign public pages (`/`, `/how-to-use`, `/privacy`) with a consistent dark obsidian & emerald editorial theme (`#080909`..`#1B1E1C`, `#16D364`) while keeping CSP compliance, honest disclosures, and E2E selectors intact.
+- [ ] **REDESIGN-03 (Phase R3):** Redesign `/login`, `/signup`, `/forgot-password`, `/reset-password` via `AuthFormShell` while preserving 4 routes, Supabase Auth flows, `window.location.assign`, and `"Continue as Guest"`.
+- [ ] **REDESIGN-04 (Phase R4):** Unify `/dashboard` and `/settings` under `AppShell` with real Supabase-derived metrics/activity and mobile drawer parity (zero fake controls).
+- [ ] **REDESIGN-05 (Phase R5):** Redesign `/workspace/new` and `/workspace/[id]` split-pane evidence workspace while preserving exact character offsets, `AnalysisResult`/`SaveProjectRequest`/`ExcelExportPayload` contracts, and all ARIA/E2E attributes.
+- [ ] **REDESIGN-06 (Phase R6):** Implement Motion timing system (`120ms`/`220ms`/`450ms`), `prefers-reduced-motion` compliance, `not-found.tsx`/`error.tsx`, and `320px–1920px` responsive polish.
+- [ ] **REDESIGN-07 (Phase R7):** Complete full Gravitas regression verification (`typecheck`, `lint`, `test`, `build`, `test:e2e`, live browser & CSP verification).
+
+### Redesign Traceability
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| REDESIGN-01 | Phase R1 | Complete |
+| REDESIGN-02 | Phase R2 | Complete |
+| REDESIGN-03 | Phase R3 | Pending |
+| REDESIGN-04 | Phase R4 | Pending |
+| REDESIGN-05 | Phase R5 | Pending |
+| REDESIGN-06 | Phase R6 | Pending |
+| REDESIGN-07 | Phase R7 | Complete |
+
+---
+
+## Milestone 3: Premium SaaS Transformation Requirements (E1–E6)
+
+- [x] **ELEV-01 (Phase E1):** Establish `Space Grotesk` + `Manrope` + `Inter` + `JetBrains Mono` typography and Midnight Obsidian / Deep Forest / Electric Jade / Graphite / Muted Champagne palette across [globals.css](file:///Users/samyakvikasgedam/My%20Files/COLLEGE/Hackathon%20Dev/Code%20Encoders/Reqwise/src/app/globals.css), 6-layer `GlobalBackground`, animated `ReqwiseLogo`, upgraded `Button` system (`compact`/`outline`/`magnetic` desktop support), and scroll-parallax `motion-primitives`.
+- [x] **ELEV-02 (Phase E2):** Expand `/` with high-density product-grounded modules (Classification Anatomy, `.xlsx` Clarification Loop, Role Scenarios, FAQ), scroll-reactive `SiteHeader`, and animated walkthrough choreography on `/how-to-use` & `/privacy`.
+- [x] **ELEV-03 (Phase E3):** Synchronize `/login`, `/signup`, `/forgot-password`, `/reset-password` via `AuthFormShell`, unified UI primitives, and entrance motion.
+- [x] **ELEV-04 (Phase E4):** Migrate `/dashboard` and `/settings` onto unified `AppShell`, add real-data Scope Distribution, Recent Activity feed, Status filters, Quick Actions, and Account Security Overview.
+- [x] **ELEV-05 (Phase E5):** Upgrade `/workspace/new` and `/workspace/[id]` with unified buttons, animated requirement/deliverable/tab/highlight interactions, and intact evidence offset invariants.
+- [x] **ELEV-06 (Phase E6):** Add `not-found.tsx` / `error.tsx`, validate `prefers-reduced-motion` and `320px–1920px` responsiveness, and pass all automated + live browser visual verification gates.

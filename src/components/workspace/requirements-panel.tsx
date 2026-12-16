@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { Ban, Check, Copy, MapPin } from "lucide-react";
+import { motion, MotionConfig } from "motion/react";
+import { cn } from "@/lib/utils";
 import type { Requirement, RequirementStatus } from "@/types/analysis";
 
 type FilterValue = "all" | RequirementStatus;
@@ -16,32 +18,27 @@ interface RequirementsPanelProps {
 
 const STATUS_BADGE: Record<
   RequirementStatus,
-  { label: string; className: string }
+  { label: string; className: string; dot: string; cardBg: string }
 > = {
   confirmed: {
     label: "Confirmed",
-    className: "border-[#16D364]/40 bg-[#16D364]/15 text-[#16D364]",
+    className: "bg-[#0A291C] text-[#C9FFE6]",
+    dot: "bg-[#36E6A0]",
+    cardBg: "bg-gradient-to-br from-[#0F1B16]/90 to-[#090D0B]/92",
   },
   unclear: {
     label: "Unclear",
-    className: "border-[#F5B942]/40 bg-[#F5B942]/15 text-[#F5B942]",
+    className: "bg-[#2B1F06] text-[#FFE2A3]",
+    dot: "bg-[#F5B942]",
+    cardBg: "bg-gradient-to-br from-[#19150A]/90 to-[#0B0A08]/92",
   },
   missing: {
     label: "Missing",
-    className: "border-[#EF6464]/40 bg-[#EF6464]/15 text-[#EF6464]",
+    className: "bg-[#311010] text-[#FFDAD6]",
+    dot: "bg-[#EF6464]",
+    cardBg: "bg-gradient-to-br from-[#180D0E]/90 to-[#0B0909]/92",
   },
 };
-
-function formatVerificationLabel(req: Requirement): string {
-  if (req.status === "missing") return "No source evidence (omitted)";
-  if (req.verificationStatus === "verified") {
-    return "Source matched (verify meaning)";
-  }
-  if (req.verificationStatus === "flagged") {
-    return "Flagged for human review";
-  }
-  return "Rejected";
-}
 
 function formatCategoryLabel(category: Requirement["category"]): string {
   return category.replace(/_/g, " ");
@@ -76,150 +73,172 @@ export function RequirementsPanel({
   ];
 
   return (
-    <div className="space-y-4">
-      <div
-        role="group"
-        aria-label="Filter requirements by status"
-        className="flex flex-wrap gap-2"
-      >
-        {filterButtons.map((btn) => {
-          const active = filter === btn.value;
-          return (
-            <button
-              key={btn.value}
-              type="button"
-              onClick={() => setFilter(btn.value)}
-              aria-pressed={active}
-              className={`min-h-[34px] rounded-lg border px-3 py-1 text-xs font-medium transition-colors ${
-                active
-                  ? "border-[#16D364] bg-[#075C32]/50 text-[#F4F4F5]"
-                  : "border-[#272B29] bg-[#141616] text-[#A1A1AA] hover:text-[#F4F4F5]"
-              }`}
-            >
-              {btn.label}
-            </button>
-          );
-        })}
-      </div>
-
-      {visibleRequirements.length === 0 ? (
-        <p className="rounded-lg border border-[#272B29] bg-[#141616] p-4 text-xs text-[#A1A1AA]">
-          No requirements match the selected filter.
-        </p>
-      ) : (
-        <ul className="space-y-3">
-          {visibleRequirements.map((req) => {
-            const badge = STATUS_BADGE[req.status];
-            const isSelected = selectedRequirementId === req.id;
-            const isExclusion = req.category === "exclusions";
-            const isQuoteCopied = copiedKey === `quote-${req.id}`;
-
+    <MotionConfig reducedMotion="user">
+      <div className="space-y-3.5">
+        <div
+          role="group"
+          aria-label="Filter requirements by status"
+          className="inline-flex flex-wrap gap-1.5 rounded-[20px] bg-[#070B09]/85 p-1 sm:rounded-full"
+        >
+          {filterButtons.map((btn) => {
+            const active = filter === btn.value;
             return (
-              <li
-                key={req.id}
-                className={`rounded-xl border p-4 transition-colors ${
-                  isSelected
-                    ? "border-[#16D364] bg-[#1B1E1C]"
-                    : "border-[#272B29] bg-[#141616]"
-                }`}
+              <button
+                key={btn.value}
+                type="button"
+                onClick={() => setFilter(btn.value)}
+                aria-pressed={active}
+                className={cn(
+                  "cursor-pointer rounded-full px-3.5 py-1 text-xs font-medium transition-all duration-150",
+                  active
+                    ? "bg-[#10221A] text-[#36E6A0] shadow-[inset_0_0_0_1px_rgba(54,230,160,0.45)]"
+                    : "text-[#9AA69F] hover:text-[#F1F5F2]"
+                )}
               >
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span
-                        className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-semibold ${badge.className}`}
-                      >
-                        {badge.label}
-                      </span>
-                      <span className="rounded-md border border-[#272B29] bg-[#0E1010] px-2 py-0.5 text-[11px] text-[#A1A1AA] capitalize">
-                        {formatCategoryLabel(req.category)}
-                      </span>
+                {btn.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {visibleRequirements.length === 0 ? (
+          <p className="rounded-[22px] bg-[#101614]/85 p-4 text-xs text-[#9AA69F]">
+            No requirements match the selected filter.
+          </p>
+        ) : (
+          /* Compact 2-column Bento Grid — eliminates tall single-column scrolling */
+          <ul className="grid grid-cols-1 gap-3 xl:grid-cols-2">
+            {visibleRequirements.map((req, idx) => {
+              const badge = STATUS_BADGE[req.status];
+              const isSelected = selectedRequirementId === req.id;
+              const isExclusion = req.category === "exclusions";
+              const isQuoteCopied = copiedKey === `quote-${req.id}`;
+              const reqCode = `REQ-${String(idx + 1).padStart(2, "0")}`;
+
+              return (
+                <motion.li
+                  key={req.id}
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{
+                    duration: 0.16,
+                    delay: Math.min(idx * 0.02, 0.14),
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  className={cn(
+                    "flex flex-col justify-between rounded-[22px] p-4 transition-all duration-150",
+                    badge.cardBg,
+                    isSelected
+                      ? "ring-1 ring-[#36E6A0]/70 shadow-[0_14px_34px_-18px_rgba(54,230,160,0.45)]"
+                      : "hover:-translate-y-0.5 hover:ring-1 hover:ring-white/[0.15]"
+                  )}
+                >
+                  <div>
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="font-mono text-[10px] font-semibold text-[#D5C6A1]">
+                          {reqCode}
+                        </span>
+                        <span
+                          className={cn(
+                            "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-semibold",
+                            badge.className
+                          )}
+                        >
+                          <span
+                            aria-hidden="true"
+                            className={cn("h-1.5 w-1.5 rounded-full", badge.dot)}
+                          />
+                          {badge.label}
+                        </span>
+                        <span className="rounded-full bg-white/[0.05] px-2 py-0.5 text-[10.5px] text-[#9AA69F] capitalize">
+                          {formatCategoryLabel(req.category)}
+                        </span>
+                      </div>
+
                       {isExclusion && (
-                        <span className="inline-flex items-center gap-1 rounded-md border border-[#EF6464]/40 bg-[#EF6464]/10 px-2 py-0.5 text-[11px] font-medium text-[#EF6464]">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#311010]/85 px-2 py-0.5 text-[10.5px] font-medium text-[#FFDAD6]">
                           <Ban className="h-3 w-3" aria-hidden="true" />
                           Explicit Exclusion
                         </span>
                       )}
                     </div>
-                    <h3 className="text-sm font-semibold text-[#F4F4F5]">
+
+                    <h3 className="mt-2 font-editorial text-[15px] font-bold leading-snug text-[#F1F5F2]">
                       {req.title}
                     </h3>
+
+                    <p className="mt-1 text-xs leading-[1.55] text-[#B8C4BE]">
+                      {req.description}
+                    </p>
+
+                    <p className="mt-1.5 text-[11.5px] leading-[1.5] text-[#84928B]">
+                      {req.explanation}
+                    </p>
                   </div>
 
-                  <span className="text-[11px] text-[#71717A]">
-                    {formatVerificationLabel(req)}
-                  </span>
-                </div>
-
-                <p className="mt-2 text-xs leading-relaxed text-[#A1A1AA]">
-                  {req.description}
-                </p>
-
-                <p className="mt-2 text-xs leading-relaxed text-[#71717A]">
-                  <strong className="font-medium text-[#A1A1AA]">
-                    {req.status === "unclear"
-                      ? "Why clarification is required:"
-                      : "Analysis note:"}
-                  </strong>{" "}
-                  {req.explanation}
-                </p>
-
-                {req.status === "missing" || !req.evidenceQuote ? (
-                  <p className="mt-3 rounded-lg border border-dashed border-[#272B29] bg-[#0E1010] px-3 py-2 text-xs text-[#71717A]">
-                    Not specified in the original request.
-                  </p>
-                ) : (
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#272B29] bg-[#0E1010] p-2.5">
-                    <button
-                      type="button"
-                      onClick={() => onSelectEvidence(req.id)}
-                      className="inline-flex min-w-0 flex-1 items-start gap-2 text-left text-xs text-[#F4F4F5] hover:text-[#16D364] focus-visible:outline-2 focus-visible:outline-[#16D364]"
-                    >
-                      <MapPin
-                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#16D364]"
-                        aria-hidden="true"
-                      />
-                      <span className="min-w-0 break-words">
-                        &ldquo;{req.evidenceQuote}&rdquo;
-                        {req.evidenceStart !== null &&
-                        req.evidenceEnd !== null ? (
-                          <span className="ml-1.5 font-mono text-[11px] text-[#71717A]">
-                            ({req.evidenceStart}–{req.evidenceEnd})
-                          </span>
-                        ) : null}
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onCopyQuote(req.id, req.evidenceQuote ?? "")
-                      }
-                      aria-label={`Copy evidence quote for ${req.title}`}
-                      className="inline-flex min-h-[30px] shrink-0 items-center gap-1 rounded-md border border-[#272B29] bg-[#141616] px-2.5 py-1 text-[11px] font-medium text-[#A1A1AA] transition-colors hover:text-[#F4F4F5]"
-                    >
-                      {isQuoteCopied ? (
-                        <>
-                          <Check
-                            className="h-3 w-3 text-[#16D364]"
+                  {/* Seamless Inline Quote Row (No nested box inside card) */}
+                  <div className="mt-3 border-t border-white/[0.06] pt-2.5">
+                    {req.status === "missing" || !req.evidenceQuote ? (
+                      <p className="font-mono text-[11px] text-[#E6A3A3]">
+                        Not specified in the original request.
+                      </p>
+                    ) : (
+                      <div className="flex items-center justify-between gap-2">
+                        <button
+                          type="button"
+                          onClick={() => onSelectEvidence(req.id)}
+                          className="inline-flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 text-left text-xs text-[#E4EDE8] transition-colors hover:text-[#36E6A0] focus-visible:outline-2 focus-visible:outline-[#36E6A0]"
+                        >
+                          <MapPin
+                            className="h-3.5 w-3.5 shrink-0 text-[#36E6A0]"
                             aria-hidden="true"
                           />
-                          Copied
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="h-3 w-3" aria-hidden="true" />
-                          Copy Quote
-                        </>
-                      )}
-                    </button>
+                          <span className="truncate">
+                            &ldquo;{req.evidenceQuote}&rdquo;
+                          </span>
+                          {req.evidenceStart !== null &&
+                          req.evidenceEnd !== null ? (
+                            <span className="shrink-0 font-mono text-[10.5px] text-[#D5C6A1]">
+                              ({req.evidenceStart}–{req.evidenceEnd})
+                            </span>
+                          ) : null}
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onCopyQuote(req.id, req.evidenceQuote ?? "")
+                          }
+                          aria-label={`Copy evidence quote for ${req.title}`}
+                          className={cn(
+                            "inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors",
+                            isQuoteCopied
+                              ? "bg-[#10221A] text-[#36E6A0]"
+                              : "bg-white/[0.06] text-[#B6C2BC] hover:bg-white/[0.12] hover:text-[#F1F5F2]"
+                          )}
+                        >
+                          {isQuoteCopied ? (
+                            <>
+                              <Check className="h-3 w-3" aria-hidden="true" />
+                              Copied
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="h-3 w-3" aria-hidden="true" />
+                              Copy Quote
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    )}
                   </div>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </div>
+                </motion.li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+    </MotionConfig>
   );
 }

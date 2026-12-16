@@ -37,10 +37,10 @@ type Settings = {
 
 const THEMES: Record<'dark' | 'light', Palette> = {
   dark: {
-    surface: '#141616',
-    border: '#272B29',
-    shadow: '0 24px 48px -24px rgba(0, 0, 0, 0.7)',
-    light: '#16D364',
+    surface: 'rgba(13, 18, 16, 0.88)',
+    border: 'rgba(241, 245, 242, 0.09)',
+    shadow: '0 1px 0 rgba(241, 245, 242, 0.04) inset, 0 20px 48px -24px rgba(0, 0, 0, 0.78)',
+    light: '#36E6A0',
     fill: 1,
     edge: 1
   },
@@ -78,7 +78,7 @@ const falloff = (color: string, softness: number) => {
 };
 
 const CARD =
-  'relative isolate overflow-hidden rounded-2xl p-6 [background-color:var(--spotlight-card-surface)] [box-shadow:var(--spotlight-card-shadow)]';
+  'relative isolate overflow-hidden rounded-[14px] p-6 backdrop-blur-md [background-color:var(--spotlight-card-surface)] [box-shadow:var(--spotlight-card-shadow)]';
 
 const SpotlightCard = ({
   children,

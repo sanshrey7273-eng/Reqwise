@@ -13,6 +13,15 @@ import {
 } from "lucide-react";
 import { LogoutButton } from "@/components/auth/logout-button";
 import { ReqwiseLogo } from "@/components/brand/reqwise-logo";
+import { dispatchNavigationStart } from "@/components/layout/navigation-loader";
+import ScrollReveal from "@/components/react-bits/ScrollReveal";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  MotionPageEntrance,
+  MotionTabContent,
+} from "@/components/ui/motion-primitives";
+import { UnderlineTabs, type TabItem } from "@/components/ui/tabs";
 import { BriefEditor } from "@/components/workspace/brief-editor";
 import { ClientQuestions } from "@/components/workspace/client-questions";
 import { DeliverablesChecklist } from "@/components/workspace/deliverables-checklist";
@@ -21,9 +30,9 @@ import { RequestInput } from "@/components/workspace/request-input";
 import { RequirementSummary } from "@/components/workspace/requirement-summary";
 import { RequirementsPanel } from "@/components/workspace/requirements-panel";
 import type { SampleProjectRequest } from "@/components/workspace/sample-requests";
+import { SourceSidebarInsights } from "@/components/workspace/source-sidebar-insights";
 import { WorkspaceActions } from "@/components/workspace/workspace-actions";
 import { WorkspaceGuide } from "@/components/workspace/workspace-guide";
-import { ILLUSTRATIVE_EXAMPLE_REQUEST } from "@/lib/workspace/illustrative-sample";
 import {
   formatBriefForCopy,
   formatChecklistForCopy,
@@ -34,6 +43,7 @@ import {
 import { analyzeClientRequestViaApi } from "@/lib/workspace/api-client";
 import { copyTextToClipboard } from "@/lib/workspace/clipboard";
 import { exportWorkspaceToExcel } from "@/lib/workspace/export-excel-client";
+import { ILLUSTRATIVE_EXAMPLE_REQUEST } from "@/lib/workspace/illustrative-sample";
 import { saveProjectViaApi } from "@/lib/workspace/project-api";
 import type {
   AnalysisResult,
@@ -43,7 +53,6 @@ import type {
 import type {
   BriefFieldKey,
   WorkspaceAnalysisSession,
-  WorkspaceQuestion,
   WorkspaceTab,
 } from "@/types/workspace";
 
@@ -84,13 +93,6 @@ function createSessionFromResult(
     })),
   };
 }
-
-const TABS: Array<{ id: WorkspaceTab; label: string }> = [
-  { id: "requirements", label: "Requirements" },
-  { id: "brief", label: "Project Brief" },
-  { id: "deliverables", label: "Deliverables" },
-  { id: "questions", label: "Client Questions" },
-];
 
 interface AnalysisWorkspaceProps {
   mode?: "new" | "saved";
@@ -154,7 +156,9 @@ export function AnalysisWorkspace({
     string | null
   >(null);
   const [isGuideOpen, setIsGuideOpen] = useState(mode === "new");
-  const [isInputExpanded, setIsInputExpanded] = useState(mode === "new" && !initialSession);
+  const [isInputExpanded, setIsInputExpanded] = useState(
+    mode === "new" && !initialSession
+  );
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [clipboardFallback, setClipboardFallback] = useState<{
     label: string;
@@ -277,6 +281,7 @@ export function AnalysisWorkspace({
 
   async function handleSaveProject() {
     if (!session || !isAuthenticated || saveInFlightRef.current) return;
+
     saveInFlightRef.current = true;
     setIsSaving(true);
     setSaveErrorMessage(null);
@@ -312,6 +317,7 @@ export function AnalysisWorkspace({
       );
 
       if (isFirstSave && mode === "new") {
+        dispatchNavigationStart();
         router.push(`/workspace/${res.projectId}`);
       }
       router.refresh();
@@ -425,6 +431,7 @@ export function AnalysisWorkspace({
             title,
             isCompleted: false,
             source: "manual",
+            isEdited: false,
           },
         ],
       };
@@ -475,17 +482,20 @@ export function AnalysisWorkspace({
     setDirtySinceSave(true);
     setSession((prev) => {
       if (!prev) return prev;
-      const newQuestion: WorkspaceQuestion = {
-        id: `manual-q-${Date.now()}`,
-        requirementId: "manual",
-        question,
-        priority,
-        reason: "Added manually during requirement review.",
-        source: "manual",
-      };
       return {
         ...prev,
-        questions: [...prev.questions, newQuestion],
+        questions: [
+          ...prev.questions,
+          {
+            id: `manual-q-${Date.now()}`,
+            requirementId: "manual",
+            question,
+            priority,
+            reason: "Added manually by engineer/reviewer.",
+            source: "manual",
+            isEdited: false,
+          },
+        ],
       };
     });
   }
@@ -505,60 +515,120 @@ export function AnalysisWorkspace({
     (mode === "saved" ? savedTitle : session?.originalResult.projectTitle) ||
     "Untitled Project";
 
+  const workspaceTabs: Array<TabItem<WorkspaceTab>> = session
+    ? [
+        {
+          id: "requirements",
+          label: "Requirements",
+          count: session.originalResult.requirements.length,
+        },
+        { id: "brief", label: "Project Brief" },
+        {
+          id: "deliverables",
+          label: "Deliverables",
+          count: session.deliverables.length,
+        },
+        {
+          id: "questions",
+          label: "Client Questions",
+          count: session.questions.length,
+          countVariant: "unclear",
+        },
+      ]
+    : [];
+
   return (
-    <div className="min-h-screen bg-[#080909] text-[#F4F4F5]">
-      <header className="border-b border-[#272B29] bg-[#0E1010]/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+    <div className="min-h-screen bg-transparent text-[#F1F5F2]">
+      <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#080B0A]/86 backdrop-blur-xl">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#36E6A0]/35 to-transparent"
+        />
+        <div className="reqwise-container flex flex-wrap items-center justify-between gap-3 py-3">
           <div className="flex items-center gap-3">
-            <ReqwiseLogo href={isAuthenticated ? "/dashboard" : "/"} size="sm" />
-            <span className="rounded-full border border-[#272B29] bg-[#141616] px-2.5 py-0.5 text-[11px] font-medium text-[#A1A1AA]">
-              {mode === "saved" ? "Saved Workspace" : "Analysis Workspace"}
+            <ReqwiseLogo
+              href="/"
+              size="sm"
+              showUnderline
+            />
+            <span className="rounded-full border border-[#D5C6A1]/30 bg-[#D5C6A1]/10 px-3 py-0.5 font-sans text-[10.5px] font-semibold tracking-[0.06em] text-[#D5C6A1]">
+              {mode === "saved" ? "SAVED WORKSPACE" : "ANALYSIS WORKSPACE"}
             </span>
           </div>
 
           <nav className="flex flex-wrap items-center gap-2">
             <Link
               href="/how-to-use"
-              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-[#272B29] bg-[#141616] px-3 py-1.5 text-xs font-medium text-[#A1A1AA] transition-colors hover:border-[#16D364]/40 hover:text-[#F4F4F5]"
+              className={buttonVariants({
+                variant: "secondary",
+                size: "compact",
+                className: "rounded-full",
+              })}
             >
-              <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+              <BookOpen className="h-3.5 w-3.5 text-[#D5C6A1]" aria-hidden="true" />
               How to Use
             </Link>
             {isAuthenticated ? (
               <>
                 <Link
                   href="/dashboard"
-                  className="inline-flex min-h-[34px] items-center rounded-full border border-[#272B29] bg-[#141616] px-3.5 py-1.5 text-xs font-medium text-[#F4F4F5] transition-colors hover:border-[#16D364]/50"
+                  className={buttonVariants({
+                    variant: "outline",
+                    size: "compact",
+                    className: "rounded-full",
+                  })}
                 >
                   Dashboard
                 </Link>
                 {mode === "saved" && (
                   <Link
                     href="/workspace/new"
-                    className="inline-flex min-h-[34px] items-center rounded-full border border-[#272B29] bg-[#141616] px-3.5 py-1.5 text-xs font-medium text-[#A1A1AA] transition-colors hover:text-[#F4F4F5]"
+                    className={buttonVariants({
+                      variant: "ghost",
+                      size: "compact",
+                      className: "rounded-full",
+                    })}
                   >
                     New Analysis
                   </Link>
                 )}
                 <Link
                   href="/settings"
-                  className="inline-flex min-h-[34px] items-center rounded-full border border-[#272B29] bg-[#141616] px-3.5 py-1.5 text-xs font-medium text-[#A1A1AA] transition-colors hover:text-[#F4F4F5]"
+                  className={buttonVariants({
+                    variant: "ghost",
+                    size: "compact",
+                    className: "rounded-full",
+                  })}
                 >
                   Settings
                 </Link>
-                <LogoutButton />
+                <LogoutButton
+                  className={buttonVariants({
+                    variant: "outline",
+                    size: "compact",
+                    className: "rounded-full hover:border-[#EF6464]/50",
+                  })}
+                />
               </>
             ) : (
               <>
                 <Link
                   href="/login"
-                  className="inline-flex min-h-[34px] items-center rounded-full border border-[#272B29] bg-[#141616] px-3.5 py-1.5 text-xs font-medium text-[#F4F4F5] transition-colors hover:border-[#16D364]/50"
+                  className={buttonVariants({
+                    variant: "outline",
+                    size: "compact",
+                    className: "rounded-full",
+                  })}
                 >
                   Sign In
                 </Link>
                 <Link
                   href="/signup"
-                  className="inline-flex min-h-[34px] items-center rounded-full bg-[#16D364] px-4 py-1.5 text-xs font-semibold text-[#080909] transition-colors hover:bg-[#12B956]"
+                  className={buttonVariants({
+                    variant: "primary",
+                    size: "compact",
+                    className: "rounded-full",
+                  })}
                 >
                   Sign Up
                 </Link>
@@ -568,197 +638,198 @@ export function AnalysisWorkspace({
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6">
-        {mode === "new" && !session && (
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <h1 className="text-xl font-semibold tracking-tight text-[#F4F4F5] sm:text-2xl">
-                Analyse a Client Request
-              </h1>
-              <p className="mt-1 text-xs leading-relaxed text-[#A1A1AA] sm:text-sm">
-                Paste a raw client message below to separate confirmed facts,
-                vague language, and missing project decisions.
-              </p>
-            </div>
-            {shouldPrepopulateClothing && (
-              <span className="inline-flex items-center gap-1.5 self-start rounded-full border border-[#16D364]/40 bg-[#075C32]/30 px-3 py-1 text-xs font-medium text-[#16D364]">
-                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                Example loaded — click Analyse Request below
-              </span>
-            )}
-          </div>
-        )}
-        <WorkspaceActions
-          mode={mode}
-          isAuthenticated={isAuthenticated}
-          hasSession={Boolean(session)}
-          hasUnsavedEdits={hasUnsavedEdits}
-          isSaving={isSaving}
-          saveStatusMessage={saveStatusMessage}
-          saveErrorMessage={saveErrorMessage}
-          isExporting={isExporting}
-          exportStatusMessage={exportStatusMessage}
-          exportErrorMessage={exportErrorMessage}
-          copiedKey={copiedKey}
-          clipboardFallback={clipboardFallback}
-          onCopyAll={() => {
-            if (!session) return;
-            const formatted = formatCompleteAnalysisForCopy({
-              result: {
-                ...session.originalResult,
-                projectTitle: displayedTitle,
-              },
-              brief: session.briefState.draft,
-              editedBriefFields: session.briefState.editedFields,
-              deliverables: session.deliverables,
-              questions: session.questions,
-            });
-            void runCopy("all", "Complete Analysis", formatted);
-          }}
-          onExportExcel={() => void handleExportExcel()}
-          onNewAnalysis={handleNewAnalysis}
-          onSaveProject={() => void handleSaveProject()}
-          onCloseFallback={() => setClipboardFallback(null)}
-        />
-
-        {mode === "saved" && session && (
-          <div className="rounded-xl border border-[#272B29] bg-[#0E1010] p-4">
-            <label
-              htmlFor="saved-project-title"
-              className="block text-xs font-medium text-[#A1A1AA]"
-            >
-              Saved Project Title
-            </label>
-            <input
-              id="saved-project-title"
-              type="text"
-              maxLength={120}
-              value={savedTitle}
-              onChange={(e) => {
-                setSavedTitle(e.target.value);
-                setDirtySinceSave(true);
-              }}
-              className="mt-1.5 w-full rounded-lg border border-[#272B29] bg-[#141616] px-3.5 py-2 text-sm font-medium text-[#F4F4F5] focus:border-[#16D364] focus:outline-none sm:max-w-md"
-            />
-          </div>
-        )}
-
-        <WorkspaceGuide
-          isOpen={isGuideOpen}
-          onDismiss={() => setIsGuideOpen(false)}
-          onReopen={() => setIsGuideOpen(true)}
-        />
-
-        {mode === "new" &&
-          (session && !isInputExpanded ? (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#272B29] bg-[#0E1010] px-4 py-3">
-              <span className="text-xs text-[#A1A1AA]">
-                Editing input or running another request?
-              </span>
-              <button
-                type="button"
-                onClick={() => setIsInputExpanded(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#272B29] bg-[#141616] px-3 py-1.5 text-xs font-medium text-[#F4F4F5] hover:border-[#16D364]/50"
-              >
-                <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-                Edit Input / Run New Request
-              </button>
-            </div>
-          ) : (
-            <div className="space-y-2">
-              {session && (
-                <div className="flex justify-end">
-                  <button
-                    type="button"
-                    onClick={() => setIsInputExpanded(false)}
-                    className="inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs text-[#A1A1AA] hover:text-[#F4F4F5]"
-                  >
-                    <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
-                    Collapse Input
-                  </button>
+      <main className="reqwise-container space-y-4 py-5">
+        <MotionPageEntrance className="space-y-4">
+          {mode === "new" && !session && (
+            <div className="flex flex-col gap-3 px-1 pt-1 lg:flex-row lg:items-end lg:justify-between">
+              <div className="max-w-2xl">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#10221A]/90 px-3 py-0.5 font-mono text-[10px] font-semibold tracking-[0.06em] text-[#36E6A0]">
+                    <span
+                      aria-hidden="true"
+                      className="h-1.5 w-1.5 rounded-full bg-[#36E6A0]"
+                    />
+                    EVIDENCE WORKSPACE
+                  </span>
+                  {shouldPrepopulateClothing && (
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#10221A] px-3 py-0.5 text-xs font-medium text-[#36E6A0]">
+                      <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                      Example loaded — click Analyse Request below
+                    </span>
+                  )}
                 </div>
-              )}
-              <RequestInput
-                projectTitle={projectTitle}
-                requestText={requestText}
-                isLoading={isLoading}
-                errorMessage={errorMessage}
-                retryAfterSeconds={retryAfterSeconds}
-                hasExistingResult={Boolean(session)}
-                onProjectTitleChange={setProjectTitle}
-                onRequestTextChange={setRequestText}
-                onSelectSample={handleSelectSample}
-                onClear={handleClearInput}
-                onSubmit={() => {
-                  void executeAnalysis();
+
+                <ScrollReveal
+                  as="h1"
+                  mode="enter"
+                  splitBy="words"
+                  effect="fade"
+                  stagger={0.02}
+                  duration={0.32}
+                  baseOpacity={0.25}
+                  baseRotation={0}
+                  enableBlur={false}
+                  containerClassName="mt-2 mb-1.5"
+                  textClassName="font-display text-[32px] font-normal leading-[1.12] tracking-[-0.025em] text-[#F1F5F2] sm:text-[38px]"
+                >
+                  Analyse a Client Request
+                </ScrollReveal>
+                <p className="text-body-sm leading-[1.55] text-[#A2AFA8] sm:text-[14.5px]">
+                  Paste a raw client message below to separate clear facts,
+                  unclear wording, and missing details.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <span className="rounded-full bg-[#10221A]/85 px-3 py-1 font-medium text-[#7CEFC0]">
+                  Quote Verification
+                </span>
+                <span className="rounded-full bg-white/[0.05] px-3 py-1 font-medium text-[#C5D1CA]">
+                  Requirement Breakdown
+                </span>
+                <span className="rounded-full bg-[#19160E]/90 px-3 py-1 font-medium text-[#E5D7B7]">
+                  5-Sheet Excel Export
+                </span>
+              </div>
+            </div>
+          )}
+
+          <WorkspaceActions
+            mode={mode}
+            isAuthenticated={isAuthenticated}
+            hasSession={Boolean(session)}
+            hasUnsavedEdits={hasUnsavedEdits}
+            isSaving={isSaving}
+            saveStatusMessage={saveStatusMessage}
+            saveErrorMessage={saveErrorMessage}
+            isExporting={isExporting}
+            exportStatusMessage={exportStatusMessage}
+            exportErrorMessage={exportErrorMessage}
+            copiedKey={copiedKey}
+            clipboardFallback={clipboardFallback}
+            onCopyAll={() => {
+              if (!session) return;
+              const formatted = formatCompleteAnalysisForCopy({
+                result: {
+                  ...session.originalResult,
+                  projectTitle: displayedTitle,
+                },
+                brief: session.briefState.draft,
+                editedBriefFields: session.briefState.editedFields,
+                deliverables: session.deliverables,
+                questions: session.questions,
+              });
+              void runCopy("all", "Complete Analysis", formatted);
+            }}
+            onExportExcel={() => void handleExportExcel()}
+            onNewAnalysis={handleNewAnalysis}
+            onSaveProject={() => void handleSaveProject()}
+            onCloseFallback={() => setClipboardFallback(null)}
+          />
+
+          {mode === "saved" && session && (
+            <div className="relative overflow-hidden rounded-[28px] border border-white/[0.09] bg-gradient-to-br from-[#0F1714]/94 to-[#080B0A]/96 p-5 backdrop-blur-xl sm:p-6">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#36E6A0]/45 to-transparent"
+              />
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-3">
+                <div>
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#36E6A0]/30 bg-[#10221A] px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.06em] text-[#36E6A0]">
+                    SAVED WORKSPACE
+                  </span>
+                  <h1 className="mt-2 mb-1 font-display text-2xl font-normal leading-[1.14] tracking-[-0.02em] text-[#F1F5F2] sm:text-3xl">
+                    {savedTitle || "Saved Project"}
+                  </h1>
+                </div>
+                <span className="rounded-full border border-[#36E6A0]/25 bg-[#10221A]/85 px-3 py-1 font-mono text-[11px] text-[#36E6A0]">
+                  ACCOUNT SYNCED
+                </span>
+              </div>
+              <label
+                htmlFor="saved-project-title"
+                className="block text-xs font-medium text-[#9AA69F]"
+              >
+                Saved Project Title
+              </label>
+              <Input
+                id="saved-project-title"
+                type="text"
+                maxLength={120}
+                value={savedTitle}
+                onChange={(e) => {
+                  setSavedTitle(e.target.value);
+                  setDirtySinceSave(true);
                 }}
-                onRetry={() => {
-                  void executeAnalysis();
-                }}
+                className="mt-1.5 rounded-xl font-medium sm:max-w-md"
               />
             </div>
-          ))}
+          )}
 
-        {session && (
-          <div className="space-y-4">
-            <div className="flex gap-2 lg:hidden">
-              <button
-                type="button"
-                onClick={() =>
-                  originalPanelRef.current?.scrollIntoView({
-                    behavior: "smooth",
-                  })
-                }
-                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#272B29] bg-[#141616] py-2 text-xs font-medium text-[#F4F4F5]"
-              >
-                <ArrowUp
-                  className="h-3.5 w-3.5 text-[#16D364]"
-                  aria-hidden="true"
-                />
-                Original Request
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  resultsPanelRef.current?.scrollIntoView({
-                    behavior: "smooth",
-                  })
-                }
-                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#272B29] bg-[#141616] py-2 text-xs font-medium text-[#F4F4F5]"
-              >
-                <ArrowDown
-                  className="h-3.5 w-3.5 text-[#16D364]"
-                  aria-hidden="true"
-                />
-                Analysis Results
-              </button>
-            </div>
+          <WorkspaceGuide
+            isOpen={isGuideOpen}
+            onDismiss={() => setIsGuideOpen(false)}
+            onReopen={() => setIsGuideOpen(true)}
+          />
 
-            <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
-              <div
-                ref={originalPanelRef}
-                className="lg:sticky lg:top-4 lg:col-span-5"
-              >
-                <OriginalRequestViewer
-                  originalRequest={session.originalResult.originalRequest}
-                  requirements={session.originalResult.requirements}
-                  selectedRequirementId={selectedRequirementId}
-                  copiedKey={copiedKey}
-                  onSelectRequirement={handleSelectRequirementFromViewer}
-                  onCopyOriginal={() => {
-                    void runCopy(
-                      "original",
-                      "Original Request",
-                      session.originalResult.originalRequest
-                    );
+          {mode === "new" &&
+            (session && !isInputExpanded ? (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-full border border-white/[0.09] bg-[#0B100E]/92 px-5 py-2.5 backdrop-blur-md">
+                <span className="text-xs text-[#9AA69F]">
+                  Need to update the message or test a different request?
+                </span>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="compact"
+                  onClick={() => setIsInputExpanded(true)}
+                  className="rounded-full"
+                >
+                  <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                  Edit Input / Run New Request
+                </Button>
+              </div>
+            ) : (
+              <div className="space-y-2.5">
+                {session && (
+                  <div className="flex justify-end">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="compact"
+                      onClick={() => setIsInputExpanded(false)}
+                      className="rounded-full"
+                    >
+                      <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+                      Collapse Input
+                    </Button>
+                  </div>
+                )}
+                <RequestInput
+                  projectTitle={projectTitle}
+                  requestText={requestText}
+                  isLoading={isLoading}
+                  errorMessage={errorMessage}
+                  retryAfterSeconds={retryAfterSeconds}
+                  hasExistingResult={Boolean(session)}
+                  onProjectTitleChange={setProjectTitle}
+                  onRequestTextChange={setRequestText}
+                  onSelectSample={handleSelectSample}
+                  onClear={handleClearInput}
+                  onSubmit={() => {
+                    void executeAnalysis();
+                  }}
+                  onRetry={() => {
+                    void executeAnalysis();
                   }}
                 />
               </div>
+            ))}
 
-              <div
-                ref={resultsPanelRef}
-                className="space-y-4 rounded-xl border border-[#272B29] bg-[#0E1010] p-4 sm:p-5 lg:col-span-7"
-              >
+          {session && (
+            <div className="space-y-4">
+              {/* Unified Full-Width Results Overview + Tab Bar (Eliminates vertical offset & empty left-column voids) */}
+              <div className="space-y-4 rounded-[26px] bg-[#0B120F]/88 p-5 shadow-[0_20px_50px_-26px_rgba(0,0,0,0.88)] backdrop-blur-xl">
                 <RequirementSummary
                   projectTitle={displayedTitle}
                   projectSummary={session.originalResult.projectSummary}
@@ -766,131 +837,187 @@ export function AnalysisWorkspace({
                   analysisWarnings={session.originalResult.analysisWarnings}
                 />
 
-                <div
-                  role="tablist"
-                  aria-label="Analysis result sections"
-                  className="flex flex-wrap gap-1.5 border-b border-[#272B29] pb-3"
-                >
-                  {TABS.map((tab) => {
-                    const isActive = activeTab === tab.id;
-                    const countLabel =
-                      tab.id === "requirements"
-                        ? session.originalResult.requirements.length
-                        : tab.id === "deliverables"
-                          ? session.deliverables.length
-                          : tab.id === "questions"
-                            ? session.questions.length
-                            : null;
+                <UnderlineTabs
+                  items={workspaceTabs}
+                  activeId={activeTab}
+                  onSelect={setActiveTab}
+                  ariaLabel="Analysis result sections"
+                  idPrefix="tab"
+                  layoutGroupId="workspace-tabs-underline"
+                />
+              </div>
 
-                    return (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        role="tab"
-                        id={`tab-${tab.id}`}
-                        aria-selected={isActive}
-                        aria-controls={`tabpanel-${tab.id}`}
-                        onClick={() => setActiveTab(tab.id)}
-                        className={`min-h-[38px] rounded-lg px-3.5 py-1.5 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16D364] ${
-                          isActive
-                            ? "bg-[#16D364] text-[#080909]"
-                            : "border border-[#272B29] bg-[#141616] text-[#A1A1AA] hover:text-[#F4F4F5]"
-                        }`}
-                      >
-                        {tab.label}
-                        {countLabel !== null ? ` (${countLabel})` : ""}
-                      </button>
-                    );
-                  })}
+              <div className="flex gap-2 lg:hidden">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() =>
+                    originalPanelRef.current?.scrollIntoView({
+                      behavior: "smooth",
+                    })
+                  }
+                  className="flex-1 rounded-full"
+                >
+                  <ArrowUp
+                    className="h-3.5 w-3.5 text-[#36E6A0]"
+                    aria-hidden="true"
+                  />
+                  Original Request
+                </Button>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() =>
+                    resultsPanelRef.current?.scrollIntoView({
+                      behavior: "smooth",
+                    })
+                  }
+                  className="flex-1 rounded-full"
+                >
+                  <ArrowDown
+                    className="h-3.5 w-3.5 text-[#36E6A0]"
+                    aria-hidden="true"
+                  />
+                  Analysis Results
+                </Button>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start">
+                <div
+                  ref={originalPanelRef}
+                  className="space-y-3.5 lg:sticky lg:top-20 lg:col-span-4 lg:max-h-[calc(100vh-5.5rem)] lg:overflow-y-auto lg:pr-0.5"
+                >
+                  <OriginalRequestViewer
+                    originalRequest={session.originalResult.originalRequest}
+                    requirements={session.originalResult.requirements}
+                    selectedRequirementId={selectedRequirementId}
+                    copiedKey={copiedKey}
+                    onSelectRequirement={handleSelectRequirementFromViewer}
+                    onCopyOriginal={() => {
+                      void runCopy(
+                        "original",
+                        "Original Request",
+                        session.originalResult.originalRequest
+                      );
+                    }}
+                  />
+
+                  <SourceSidebarInsights
+                    session={session}
+                    selectedRequirementId={selectedRequirementId}
+                    onSelectRequirement={handleSelectRequirementFromViewer}
+                    onSwitchTab={setActiveTab}
+                  />
                 </div>
 
                 <div
-                  role="tabpanel"
-                  id={`tabpanel-${activeTab}`}
-                  aria-labelledby={`tab-${activeTab}`}
+                  ref={resultsPanelRef}
+                  className="min-w-0 lg:col-span-8"
                 >
-                  {activeTab === "requirements" && (
-                    <RequirementsPanel
-                      requirements={session.originalResult.requirements}
-                      selectedRequirementId={selectedRequirementId}
-                      copiedKey={copiedKey}
-                      onSelectEvidence={handleSelectEvidenceFromCard}
-                      onCopyQuote={(reqId, quote) => {
-                        void runCopy(`quote-${reqId}`, "Evidence Quote", quote);
-                      }}
-                    />
-                  )}
+                  <div
+                    role="tabpanel"
+                    id={`tabpanel-${activeTab}`}
+                    aria-labelledby={`tab-${activeTab}`}
+                  >
+                    <MotionTabContent tabKey={activeTab}>
+                      {activeTab === "requirements" && (
+                        <RequirementsPanel
+                          requirements={session.originalResult.requirements}
+                          selectedRequirementId={selectedRequirementId}
+                          copiedKey={copiedKey}
+                          onSelectEvidence={handleSelectEvidenceFromCard}
+                          onCopyQuote={(reqId, quote) => {
+                            void runCopy(
+                              `quote-${reqId}`,
+                              "Evidence Quote",
+                              quote
+                            );
+                          }}
+                        />
+                      )}
 
-                  {activeTab === "brief" && (
-                    <BriefEditor
-                      draft={session.briefState.draft}
-                      editedFields={session.briefState.editedFields}
-                      copiedKey={copiedKey}
-                      onUpdateField={handleUpdateBriefField}
-                      onResetBrief={handleResetBrief}
-                      onCopyBrief={() => {
-                        const text = formatBriefForCopy(
-                          displayedTitle,
-                          session.briefState.draft,
-                          session.briefState.editedFields
-                        );
-                        void runCopy("brief", "Project Brief", text);
-                      }}
-                    />
-                  )}
+                      {activeTab === "brief" && (
+                        <BriefEditor
+                          draft={session.briefState.draft}
+                          editedFields={session.briefState.editedFields}
+                          copiedKey={copiedKey}
+                          onUpdateField={handleUpdateBriefField}
+                          onResetBrief={handleResetBrief}
+                          onCopyBrief={() => {
+                            const text = formatBriefForCopy(
+                              displayedTitle,
+                              session.briefState.draft,
+                              session.briefState.editedFields
+                            );
+                            void runCopy("brief", "Project Brief", text);
+                          }}
+                        />
+                      )}
 
-                  {activeTab === "deliverables" && (
-                    <DeliverablesChecklist
-                      deliverables={session.deliverables}
-                      requirements={session.originalResult.requirements}
-                      copiedKey={copiedKey}
-                      onToggleItem={handleToggleDeliverable}
-                      onAddItem={handleAddDeliverable}
-                      onEditItem={handleEditDeliverable}
-                      onRemoveItem={handleRemoveDeliverable}
-                      onSelectRequirement={(reqId) => {
-                        setSelectedRequirementId(reqId);
-                        setActiveTab("requirements");
-                      }}
-                      onCopyChecklist={() => {
-                        const text = formatChecklistForCopy(
-                          displayedTitle,
-                          session.deliverables
-                        );
-                        void runCopy("checklist", "Deliverables Checklist", text);
-                      }}
-                    />
-                  )}
+                      {activeTab === "deliverables" && (
+                        <DeliverablesChecklist
+                          deliverables={session.deliverables}
+                          requirements={session.originalResult.requirements}
+                          copiedKey={copiedKey}
+                          onToggleItem={handleToggleDeliverable}
+                          onAddItem={handleAddDeliverable}
+                          onEditItem={handleEditDeliverable}
+                          onRemoveItem={handleRemoveDeliverable}
+                          onSelectRequirement={(reqId) => {
+                            setSelectedRequirementId(reqId);
+                            setActiveTab("requirements");
+                          }}
+                          onCopyChecklist={() => {
+                            const text = formatChecklistForCopy(
+                              displayedTitle,
+                              session.deliverables
+                            );
+                            void runCopy(
+                              "checklist",
+                              "Deliverables Checklist",
+                              text
+                            );
+                          }}
+                        />
+                      )}
 
-                  {activeTab === "questions" && (
-                    <ClientQuestions
-                      questions={session.questions}
-                      requirements={session.originalResult.requirements}
-                      copiedKey={copiedKey}
-                      onEditQuestion={handleEditQuestion}
-                      onAddManualQuestion={handleAddManualQuestion}
-                      onRemoveQuestion={handleRemoveQuestion}
-                      onCopyQuestion={(q) => {
-                        void runCopy(
-                          `question-${q.id}`,
-                          "Client Question",
-                          formatSingleQuestionForCopy(q)
-                        );
-                      }}
-                      onCopyAllQuestions={() => {
-                        const text = formatQuestionsForCopy(
-                          displayedTitle,
-                          session.questions
-                        );
-                        void runCopy("questions-all", "Client Questions", text);
-                      }}
-                    />
-                  )}
+                      {activeTab === "questions" && (
+                        <ClientQuestions
+                          questions={session.questions}
+                          requirements={session.originalResult.requirements}
+                          copiedKey={copiedKey}
+                          onEditQuestion={handleEditQuestion}
+                          onAddManualQuestion={handleAddManualQuestion}
+                          onRemoveQuestion={handleRemoveQuestion}
+                          onCopyQuestion={(q) => {
+                            void runCopy(
+                              `question-${q.id}`,
+                              "Client Question",
+                              formatSingleQuestionForCopy(q)
+                            );
+                          }}
+                          onCopyAllQuestions={() => {
+                            const text = formatQuestionsForCopy(
+                              displayedTitle,
+                              session.questions
+                            );
+                            void runCopy(
+                              "questions-all",
+                              "Client Questions",
+                              text
+                            );
+                          }}
+                        />
+                      )}
+                    </MotionTabContent>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        )}
+          )}
+        </MotionPageEntrance>
       </main>
     </div>
   );

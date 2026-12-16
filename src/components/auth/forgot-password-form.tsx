@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
+import { Alert } from "@/components/ui/alert";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 
 export function ForgotPasswordForm() {
@@ -50,23 +52,18 @@ export function ForgotPasswordForm() {
   if (submitted) {
     return (
       <div className="space-y-4">
-        <div
-          role="status"
-          className="flex items-start gap-2.5 rounded-lg border border-[#16D364]/40 bg-[#075C32]/25 p-4 text-xs text-[#F4F4F5]"
-        >
-          <CheckCircle2
-            className="mt-0.5 h-4 w-4 shrink-0 text-[#16D364]"
-            aria-hidden="true"
-          />
-          <p className="leading-relaxed text-[#A1A1AA]">
-            If an account exists for{" "}
-            <strong className="text-[#F4F4F5]">{email.trim()}</strong>, a
-            password reset link has been sent to that inbox.
-          </p>
-        </div>
+        <Alert variant="success">
+          If an account exists for{" "}
+          <strong className="text-[#F1F5F2]">{email.trim()}</strong>, a password
+          reset link has been sent to that inbox.
+        </Alert>
         <Link
           href="/login"
-          className="flex min-h-[40px] w-full items-center justify-center rounded-lg border border-[#272B29] bg-[#141616] px-4 py-2 text-xs font-medium text-[#F4F4F5]"
+          className={buttonVariants({
+            variant: "secondary",
+            size: "md",
+            className: "w-full",
+          })}
         >
           Back to Sign In
         </Link>
@@ -76,24 +73,16 @@ export function ForgotPasswordForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-      {errorMessage && (
-        <div
-          role="alert"
-          className="flex items-start gap-2 rounded-lg border border-[#EF6464]/40 bg-[#EF6464]/10 p-3 text-xs text-[#F4F4F5]"
-        >
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#EF6464]" aria-hidden="true" />
-          <span>{errorMessage}</span>
-        </div>
-      )}
+      {errorMessage && <Alert variant="error">{errorMessage}</Alert>}
 
       <div>
         <label
           htmlFor="forgot-email"
-          className="block text-xs font-medium text-[#A1A1AA]"
+          className="block text-xs font-medium text-[#9AA69F]"
         >
           Email Address
         </label>
-        <input
+        <Input
           id="forgot-email"
           type="email"
           autoComplete="email"
@@ -102,28 +91,24 @@ export function ForgotPasswordForm() {
           disabled={isLoading}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="you@example.com"
-          className="mt-1.5 w-full rounded-lg border border-[#272B29] bg-[#141616] px-3.5 py-2 text-sm text-[#F4F4F5] placeholder:text-[#71717A] focus:border-[#16D364] focus:outline-none disabled:opacity-50"
+          className="mt-2"
         />
       </div>
 
-      <button
+      <Button
         type="submit"
-        disabled={isLoading}
-        className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-lg bg-[#16D364] px-4 py-2 text-sm font-semibold text-[#080909] transition-colors hover:bg-[#12B956] disabled:opacity-60"
+        variant="primary"
+        size="lg"
+        isLoading={isLoading}
+        loadingText="Sending reset link..."
+        className="w-full"
       >
-        {isLoading ? (
-          <>
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            Sending reset link...
-          </>
-        ) : (
-          "Send Reset Link"
-        )}
-      </button>
+        Send Reset Link
+      </Button>
 
-      <p className="border-t border-[#272B29] pt-4 text-center text-xs text-[#A1A1AA]">
+      <p className="border-t border-white/[0.085] pt-4 text-center text-xs text-[#9AA69F]">
         Remembered your password?{" "}
-        <Link href="/login" className="font-medium text-[#16D364] hover:underline">
+        <Link href="/login" className="font-medium text-[#36E6A0] hover:underline">
           Sign in
         </Link>
       </p>

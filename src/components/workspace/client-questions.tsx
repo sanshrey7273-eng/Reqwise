@@ -1,7 +1,22 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, Pencil, Plus, Trash2, X } from "lucide-react";
+import {
+  Check,
+  Copy,
+  MessageCircleQuestion,
+  Pencil,
+  Plus,
+  Trash2,
+  X,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input, Textarea } from "@/components/ui/input";
+import {
+  CustomDropdown,
+  type DropdownOption,
+} from "@/components/workspace/custom-dropdown";
+import { cn } from "@/lib/utils";
 import type { ClarificationPriority, Requirement } from "@/types/analysis";
 import type { WorkspaceQuestion } from "@/types/workspace";
 
@@ -21,21 +36,38 @@ interface ClientQuestionsProps {
 
 const PRIORITY_STYLES: Record<
   ClarificationPriority,
-  { heading: string; badge: string }
+  {
+    heading: string;
+    badge: string;
+    shell: string;
+    dot: string;
+  }
 > = {
   HIGH: {
-    heading: "High Priority — Blocks Scope, Deadlines or Acceptance",
-    badge: "border-[#EF6464]/40 bg-[#EF6464]/15 text-[#EF6464]",
+    heading: "High Priority — Needed Before Scope Lock",
+    badge: "bg-[#311010] text-[#FFDAD6]",
+    shell: "bg-gradient-to-br from-[#170C0D]/90 to-[#0B0909]/92",
+    dot: "bg-[#EF6464]",
   },
   MEDIUM: {
-    heading: "Medium Priority — Needed for Implementation Planning",
-    badge: "border-[#F5B942]/40 bg-[#F5B942]/15 text-[#F5B942]",
+    heading: "Medium Priority — Helps Plan Implementation",
+    badge: "bg-[#2B1F06] text-[#FFE2A3]",
+    shell: "bg-gradient-to-br from-[#17130A]/90 to-[#0B0A08]/92",
+    dot: "bg-[#F5B942]",
   },
   LOW: {
-    heading: "Low Priority — Useful Preferences",
-    badge: "border-[#16D364]/40 bg-[#16D364]/15 text-[#16D364]",
+    heading: "Low Priority — Helpful Preferences",
+    badge: "bg-[#0A291C] text-[#C9FFE6]",
+    shell: "bg-gradient-to-br from-[#0D1A15]/90 to-[#090D0B]/92",
+    dot: "bg-[#36E6A0]",
   },
 };
+
+const PRIORITY_OPTIONS: DropdownOption<ClarificationPriority>[] = [
+  { value: "HIGH", label: "HIGH", description: "Blocks scope or deadline" },
+  { value: "MEDIUM", label: "MEDIUM", description: "Helps plan implementation" },
+  { value: "LOW", label: "LOW", description: "Optional detail" },
+];
 
 export function ClientQuestions({
   questions,
@@ -80,17 +112,29 @@ export function ClientQuestions({
   const priorities: ClarificationPriority[] = ["HIGH", "MEDIUM", "LOW"];
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#272B29] bg-[#141616] px-3.5 py-2.5">
-        <p className="text-xs text-[#A1A1AA]">
-          Review, edit, and copy clarification questions to send to your client.
-        </p>
+    <div className="space-y-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[24px] bg-[#0B120F]/90 p-4 sm:px-5">
+        <div className="flex items-center gap-2.5">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1B170B] text-[#F5B942]">
+            <MessageCircleQuestion className="h-4 w-4" aria-hidden="true" />
+          </span>
+          <div>
+            <p className="font-editorial text-sm font-bold text-[#F1F5F2]">
+              Client Clarification Queue ({questions.length})
+            </p>
+            <p className="mt-0.5 text-xs text-[#8E9B94]">
+              Copy or refine questions to send directly to your client.
+            </p>
+          </div>
+        </div>
 
-        <button
+        <Button
           type="button"
+          variant="primary"
+          size="compact"
           onClick={onCopyAllQuestions}
           disabled={questions.length === 0}
-          className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg bg-[#16D364] px-3 py-1.5 text-xs font-semibold text-[#080909] transition-colors hover:bg-[#12B956] disabled:opacity-40"
+          className="rounded-full"
         >
           {isAllCopied ? (
             <>
@@ -103,191 +147,213 @@ export function ClientQuestions({
               Copy All Questions
             </>
           )}
-        </button>
+        </Button>
       </div>
 
+      {/* Inline Pill Question Composer + Custom Synced Priority Dropdown */}
       <form
         onSubmit={handleAddSubmit}
-        className="flex flex-col gap-2 sm:flex-row"
+        className="flex flex-col gap-2 sm:flex-row sm:items-center"
       >
         <label htmlFor="manual-question-input" className="sr-only">
           Add manual client question
         </label>
-        <input
+        <Input
           id="manual-question-input"
           type="text"
           value={manualQuestion}
           maxLength={320}
           onChange={(e) => setManualQuestion(e.target.value)}
-          placeholder="Add a custom question for the client..."
-          className="min-w-0 flex-1 rounded-lg border border-[#272B29] bg-[#141616] px-3 py-2 text-xs text-[#F4F4F5] placeholder:text-[#71717A] focus:border-[#16D364] focus:outline-none"
+          placeholder="Write a custom question for your client..."
+          className="min-w-0 flex-1 rounded-full border-white/[0.08] bg-[#080C0A] px-4 py-2 text-xs"
         />
-        <div className="flex gap-2">
-          <select
-            aria-label="Priority for manual question"
-            value={manualPriority}
-            onChange={(e) =>
-              setManualPriority(e.target.value as ClarificationPriority)
-            }
-            className="min-h-[36px] rounded-lg border border-[#272B29] bg-[#141616] px-2.5 py-1.5 text-xs text-[#F4F4F5] focus:border-[#16D364] focus:outline-none"
-          >
-            <option value="HIGH">HIGH</option>
-            <option value="MEDIUM">MEDIUM</option>
-            <option value="LOW">LOW</option>
-          </select>
-          <button
+        <div className="flex items-center gap-2">
+          <div className="w-28 shrink-0">
+            <CustomDropdown<ClarificationPriority>
+              options={PRIORITY_OPTIONS}
+              value={manualPriority}
+              onChange={(val) => setManualPriority(val)}
+              nativeSelectLabel="Priority for manual question"
+              align="right"
+              size="sm"
+              menuClassName="min-w-[210px]"
+            />
+          </div>
+          <Button
             type="submit"
+            variant="outline-emerald"
+            size="sm"
             disabled={!manualQuestion.trim()}
-            className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-lg border border-[#16D364]/50 bg-[#075C32]/40 px-3.5 py-2 text-xs font-medium text-[#F4F4F5] transition-colors hover:bg-[#075C32]/70 disabled:opacity-40"
+            className="shrink-0 rounded-full"
           >
-            <Plus className="h-3.5 w-3.5 text-[#16D364]" aria-hidden="true" />
+            <Plus className="h-3.5 w-3.5 text-[#36E6A0]" aria-hidden="true" />
             Add Question
-          </button>
+          </Button>
         </div>
       </form>
 
       {questions.length === 0 ? (
-        <p className="rounded-lg border border-[#272B29] bg-[#141616] p-4 text-xs text-[#A1A1AA]">
-          No clarification questions generated.
+        <p className="rounded-[22px] bg-[#0B100E]/85 p-4 text-xs text-[#9AA69F]">
+          No clarification questions needed right now.
         </p>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-3">
           {priorities.map((priority) => {
             const group = questions.filter((q) => q.priority === priority);
             if (group.length === 0) return null;
             const style = PRIORITY_STYLES[priority];
 
             return (
-              <div key={priority} className="space-y-2">
-                <h3 className="text-xs font-semibold text-[#A1A1AA]">
-                  {style.heading} ({group.length})
-                </h3>
+              <section
+                key={priority}
+                className={cn(
+                  "overflow-hidden rounded-[24px] p-4",
+                  style.shell
+                )}
+              >
+                <div className="flex items-center justify-between gap-2 pb-2.5">
+                  <div className="flex items-center gap-2">
+                    <span
+                      aria-hidden="true"
+                      className={cn("h-2 w-2 rounded-full", style.dot)}
+                    />
+                    <h3 className="font-editorial text-xs font-bold tracking-normal text-[#F1F5F2]">
+                      {style.heading}
+                    </h3>
+                  </div>
+                  <span className="rounded-full bg-[#060908] px-2.5 py-0.5 font-mono text-[10px] text-[#9AA69F]">
+                    {group.length}
+                  </span>
+                </div>
 
-                <ul className="space-y-2.5">
-                  {group.map((q) => {
+                <ul className="divide-y divide-white/[0.06] rounded-[18px] bg-[#070A09]/75">
+                  {group.map((q, idx) => {
                     const relatedReq = reqMap.get(q.requirementId);
                     const isEditing = editingId === q.id;
                     const isSingleCopied = copiedKey === `question-${q.id}`;
+                    const qCode = `Q-${String(idx + 1).padStart(2, "0")}`;
 
                     return (
-                      <li
-                        key={q.id}
-                        className="rounded-xl border border-[#272B29] bg-[#141616] p-3.5"
-                      >
+                      <li key={q.id} className="p-3.5 transition-colors hover:bg-white/[0.02]">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="flex flex-wrap items-center gap-2">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="font-mono text-[10px] font-semibold text-[#D5C6A1]">
+                              {qCode}
+                            </span>
                             <span
-                              className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold ${style.badge}`}
+                              className={cn(
+                                "rounded-full px-2 py-0.5 text-[10.5px] font-semibold",
+                                style.badge
+                              )}
                             >
                               {q.priority}
                             </span>
                             {q.source === "manual" ? (
-                              <span className="rounded border border-[#F5B942]/40 bg-[#F5B942]/10 px-1.5 py-0.5 text-[11px] text-[#F5B942]">
+                              <span className="rounded-full bg-[#2B1F06] px-2 py-0.5 text-[10.5px] text-[#FFE2A3]">
                                 Manual question
                               </span>
                             ) : (
                               relatedReq && (
-                                <span className="text-[11px] text-[#71717A]">
-                                  Related:{" "}
-                                  <span className="text-[#A1A1AA]">
-                                    {relatedReq.title}
-                                  </span>
+                                <span className="rounded-full bg-white/[0.05] px-2 py-0.5 text-[10.5px] text-[#9AA69F]">
+                                  For: {relatedReq.title}
                                 </span>
                               )
                             )}
                             {q.isEdited && q.source === "ai" && (
-                              <span className="rounded border border-[#272B29] bg-[#0E1010] px-1.5 py-0.5 text-[11px] text-[#A1A1AA]">
+                              <span className="rounded-full bg-white/[0.06] px-2 py-0.5 text-[10.5px] text-[#D5C6A1]">
                                 Edited
                               </span>
                             )}
                           </div>
 
                           <div className="flex items-center gap-1">
-                            <button
+                            <Button
                               type="button"
+                              variant={
+                                isSingleCopied
+                                  ? "outline-emerald"
+                                  : "secondary"
+                              }
+                              size="compact"
                               onClick={() => onCopyQuestion(q)}
-                              className="inline-flex min-h-[30px] items-center gap-1 rounded-md border border-[#272B29] bg-[#0E1010] px-2.5 py-1 text-[11px] font-medium text-[#A1A1AA] hover:text-[#F4F4F5]"
+                              className="rounded-full"
                             >
                               {isSingleCopied ? (
                                 <>
                                   <Check
-                                    className="h-3 w-3 text-[#16D364]"
+                                    className="h-3 w-3 text-[#36E6A0]"
                                     aria-hidden="true"
                                   />
                                   Copied
                                 </>
                               ) : (
                                 <>
-                                  <Copy
-                                    className="h-3 w-3"
-                                    aria-hidden="true"
-                                  />
+                                  <Copy className="h-3 w-3" aria-hidden="true" />
                                   Copy
                                 </>
                               )}
-                            </button>
+                            </Button>
                             <button
                               type="button"
                               onClick={() => startEdit(q)}
                               aria-label={`Edit question: ${q.question}`}
-                              className="rounded-md p-1.5 text-[#A1A1AA] hover:bg-[#1B1E1C] hover:text-[#F4F4F5]"
+                              className="cursor-pointer rounded-full p-1.5 text-[#9AA69F] transition-colors hover:bg-white/[0.08] hover:text-[#F1F5F2]"
                             >
-                              <Pencil
-                                className="h-3.5 w-3.5"
-                                aria-hidden="true"
-                              />
+                              <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                             </button>
                             {q.source === "manual" && (
                               <button
                                 type="button"
                                 onClick={() => onRemoveQuestion(q.id)}
                                 aria-label={`Remove manual question: ${q.question}`}
-                                className="rounded-md p-1.5 text-[#A1A1AA] hover:bg-[#EF6464]/15 hover:text-[#EF6464]"
+                                className="cursor-pointer rounded-full p-1.5 text-[#9AA69F] transition-colors hover:bg-[#311010] hover:text-[#EF6464]"
                               >
-                                <Trash2
-                                  className="h-3.5 w-3.5"
-                                  aria-hidden="true"
-                                />
+                                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                               </button>
                             )}
                           </div>
                         </div>
 
                         {isEditing ? (
-                          <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                            <textarea
+                          <div className="mt-2 flex flex-wrap items-center gap-2">
+                            <Textarea
                               rows={2}
+                              surface="surface"
                               value={editingText}
                               maxLength={320}
                               onChange={(e) => setEditingText(e.target.value)}
                               aria-label="Edit client question text"
-                              className="min-w-0 flex-1 rounded-lg border border-[#16D364] bg-[#0E1010] px-3 py-2 text-xs text-[#F4F4F5] focus:outline-none"
+                              className="min-w-0 flex-1 rounded-2xl py-2 text-xs"
                             />
-                            <button
+                            <Button
                               type="button"
+                              variant="primary"
+                              size="compact"
                               onClick={() => saveEdit(q.id)}
-                              className="rounded-md bg-[#16D364] px-3 py-1.5 text-xs font-semibold text-[#080909]"
+                              className="rounded-full"
                             >
                               Save
-                            </button>
-                            <button
+                            </Button>
+                            <Button
                               type="button"
+                              variant="ghost"
+                              size="compact"
                               onClick={() => setEditingId(null)}
                               aria-label="Cancel question edit"
-                              className="rounded-md border border-[#272B29] p-1.5 text-[#A1A1AA] hover:text-[#F4F4F5]"
+                              className="rounded-full"
                             >
                               <X className="h-3.5 w-3.5" aria-hidden="true" />
-                            </button>
+                            </Button>
                           </div>
                         ) : (
-                          <p className="mt-2 text-sm font-medium text-[#F4F4F5]">
+                          <p className="mt-2 text-[13.5px] font-medium text-[#F1F5F2]">
                             {q.question}
                           </p>
                         )}
 
-                        <p className="mt-1.5 text-xs text-[#71717A]">
-                          <strong className="font-medium text-[#A1A1AA]">
-                            Reason:
+                        <p className="mt-1 text-xs text-[#7D8C84]">
+                          <strong className="font-medium text-[#A4B2AB]">
+                            Why this matters:
                           </strong>{" "}
                           {q.reason}
                         </p>
@@ -295,7 +361,7 @@ export function ClientQuestions({
                     );
                   })}
                 </ul>
-              </div>
+              </section>
             );
           })}
         </div>

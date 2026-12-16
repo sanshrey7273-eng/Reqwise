@@ -1,0 +1,45 @@
+{
+  "phase": "E3",
+  "title": "Authentication Suite — Architectural Split Showcase & Unified Form Controls",
+  "mode": "implement",
+  "objective": "Redesign AuthFormShell and all 4 Supabase authentication forms (/login, /signup, /forgot-password, /reset-password) plus LogoutButton using Midnight Obsidian / Deep Forest / Electric Jade / Muted Champagne surfaces, unified Button & Input primitives, animated architectural highlights, and zero regression to auth boundary behavior.",
+  "risk": "low",
+  "budget": "balanced",
+  "planning_policy": {
+    "planning": "compact",
+    "context_depth": "dependency",
+    "verification_depth": "impact",
+    "delegation": "none",
+    "reason_codes": ["auth-ui", "preserve-auth-logic", "no-backend-changes"]
+  },
+  "allowed_write_scope": [
+    ".planning/ROADMAP.md",
+    ".planning/REQUIREMENTS.md",
+    ".planning/STATE.md",
+    ".planning/contracts/",
+    "src/components/auth/"
+  ],
+  "prohibited_write_scope": [
+    "package.json",
+    "package-lock.json",
+    "next.config.ts",
+    "src/proxy.ts",
+    "src/app/api/",
+    "src/app/auth/",
+    "src/lib/",
+    "src/types/",
+    "supabase/",
+    "tests/"
+  ],
+  "acceptance_criteria": [
+    "AuthFormShell renders architectural Midnight Obsidian + Deep Forest split composition on desktop with animated entrance motion, Muted Champagne pill/metrics, and preserved 'Continue as Guest' header action.",
+    "LoginForm, SignupForm, ForgotPasswordForm, ResetPasswordForm, and LogoutButton use unified Button, Input, and Alert primitives cleanly.",
+    "Supabase Auth calls, error messages, show/hide password toggles, and window.location.assign redirects are preserved intact.",
+    "typecheck, lint, tests/e2e/phase4-ui.spec.ts, and tests/e2e/phase5-security.spec.ts pass."
+  ],
+  "validators": [
+    "npm run typecheck",
+    "npm run lint",
+    "npx playwright test tests/e2e/phase4-ui.spec.ts tests/e2e/phase5-security.spec.ts"
+  ]
+}

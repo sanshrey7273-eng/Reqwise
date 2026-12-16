@@ -1,0 +1,70 @@
+{
+  "phase": "R1",
+  "title": "Design Foundation",
+  "mode": "implement",
+  "objective": "Establish global Stitch design tokens, typography (Manrope, Inter, JetBrains Mono), semantic CSS variables, spacing/radius tokens, reusable UI primitives (Button, Input, Card, Badge, Alert, Dialog, Tabs), Motion primitives, updated ReqwiseLogo, and shared authenticated AppShell.",
+  "risk": "low",
+  "budget": "balanced",
+  "planning_policy": {
+    "planning": "compact",
+    "context_depth": "dependency",
+    "verification_depth": "impact",
+    "delegation": "none",
+    "reason_codes": ["design-foundation", "shared-ui-primitives", "no-backend-changes"]
+  },
+  "allowed_write_scope": [
+    ".planning/ROADMAP.md",
+    ".planning/STATE.md",
+    ".planning/DECISIONS.md",
+    ".planning/REQUIREMENTS.md",
+    ".planning/contracts/phase-r1-design-foundation.json",
+    "src/app/layout.tsx",
+    "src/app/globals.css",
+    "src/components/brand/reqwise-logo.tsx",
+    "src/components/layout/app-shell.tsx",
+    "src/components/ui/"
+  ],
+  "prohibited_write_scope": [
+    "package.json",
+    "package-lock.json",
+    "next.config.ts",
+    "src/proxy.ts",
+    "src/app/api/",
+    "src/app/auth/",
+    "src/app/page.tsx",
+    "src/app/login/",
+    "src/app/signup/",
+    "src/app/forgot-password/",
+    "src/app/reset-password/",
+    "src/app/dashboard/",
+    "src/app/settings/",
+    "src/app/how-to-use/",
+    "src/app/privacy/",
+    "src/app/workspace/",
+    "src/components/landing/",
+    "src/components/auth/",
+    "src/components/dashboard/",
+    "src/components/settings/",
+    "src/components/how-to-use/",
+    "src/components/workspace/",
+    "src/lib/",
+    "src/types/",
+    "supabase/",
+    "tests/"
+  ],
+  "acceptance_criteria": [
+    "Manrope, Inter, and JetBrains Mono are loaded via next/font/google in src/app/layout.tsx and mapped to Tailwind v4 tokens in src/app/globals.css.",
+    "All dark and light Stitch color tokens, spacing tokens, radius tokens, and motion timing variables from reqwise_design_system.md are defined in src/app/globals.css.",
+    "Reusable accessible components exist in src/components/ui/ for Button, Input/Textarea, Card, Badge, Alert, Dialog, Tabs, and Motion primitives (preserving MotionReveal backward compatibility).",
+    "ReqwiseLogo implements the Stitch geometric R-monogram + emerald dot mark and wordmark underline while keeping existing href and size props backward compatible.",
+    "Shared authenticated AppShell implements the 240px desktop sidebar, mobile drawer, navigation items, and user footer slot for Phase R4/R5 adoption.",
+    "Existing pages, backend routes, API contracts, auth logic, verification pipeline, and package files remain unmodified.",
+    "npm run typecheck, npm run lint, npm run test, and npm run build all pass after the final R1 edit."
+  ],
+  "validators": [
+    "npm run typecheck",
+    "npm run lint",
+    "npm run test",
+    "npm run build"
+  ]
+}

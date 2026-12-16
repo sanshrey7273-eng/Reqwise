@@ -1,27 +1,139 @@
 @import "tailwindcss";
 
 :root {
-  --bg-primary: #080909;
-  --bg-secondary: #0E1010;
-  --surface: #141616;
-  --surface-elevated: #1B1E1C;
-  --green-primary: #16D364;
-  --green-deep: #075C32;
-  --green-hover: #12B956;
-  --text-primary: #F4F4F5;
-  --text-secondary: #A1A1AA;
-  --text-muted: #71717A;
-  --border-subtle: #272B29;
-  --status-confirmed: #16D364;
+  /* Core Midnight Obsidian & Deep Forest Surfaces */
+  --bg-obsidian: #090B0A;
+  --bg-primary: #090B0A;
+  --bg-secondary: #0E1311;
+  --bg-forest: #10221A;
+  --surface: #0D1110;
+  --surface-container: #131816;
+  --surface-elevated: #1A201D;
+  --surface-container-high: #1A201D;
+  --surface-graphite: #202622;
+
+  /* Luxury Jade & Muted Champagne Accents */
+  --jade-primary: #36E6A0;
+  --green-primary: #36E6A0;
+  --on-primary: #062115;
+  --jade-hover: #25D18C;
+  --green-hover: #25D18C;
+  --green-deep: #10221A;
+  --on-primary-deep: #F1F5F2;
+  --primary-container: #0A291C;
+  --on-primary-container: #C9FFE6;
+  --champagne: #D5C6A1;
+  --champagne-muted: rgba(213, 198, 161, 0.22);
+
+  /* Typography & Borders */
+  --text-primary: #F1F5F2;
+  --text-secondary: #9AA69F;
+  --text-muted: #6E7B74;
+  --border-subtle: rgba(241, 245, 242, 0.085);
+  --border-graphite: #202622;
+  --surface-primary-glass: rgba(9, 11, 10, 0.88);
+  --surface-secondary-glass: rgba(13, 17, 16, 0.84);
+  --surface-elevated-glass: rgba(19, 24, 22, 0.90);
+  --surface-high-glass: rgba(26, 32, 29, 0.94);
+
+  /* Semantic Verification States */
+  --status-confirmed: #36E6A0;
+  --on-confirmed: #062115;
+  --confirmed-container: #0A291C;
+  --on-confirmed-container: #C9FFE6;
+
   --status-unclear: #F5B942;
+  --on-unclear: #1F1400;
+  --unclear-container: #2B1F06;
+  --on-unclear-container: #FFE2A3;
+
   --status-missing: #EF6464;
+  --on-missing: #1F0000;
+  --missing-container: #311010;
+  --on-missing-container: #FFDAD6;
+
+  /* Spacing & Shape Tokens (4px/8px Grid) */
+  --gutter-xs: 4px;
+  --gutter-sm: 8px;
+  --gutter-md: 16px;
+  --gutter-lg: 24px;
+  --gutter-xl: 32px;
+  --section-space: 64px;
+  --page-margin: 32px;
+
+  --radius-sm: 6px;
+  --radius-default: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+
+  /* Motion Timing Tokens */
+  --duration-state-change: 140ms;
+  --duration-tab-switch: 220ms;
+  --duration-surface-enter: 480ms;
+  --ease-state-change: cubic-bezier(0.2, 0, 0, 1);
+  --ease-tab-switch: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-surface-enter: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @theme inline {
   --color-background: var(--bg-primary);
   --color-foreground: var(--text-primary);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-surface: var(--surface);
+  --color-surface-container: var(--surface-container);
+  --color-surface-container-high: var(--surface-container-high);
+
+  --color-primary: var(--jade-primary);
+  --color-on-primary: var(--on-primary);
+  --color-primary-hover: var(--jade-hover);
+  --color-primary-deep: var(--green-deep);
+  --color-on-primary-deep: var(--on-primary-deep);
+  --color-primary-container: var(--primary-container);
+  --color-on-primary-container: var(--on-primary-container);
+  --color-champagne: var(--champagne);
+
+  --color-on-surface: var(--text-primary);
+  --color-on-surface-variant: var(--text-secondary);
+  --color-outline: var(--text-muted);
+  --color-outline-variant: var(--border-subtle);
+
+  --color-confirmed: var(--status-confirmed);
+  --color-on-confirmed: var(--on-confirmed);
+  --color-confirmed-container: var(--confirmed-container);
+  --color-on-confirmed-container: var(--on-confirmed-container);
+
+  --color-unclear: var(--status-unclear);
+  --color-on-unclear: var(--on-unclear);
+  --color-unclear-container: var(--unclear-container);
+  --color-on-unclear-container: var(--on-unclear-container);
+
+  --color-missing: var(--status-missing);
+  --color-on-missing: var(--on-missing);
+  --color-missing-container: var(--missing-container);
+  --color-on-missing-container: var(--on-missing-container);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-changa-one), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-libre-baskerville), Georgia, Cambria, serif;
+  --font-editorial: var(--font-libre-baskerville), Georgia, Cambria, serif;
+  --font-headline: var(--font-libre-baskerville), Georgia, Cambria, serif;
+  --font-title: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-label: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+
+  --spacing-gutter-xs: var(--gutter-xs);
+  --spacing-gutter-sm: var(--gutter-sm);
+  --spacing-gutter-md: var(--gutter-md);
+  --spacing-gutter-lg: var(--gutter-lg);
+  --spacing-gutter-xl: var(--gutter-xl);
+  --spacing-section: var(--section-space);
+  --spacing-page-margin: var(--page-margin);
+
+  --radius-sm: 6px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
 }
 
 html {
@@ -35,24 +147,345 @@ html {
   }
 }
 
-body {
-  background-color: var(--bg-primary);
-  color: var(--text-primary);
-  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+@layer base {
+  body {
+    background-color: var(--bg-obsidian);
+    color: var(--text-primary);
+    font-family: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+    font-size: 1rem;
+    line-height: 1.6;
+    letter-spacing: -0.005em;
+  }
+
+  h1 {
+    font-family: var(--font-changa-one), ui-sans-serif, system-ui, sans-serif;
+    font-weight: 400;
+  }
+
+  h2,
+  h3 {
+    font-family: var(--font-libre-baskerville), Georgia, Cambria, serif;
+  }
+
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  }
 }
 
+/* Reqwise Tri-Font Editorial Hierarchy: Changa One (H1) / Libre Baskerville (H2-H3) / Inter (UI & Body) / JetBrains Mono (IDs & Offsets) */
+.type-h1,
+.text-display-lg {
+  font-family: var(--font-changa-one), ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(2.125rem, 4.2vw, 3.375rem);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  font-weight: 400;
+}
+
+.text-display-lg-mobile {
+  font-family: var(--font-changa-one), ui-sans-serif, system-ui, sans-serif;
+  font-size: 2.125rem;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  font-weight: 400;
+}
+
+.type-h2,
+.text-display-md {
+  font-family: var(--font-libre-baskerville), Georgia, Cambria, serif;
+  font-size: clamp(1.75rem, 2.75vw, 2.5rem);
+  line-height: 1.24;
+  letter-spacing: -0.015em;
+  font-weight: 700;
+}
+
+.text-display-md-mobile {
+  font-family: var(--font-libre-baskerville), Georgia, Cambria, serif;
+  font-size: 1.6875rem;
+  line-height: 1.26;
+  letter-spacing: -0.015em;
+  font-weight: 700;
+}
+
+.text-headline-lg {
+  font-family: var(--font-libre-baskerville), Georgia, Cambria, serif;
+  font-size: 1.875rem;
+  line-height: 1.26;
+  letter-spacing: -0.015em;
+  font-weight: 700;
+}
+
+.type-h3,
+.text-headline-md {
+  font-family: var(--font-libre-baskerville), Georgia, Cambria, serif;
+  font-size: 1.4375rem;
+  line-height: 1.32;
+  letter-spacing: -0.01em;
+  font-weight: 700;
+}
+
+.text-headline-sm {
+  font-family: var(--font-libre-baskerville), Georgia, Cambria, serif;
+  font-size: 1.125rem;
+  line-height: 1.36;
+  letter-spacing: -0.01em;
+  font-weight: 700;
+}
+
+.type-h4,
+.text-title-md {
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  font-weight: 600;
+}
+
+.type-body,
+.text-body-lg {
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  letter-spacing: -0.005em;
+  font-weight: 400;
+}
+
+.text-body-md {
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  letter-spacing: -0.005em;
+  font-weight: 400;
+}
+
+.text-body-sm {
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.8125rem;
+  line-height: 1.56;
+  letter-spacing: 0px;
+  font-weight: 400;
+}
+
+/* Reusable Typographic Vertical Rhythm Rules */
+.type-gap-h1 {
+  margin-bottom: clamp(1.5rem, 2.2vw, 2rem);
+}
+
+.type-gap-h2 {
+  margin-bottom: 1.25rem;
+}
+
+.type-gap-h3 {
+  margin-bottom: 0.625rem;
+}
+
+.type-gap-section {
+  margin-bottom: 2.75rem;
+}
+
+.type-gap-cta {
+  margin-top: 1.75rem;
+}
+
+.type-gap-field {
+  margin-top: 0.5rem;
+}
+
+.type-ui-label,
+.text-label-lg {
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.875rem;
+  line-height: 1.42;
+  letter-spacing: 0px;
+  font-weight: 500;
+}
+
+.text-label-md {
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.75rem;
+  line-height: 1.38;
+  letter-spacing: 0.01em;
+  font-weight: 500;
+}
+
+.text-label-sm {
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.6875rem;
+  line-height: 1.3;
+  letter-spacing: 0.03em;
+  font-weight: 600;
+}
+
+.type-mono-id,
+.text-mono-sm {
+  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  letter-spacing: 0px;
+  font-weight: 500;
+}
+
+.text-mono-xs {
+  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+  font-size: 0.6875rem;
+  line-height: 1.45;
+  letter-spacing: 0.02em;
+  font-weight: 500;
+}
+
+.text-eyebrow {
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  letter-spacing: 0.09em;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--jade-primary);
+}
+
+.text-eyebrow-muted {
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  letter-spacing: 0.09em;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--champagne);
+}
+
+/* Layer 1 & 3: Persistent Obsidian & LightRays Fallback / Contrast Vignette */
+.reqwise-light-rays-fallback {
+  background-image:
+    radial-gradient(ellipse 64% 44% at 50% 0%, rgba(57, 223, 160, 0.10) 0%, transparent 62%),
+    linear-gradient(180deg, #070A09 0%, #090C0B 55%, #060908 100%);
+}
+
+.reqwise-light-rays-vignette {
+  background-image:
+    radial-gradient(ellipse 88% 82% at 50% 30%, transparent 44%, rgba(6, 9, 8, 0.60) 100%);
+}
+
+/* Smooth Atmospheric Lighting & Surface Helpers */
 .reqwise-grid-bg {
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.038) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.038) 1px, transparent 1px);
-  background-size: 56px 56px;
+    radial-gradient(ellipse 70% 55% at 50% 0%, rgba(54, 230, 160, 0.06) 0%, transparent 70%);
+}
+
+.grid-pattern-dark {
+  background-image:
+    radial-gradient(ellipse 75% 60% at 50% 25%, rgba(54, 230, 160, 0.08) 0%, transparent 72%);
 }
 
 .reqwise-emerald-card {
-  background-color: #075C32;
+  background-color: #10221A;
   background-image:
-    linear-gradient(135deg, rgba(22, 211, 100, 0.24) 0%, rgba(7, 92, 50, 0.96) 55%, rgba(5, 58, 32, 1) 100%),
-    linear-gradient(to right, rgba(255, 255, 255, 0.07) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
-  background-size: 100% 100%, 44px 44px, 44px 44px;
+    linear-gradient(135deg, rgba(54, 230, 160, 0.16) 0%, rgba(16, 34, 26, 0.96) 55%, rgba(9, 11, 10, 1) 100%);
+}
+
+/* Surface Hairline Elevation Helpers */
+.reqwise-container {
+  width: 100%;
+  max-width: 1400px;
+  margin-inline: auto;
+  padding-inline: 20px;
+}
+
+@media (min-width: 768px) {
+  .reqwise-container {
+    padding-inline: 28px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .reqwise-container {
+    padding-inline: 40px;
+  }
+}
+
+@media (min-width: 1440px) {
+  .reqwise-container {
+    padding-inline: 48px;
+  }
+}
+
+.reqwise-container-app {
+  width: 100%;
+  max-width: 1560px;
+  margin-inline: auto;
+  padding-inline: 20px;
+}
+
+@media (min-width: 768px) {
+  .reqwise-container-app {
+    padding-inline: 32px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .reqwise-container-app {
+    padding-inline: 40px;
+  }
+}
+
+.reqwise-surface-panel {
+  background-color: rgba(13, 17, 16, 0.88);
+  border: 1px solid rgba(241, 245, 242, 0.085);
+  box-shadow:
+    0 1px 0 rgba(241, 245, 242, 0.035) inset,
+    0 20px 50px -24px rgba(0, 0, 0, 0.72);
+}
+
+.reqwise-card-obsidian {
+  background-color: rgba(12, 16, 15, 0.86);
+  border: 1px solid rgba(241, 245, 242, 0.085);
+  box-shadow:
+    0 1px 0 rgba(241, 245, 242, 0.04) inset,
+    0 24px 56px -28px rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(12px);
+}
+
+/* Brand & Evidence Interactive Micro-Transitions */
+.brand-monogram-frame {
+  transition: stroke-opacity 240ms var(--ease-surface-enter);
+}
+
+.brand-monogram-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 240ms var(--ease-surface-enter), fill 240ms var(--ease-surface-enter);
+}
+
+.brand-lockup:hover .brand-monogram-frame {
+  stroke-opacity: 0.92;
+}
+
+.brand-lockup:hover .brand-monogram-dot {
+  transform: scale(1.28);
+  fill: #7cefc0;
+}
+
+.evidence-mark {
+  transition:
+    background-color 180ms var(--ease-state-change),
+    outline-color 180ms var(--ease-state-change),
+    box-shadow 180ms var(--ease-state-change);
+}
+
+.evidence-active {
+  outline: 2px solid var(--jade-primary);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(54, 230, 160, 0.14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reqwise-global-ambient {
+    animation: none;
+  }
+  .brand-monogram-frame,
+  .brand-monogram-dot,
+  .evidence-mark {
+    transition: none;
+  }
 }

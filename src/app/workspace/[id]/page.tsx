@@ -3,12 +3,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AnalysisWorkspace } from "@/components/workspace/analysis-workspace";
+import { buttonVariants } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { getSavedProjectById } from "@/lib/supabase/projects";
 import { getVerifiedServerUser } from "@/lib/supabase/server";
 import { UuidSchema } from "@/lib/validation/project-schema";
 
 export const metadata: Metadata = {
-  title: "Saved Project — Reqwise",
+  title: "Saved Project",
   description: "Review and edit your saved Reqwise requirement analysis.",
 };
 
@@ -25,17 +27,21 @@ async function SavedWorkspaceContent({
 
   if (!UuidSchema.safeParse(id).success) {
     return (
-      <main className="flex min-h-screen flex-col items-center justify-center bg-[#080909] px-6 text-center text-[#F4F4F5]">
-        <h1 className="text-lg font-semibold">Project Not Found</h1>
-        <p className="mt-1 text-xs text-[#A1A1AA]">
-          The requested project link is invalid or inaccessible.
-        </p>
-        <Link
-          href="/dashboard"
-          className="mt-4 rounded-lg bg-[#16D364] px-4 py-2 text-xs font-semibold text-[#080909]"
-        >
-          Back to Dashboard
-        </Link>
+      <main className="flex min-h-screen flex-col items-center justify-center bg-transparent px-6 text-center text-[#F1F5F2]">
+        <Card variant="surface" className="max-w-md space-y-3 p-6">
+          <h1 className="font-display text-2xl font-normal tracking-[0.015em]">
+            Project Not Found
+          </h1>
+          <p className="text-xs text-[#9AA69F]">
+            The requested project link is invalid or inaccessible.
+          </p>
+          <Link
+            href="/dashboard"
+            className={buttonVariants({ variant: "primary", size: "sm" })}
+          >
+            Back to Dashboard
+          </Link>
+        </Card>
       </main>
     );
   }
@@ -43,19 +49,21 @@ async function SavedWorkspaceContent({
   const saved = await getSavedProjectById(auth.supabase, id);
   if (!saved) {
     return (
-      <main className="flex min-h-screen flex-col items-center justify-center bg-[#080909] px-6 text-center text-[#F4F4F5]">
-        <h1 className="text-lg font-semibold">
-          Project Not Found or Access Denied
-        </h1>
-        <p className="mt-1 text-xs text-[#A1A1AA]">
-          This project does not exist or belongs to another account.
-        </p>
-        <Link
-          href="/dashboard"
-          className="mt-4 rounded-lg bg-[#16D364] px-4 py-2 text-xs font-semibold text-[#080909]"
-        >
-          Back to Dashboard
-        </Link>
+      <main className="flex min-h-screen flex-col items-center justify-center bg-transparent px-6 text-center text-[#F1F5F2]">
+        <Card variant="surface" className="max-w-md space-y-3 p-6">
+          <h1 className="font-display text-2xl font-normal tracking-[0.015em]">
+            Project Not Found or Access Denied
+          </h1>
+          <p className="text-xs text-[#9AA69F]">
+            This project does not exist or belongs to another account.
+          </p>
+          <Link
+            href="/dashboard"
+            className={buttonVariants({ variant: "primary", size: "sm" })}
+          >
+            Back to Dashboard
+          </Link>
+        </Card>
       </main>
     );
   }
@@ -78,7 +86,7 @@ export default function SavedWorkspacePage({
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#080909] text-xs text-[#A1A1AA]">
+        <div className="flex min-h-screen items-center justify-center bg-transparent text-xs text-[#9AA69F]">
           Loading saved workspace...
         </div>
       }

@@ -16,13 +16,13 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-12)
 
 **Core value:** Separate explicitly Confirmed requirements from Unclear wording and Missing decisions with verified source evidence, never converting assumptions into facts.
-**Current focus:** Phase 6 — Quality Assurance, AI Accuracy & Feature-Frozen Release Candidate (Complete; ready for Phase 7 deployment upon explicit approval)
+**Current focus:** Milestone 4 Phase 5 Complete — Added `/hackathon` Round 1/2/3 Showcase Page, `Hackathon` header navigation, and intentional 600ms global navigation loader; awaiting final owner approval for Phase 7 Production Deployment
 
 ## Current Position
 
-Phase: 6 of 9 (Complete Quality Assurance, AI Accuracy & Release Candidate)
-Status: Complete (Round 2 Release Candidate frozen after resolving 6 discovered defects across atomic extraction, domain missing rules, multi-question separation, deliverable alignment, mobile filename wrapping, and Sheet 2 Project Overview brief export; all 59 Vitest unit tests, 9 Playwright E2E tests, live 8-scenario + 3x Coffee Store Gemini evaluation, `next start` 7-viewport responsive/a11y/auth/Excel/openpyxl readback passed; manual owner email inbox & desktop Excel checks documented)
-Last activity: 2026-12-13 — Completed Phase 6 accuracy & QA: added `expandCompoundFeatureIfSafe()`, booking/multi-role missing rules, separate tax/refund & multi-question coverage, fixed `missing-responsibilities` `"ownership"` collision, fixed `missing-timeline` `"schedule"` collision, fixed `size guide` / `storefront` e-commerce regexes, exported `projectOverview` edits into Sheet 2, fixed mobile download filename overflow, expanded benchmark to 25 scenarios (`tests/unit/accuracy-evaluation.test.ts`), ran 8 live Gemini scenarios (`Precision=1.0`, `Recall=1.0`, `F1=1.0`, `Evidence=1.0`, `Deliverables=1.0`, `23/23` semantic clarification coverage), and verified `lint`/`typecheck`/`vitest`/`playwright`/`build`.
+Phase: Milestone 4 Phase 5 — Hackathon Showcase & Global Page Loader (Complete)
+Status: Completed `/hackathon` showcase (9 sections faithfully built from Round 1 & Round 2 PDF submissions + Round 3 Promises 01–03), added `Hackathon` to `SiteHeader`/`SiteFooter`, and tuned `NavigationLoader` to a non-blocking 600ms minimum transition across all routes and back/forward navigation.
+Last activity: 2026-12-16 — Implemented `/hackathon` showcase page, updated navigation headers/footers, and calibrated global navigation loader minimum duration (`600ms`).
 
 ## Accumulated Context
 

@@ -1,6 +1,7 @@
 "use client";
 
 import type { EvidenceSegment } from "@/lib/workspace/evidence-segments";
+import { cn } from "@/lib/utils";
 
 interface EvidenceHighlightProps {
   segment: EvidenceSegment;
@@ -25,11 +26,11 @@ export function EvidenceHighlight({
 
   const baseColor = isConfirmed
     ? segment.isSelected
-      ? "bg-[#16D364]/45 text-white border-b-2 border-[#F4F4F5] font-semibold"
-      : "bg-[#16D364]/20 text-[#F4F4F5] border-b-2 border-[#16D364] hover:bg-[#16D364]/30"
+      ? "bg-[#36E6A0]/32 text-[#F1F5F2] border-b-2 border-[#F1F5F2] font-semibold ring-1 ring-[#36E6A0]/60 rounded-[3px]"
+      : "bg-[#36E6A0]/16 text-[#F1F5F2] border-b-2 border-[#36E6A0] hover:bg-[#36E6A0]/26 rounded-[2px]"
     : segment.isSelected
-      ? "bg-[#F5B942]/45 text-white border-b-2 border-[#F4F4F5] font-semibold"
-      : "bg-[#F5B942]/20 text-[#F4F4F5] border-b-2 border-[#F5B942] hover:bg-[#F5B942]/30";
+      ? "bg-[#F5B942]/36 text-[#F1F5F2] border-b-2 border-[#F1F5F2] font-semibold ring-1 ring-[#F5B942]/60 rounded-[3px]"
+      : "bg-[#F5B942]/18 text-[#F1F5F2] border-b-2 border-[#F5B942] hover:bg-[#F5B942]/28 rounded-[2px]";
 
   return (
     <button
@@ -45,7 +46,10 @@ export function EvidenceHighlight({
       title={`${
         isConfirmed ? "Confirmed" : "Unclear"
       } source evidence — click to inspect requirement`}
-      className={`inline cursor-pointer px-0.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16D364] ${baseColor}`}
+      className={cn(
+        "evidence-mark inline cursor-pointer px-0.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#36E6A0]",
+        baseColor
+      )}
     >
       {segment.text}
     </button>
