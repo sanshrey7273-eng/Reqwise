@@ -9,11 +9,21 @@ import { createServerSupabaseClient } from "@/lib/supabase/server";
 export async function GET(request: NextRequest): Promise<NextResponse> {
   const { searchParams } = request.nextUrl;
   const origin = resolveTrustedAppOrigin(request);
-  const code = searchParams.get("code");
+  const code = searchParams.get("code")?.trim();
+  const errorParam = searchParams.get("error")?.trim().toLowerCase();
+  const errorCode = searchParams.get("error_code")?.trim().toLowerCase();
   const next = sanitizeRedirectPath(searchParams.get("next"), "/dashboard");
 
   if (!isSupabaseConfigured()) {
     return NextResponse.redirect(`${origin}/login?error=auth_unconfigured`);
+  }
+
+  if (errorCode === "otp_expired") {
+    return NextResponse.redirect(`${origin}/login?error=verification_failed`);
+  }
+
+  if (errorParam) {
+    return NextResponse.redirect(`${origin}/login?error=auth_exchange_failed`);
   }
 
   if (!code) {

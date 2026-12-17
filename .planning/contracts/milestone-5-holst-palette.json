@@ -1,0 +1,63 @@
+{
+  "phase": "Milestone-5-Holst-Color-Migration",
+  "title": "Website-Wide Holst Navy, Slate, Sage & Beige Visual System Transformation",
+  "mode": "implement",
+  "objective": "Replace all emerald/jade visual tokens across every Reqwise route, layout, loader, error boundary, and shared component with the official Holst palette (#0D1B2A, #1B263B, #415A77, #778D7A, #D4C4A8, #F4F1DE) documented in .planning/DESIGN.md while preserving all backend, AI, verification, security, and auth logic intact.",
+  "risk": "medium",
+  "budget": "deep",
+  "planning_policy": {
+    "planning": "deep",
+    "context_depth": "dependency",
+    "verification_depth": "full",
+    "delegation": "none",
+    "reason_codes": ["website-wide-design-system", "71-styled-files", "zero-backend-regression"]
+  },
+  "allowed_write_scope": [
+    ".planning/",
+    "src/app/globals.css",
+    "src/app/layout.tsx",
+    "src/app/icon.svg",
+    "src/app/loading.tsx",
+    "src/app/error.tsx",
+    "src/app/not-found.tsx",
+    "src/app/page.tsx",
+    "src/app/how-to-use/page.tsx",
+    "src/app/privacy/page.tsx",
+    "src/app/hackathon/",
+    "src/app/login/page.tsx",
+    "src/app/signup/page.tsx",
+    "src/app/forgot-password/page.tsx",
+    "src/app/reset-password/page.tsx",
+    "src/app/auth/confirm/page.tsx",
+    "src/app/clarify/[token]/page.tsx",
+    "src/app/dashboard/page.tsx",
+    "src/app/settings/page.tsx",
+    "src/app/workspace/",
+    "src/components/"
+  ],
+  "prohibited_write_scope": [
+    "package.json",
+    "package-lock.json",
+    "next.config.ts",
+    "src/proxy.ts",
+    "src/app/api/",
+    "src/app/auth/callback/",
+    "src/app/auth/confirm/verify/",
+    "src/lib/",
+    "src/types/",
+    "supabase/"
+  ],
+  "acceptance_criteria": [
+    "GSD documentation (.planning/DESIGN.md, UI-SPEC.md, STACK.md, ROADMAP.md, REQUIREMENTS.md, DECISIONS.md, STATE.md) is updated first as the single source of truth.",
+    "Zero emerald/bright-green hex tokens (#36E6A0, #16D364, #12B956, #39DFA0, #7CEFC0, #10221A, #0A291C, #075C32, #C9FFE6) or Tailwind emerald/green/sky utilities remain in src/.",
+    "Every route (/, /how-to-use, /privacy, /hackathon, /clarify/[token], /login, /signup, /forgot-password, /reset-password, /auth/confirm, /dashboard, /settings, /workspace/new, /workspace/[id]) plus loading/error/not-found states consistently use the Holst palette.",
+    "npm run typecheck, npm run lint, npm run test, and npm run build all pass with 0 errors after the final edit.",
+    "Multi-viewport inspection across 1920x1080, 1440x900, 1024x768, 768x1024, and 375x812 confirms zero horizontal overflow and readable contrast."
+  ],
+  "validators": [
+    "npm run typecheck",
+    "npm run lint",
+    "npm run test",
+    "npm run build"
+  ]
+}

@@ -163,14 +163,14 @@ export function WorkspaceActions({
     <MotionConfig reducedMotion="user">
       <div className="space-y-2.5">
         {/* Clean Pill Dock Toolbar (Zero heavy outer rectangular framing) */}
-        <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-[24px] bg-[#0B110E]/75 px-4 py-2.5 backdrop-blur-xl xl:rounded-full">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-[#9AA69F]">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-[24px] bg-[#1B263B]/75 px-4 py-2.5 backdrop-blur-xl xl:rounded-full">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-[#C4CAD4]">
             {isAuthenticated ? (
               <>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#10221A] px-3 py-1 font-medium text-[#36E6A0]">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1B263B] px-3 py-1 font-medium text-[#D4C4A8]">
                   <span
                     aria-hidden="true"
-                    className="h-1.5 w-1.5 rounded-full bg-[#36E6A0]"
+                    className="h-1.5 w-1.5 rounded-full bg-[#778D7A]"
                   />
                   {mode === "saved" ? "Saved Project" : "Signed In"}
                 </span>
@@ -182,7 +182,7 @@ export function WorkspaceActions({
               </>
             ) : (
               <>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#D5C6A1]/12 px-3 py-1 font-medium text-[#D5C6A1]">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#D4C4A8]/12 px-3 py-1 font-medium text-[#D4C4A8]">
                   <Info className="h-3.5 w-3.5" aria-hidden="true" />
                   Guest Workspace
                 </span>
@@ -195,14 +195,14 @@ export function WorkspaceActions({
             <div className="flex flex-wrap items-center gap-1.5">
               <Button
                 type="button"
-                variant="outline-emerald"
+                variant="outline-accent"
                 size="compact"
                 onClick={handleSaveClick}
                 isLoading={isSaving}
                 loadingText="Saving..."
                 className="rounded-full"
               >
-                <Save className="h-3.5 w-3.5 text-[#36E6A0]" aria-hidden="true" />
+                <Save className="h-3.5 w-3.5 text-[#D4C4A8]" aria-hidden="true" />
                 {mode === "saved" ? "Save Changes" : "Save Project"}
               </Button>
 
@@ -216,7 +216,7 @@ export function WorkspaceActions({
                 className="rounded-full"
               >
                 <FileSpreadsheet
-                  className="h-3.5 w-3.5 text-[#D5C6A1]"
+                  className="h-3.5 w-3.5 text-[#D4C4A8]"
                   aria-hidden="true"
                 />
                 Export Excel
@@ -228,7 +228,7 @@ export function WorkspaceActions({
                 size="compact"
                 aria-expanded={showWorkbookPreview}
                 onClick={() => setShowWorkbookPreview((prev) => !prev)}
-                className="rounded-full px-3 text-[#D5C6A1] hover:text-[#F1F5F2]"
+                className="rounded-full px-3 text-[#D4C4A8] hover:text-[#F4F1DE]"
               >
                 <Table2 className="h-3.5 w-3.5" aria-hidden="true" />
                 Preview Workbook
@@ -274,21 +274,21 @@ export function WorkspaceActions({
                     New Analysis
                   </Button>
                 ) : (
-                  <div className="flex flex-wrap items-center gap-1.5 rounded-full bg-[#2B1F06]/85 px-3 py-1">
-                    <span className="text-xs text-[#FFE2A3]">
+                  <div className="flex flex-wrap items-center gap-1.5 rounded-full bg-[#282520]/85 px-3 py-1">
+                    <span className="text-xs text-[#F4ECD8]">
                       Discard unsaved edits?
                     </span>
                     <button
                       type="button"
                       onClick={handleConfirmNew}
-                      className="cursor-pointer rounded-full bg-[#F5B942] px-2.5 py-0.5 text-xs font-semibold text-[#1F1400]"
+                      className="cursor-pointer rounded-full bg-[#D4B483] px-2.5 py-0.5 text-xs font-semibold text-[#0D1B2A]"
                     >
                       Yes, Start New
                     </button>
                     <button
                       type="button"
                       onClick={() => setConfirmingNew(false)}
-                      className="cursor-pointer rounded-full px-2 py-0.5 text-xs text-[#9AA69F] hover:text-[#F1F5F2]"
+                      className="cursor-pointer rounded-full px-2 py-0.5 text-xs text-[#C4CAD4] hover:text-[#F4F1DE]"
                     >
                       Keep Editing
                     </button>
@@ -307,20 +307,20 @@ export function WorkspaceActions({
               transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
               className="overflow-hidden"
             >
-              <div className="rounded-[24px] bg-[#070B09]/92 p-4 shadow-[0_20px_50px_-24px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-5">
+              <div className="rounded-[24px] bg-[#0D1B2A]/92 p-4 shadow-[0_20px_50px_-24px_rgba(5, 11, 20,0.9)] backdrop-blur-xl sm:p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
                   <div>
-                    <span className="font-mono text-[10.5px] font-semibold tracking-[0.06em] text-[#D5C6A1]">
+                    <span className="font-mono text-[10.5px] font-semibold tracking-[0.06em] text-[#D4C4A8]">
                       5-SHEET .XLSX WORKBOOK PREVIEW
                     </span>
-                    <p className="mt-0.5 text-xs text-[#9AA69F]">
+                    <p className="mt-0.5 text-xs text-[#C4CAD4]">
                       {activeSheet.detail}
                     </p>
                   </div>
 
                   <Button
                     type="button"
-                    variant="outline-emerald"
+                    variant="outline-accent"
                     size="compact"
                     onClick={onExportExcel}
                     isLoading={isExporting}
@@ -328,28 +328,28 @@ export function WorkspaceActions({
                     className="rounded-full"
                   >
                     <Download
-                      className="h-3.5 w-3.5 text-[#36E6A0]"
+                      className="h-3.5 w-3.5 text-[#D4C4A8]"
                       aria-hidden="true"
                     />
                     Download .XLSX
                   </Button>
                 </div>
 
-                <div className="overflow-x-auto rounded-2xl bg-[#0B100E]">
+                <div className="overflow-x-auto rounded-2xl bg-[#1B263B]">
                   <table className="w-full min-w-[540px] border-collapse text-left text-xs">
                     <thead>
-                      <tr className="border-b border-white/[0.07] bg-[#101714]">
+                      <tr className="border-b border-[#415A77]/36 bg-[#1B263B]">
                         {activeSheet.columns.map((col) => (
                           <th
                             key={col}
-                            className="px-3.5 py-2 font-mono text-[10.5px] font-semibold text-[#9AA69F]"
+                            className="px-3.5 py-2 font-mono text-[10.5px] font-semibold text-[#C4CAD4]"
                           >
                             {col}
                           </th>
                         ))}
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-white/[0.05]">
+                    <tbody className="divide-y divide-[#415A77]/30">
                       {activeSheet.rows.map((row, rIdx) => (
                         <tr key={`${activeSheet.id}-${rIdx}`}>
                           {row.map((cell, cIdx) => (
@@ -358,10 +358,10 @@ export function WorkspaceActions({
                               className={cn(
                                 "px-3.5 py-2",
                                 cIdx === activeSheet.highlightYellowCol
-                                  ? "bg-[#3A2E07]/55 font-medium text-[#FFE2A3]"
+                                  ? "bg-[#282520]/55 font-medium text-[#F4ECD8]"
                                   : cIdx === 0
-                                    ? "font-mono text-[11px] text-[#36E6A0]"
-                                    : "text-[#D7E2DC]"
+                                    ? "font-mono text-[11px] text-[#D4C4A8]"
+                                    : "text-[#F4F1DE]"
                               )}
                             >
                               {cell}
@@ -390,8 +390,8 @@ export function WorkspaceActions({
                         className={cn(
                           "cursor-pointer rounded-full px-3 py-1 text-[11.5px] font-medium transition-colors",
                           active
-                            ? "bg-[#10221A] text-[#36E6A0] shadow-[inset_0_0_0_1px_rgba(54,230,160,0.45)]"
-                            : "bg-white/[0.04] text-[#8E9B94] hover:text-[#F1F5F2]"
+                            ? "bg-[#1B263B] text-[#D4C4A8] shadow-[inset_0_0_0_1px_rgba(212, 196, 168,0.45)]"
+                            : "bg-white/[0.04] text-[#8FA2B6] hover:text-[#F4F1DE]"
                         )}
                       >
                         <span className="mr-1.5 font-mono text-[10px] opacity-80">
@@ -443,7 +443,7 @@ export function WorkspaceActions({
           >
             {isCopiedAll ? (
               <>
-                <Check className="h-3.5 w-3.5 text-[#36E6A0]" aria-hidden="true" />
+                <Check className="h-3.5 w-3.5 text-[#D4C4A8]" aria-hidden="true" />
                 Copied Output
               </>
             ) : (

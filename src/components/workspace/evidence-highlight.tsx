@@ -26,11 +26,11 @@ export function EvidenceHighlight({
 
   const baseColor = isConfirmed
     ? segment.isSelected
-      ? "bg-[#36E6A0]/32 text-[#F1F5F2] border-b-2 border-[#F1F5F2] font-semibold ring-1 ring-[#36E6A0]/60 rounded-[3px]"
-      : "bg-[#36E6A0]/16 text-[#F1F5F2] border-b-2 border-[#36E6A0] hover:bg-[#36E6A0]/26 rounded-[2px]"
+      ? "bg-[#778D7A]/38 text-[#F4F1DE] border-b-2 border-[#F4F1DE] font-semibold ring-1 ring-[#778D7A]/70 rounded-[3px]"
+      : "bg-[#778D7A]/22 text-[#F4F1DE] border-b-2 border-[#9DB3A0] hover:bg-[#778D7A]/32 rounded-[2px]"
     : segment.isSelected
-      ? "bg-[#F5B942]/36 text-[#F1F5F2] border-b-2 border-[#F1F5F2] font-semibold ring-1 ring-[#F5B942]/60 rounded-[3px]"
-      : "bg-[#F5B942]/18 text-[#F1F5F2] border-b-2 border-[#F5B942] hover:bg-[#F5B942]/28 rounded-[2px]";
+      ? "bg-[#D4C4A8]/34 text-[#F4F1DE] border-b-2 border-[#F4F1DE] font-semibold ring-1 ring-[#D4C4A8]/65 rounded-[3px]"
+      : "bg-[#D4C4A8]/18 text-[#F4F1DE] border-b-2 border-[#D4B483] hover:bg-[#D4C4A8]/28 rounded-[2px]";
 
   return (
     <button
@@ -47,7 +47,7 @@ export function EvidenceHighlight({
         isConfirmed ? "Confirmed" : "Unclear"
       } source evidence — click to inspect requirement`}
       className={cn(
-        "evidence-mark inline cursor-pointer px-0.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#36E6A0]",
+        "evidence-mark inline cursor-pointer px-0.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4C4A8]",
         baseColor
       )}
     >

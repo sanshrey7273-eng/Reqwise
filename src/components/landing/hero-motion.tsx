@@ -23,7 +23,7 @@ export function HeroParallaxSection({
   return (
     <section
       className={cn(
-        "relative overflow-x-clip border-b border-white/[0.10] bg-transparent pt-5 pb-10 text-[#F1F5F2] sm:pt-7 sm:pb-12 lg:pt-8 lg:pb-12",
+        "relative overflow-x-clip border-b border-[#415A77]/32 bg-transparent pt-5 pb-10 text-[#F4F1DE] sm:pt-7 sm:pb-12 lg:pt-8 lg:pb-12",
         className
       )}
       style={{ perspective: "1400px" }}
@@ -130,15 +130,15 @@ export function HeroBrandTitle() {
           transition={{ duration: 0.42, delay: 0.02, ease: EASE_OUT_EXPO }}
           style={{ y, scale }}
         >
-          <div className="font-display text-[44px] leading-[1.12] font-normal tracking-[0.03em] text-[#F1F5F2] uppercase drop-shadow-[0_4px_24px_rgba(0,0,0,0.6)] sm:text-[54px] lg:text-[60px]">
-            REQ<span className="text-[#36E6A0]">WISE</span>
+          <div className="font-display text-[44px] leading-[1.12] font-normal tracking-[0.03em] text-[#F4F1DE] uppercase drop-shadow-[0_4px_24px_rgba(5,11,20,0.65)] sm:text-[54px] lg:text-[60px]">
+            REQ<span className="text-[#D4C4A8]">WISE</span>
           </div>
           <motion.div
             aria-hidden="true"
             initial={{ scaleX: 0, opacity: 0 }}
             animate={{ scaleX: 1, opacity: 1 }}
             transition={{ duration: 0.55, delay: 0.24, ease: EASE_OUT_EXPO }}
-            className="mt-2 h-[3px] w-16 origin-left rounded-full bg-gradient-to-r from-[#36E6A0] to-transparent"
+            className="mt-2 h-[3px] w-16 origin-left rounded-full bg-gradient-to-r from-[#D4C4A8] to-transparent"
           />
         </motion.div>
       </div>

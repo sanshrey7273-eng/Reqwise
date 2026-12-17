@@ -22,21 +22,21 @@ const STATUS_BADGE: Record<
 > = {
   confirmed: {
     label: "Confirmed",
-    className: "bg-[#0A291C] text-[#C9FFE6]",
-    dot: "bg-[#36E6A0]",
-    cardBg: "bg-gradient-to-br from-[#0F1B16]/90 to-[#090D0B]/92",
+    className: "bg-[#162829] text-[#E3ECE4]",
+    dot: "bg-[#778D7A]",
+    cardBg: "bg-gradient-to-br from-[#1B263B]/90 to-[#0D1B2A]/92",
   },
   unclear: {
     label: "Unclear",
-    className: "bg-[#2B1F06] text-[#FFE2A3]",
-    dot: "bg-[#F5B942]",
-    cardBg: "bg-gradient-to-br from-[#19150A]/90 to-[#0B0A08]/92",
+    className: "bg-[#282520] text-[#F4ECD8]",
+    dot: "bg-[#D4B483]",
+    cardBg: "bg-gradient-to-br from-[#282520]/90 to-[#0D1B2A]/92",
   },
   missing: {
     label: "Missing",
-    className: "bg-[#311010] text-[#FFDAD6]",
-    dot: "bg-[#EF6464]",
-    cardBg: "bg-gradient-to-br from-[#180D0E]/90 to-[#0B0909]/92",
+    className: "bg-[#2A1C24] text-[#F6DDDD]",
+    dot: "bg-[#C97B7B]",
+    cardBg: "bg-gradient-to-br from-[#2A1C24]/90 to-[#0D1B2A]/92",
   },
 };
 
@@ -78,7 +78,7 @@ export function RequirementsPanel({
         <div
           role="group"
           aria-label="Filter requirements by status"
-          className="inline-flex flex-wrap gap-1.5 rounded-[20px] bg-[#070B09]/85 p-1 sm:rounded-full"
+          className="inline-flex flex-wrap gap-1.5 rounded-[20px] bg-[#0D1B2A]/85 p-1 sm:rounded-full"
         >
           {filterButtons.map((btn) => {
             const active = filter === btn.value;
@@ -91,8 +91,8 @@ export function RequirementsPanel({
                 className={cn(
                   "cursor-pointer rounded-full px-3.5 py-1 text-xs font-medium transition-all duration-150",
                   active
-                    ? "bg-[#10221A] text-[#36E6A0] shadow-[inset_0_0_0_1px_rgba(54,230,160,0.45)]"
-                    : "text-[#9AA69F] hover:text-[#F1F5F2]"
+                    ? "bg-[#1B263B] text-[#D4C4A8] shadow-[inset_0_0_0_1px_rgba(212, 196, 168,0.45)]"
+                    : "text-[#C4CAD4] hover:text-[#F4F1DE]"
                 )}
               >
                 {btn.label}
@@ -102,7 +102,7 @@ export function RequirementsPanel({
         </div>
 
         {visibleRequirements.length === 0 ? (
-          <p className="rounded-[22px] bg-[#101614]/85 p-4 text-xs text-[#9AA69F]">
+          <p className="rounded-[22px] bg-[#1B263B]/85 p-4 text-xs text-[#C4CAD4]">
             No requirements match the selected filter.
           </p>
         ) : (
@@ -129,14 +129,14 @@ export function RequirementsPanel({
                     "flex flex-col justify-between rounded-[22px] p-4 transition-all duration-150",
                     badge.cardBg,
                     isSelected
-                      ? "ring-1 ring-[#36E6A0]/70 shadow-[0_14px_34px_-18px_rgba(54,230,160,0.45)]"
+                      ? "ring-1 ring-[#D4C4A8]/70 shadow-[0_14px_34px_-18px_rgba(212, 196, 168,0.45)]"
                       : "hover:-translate-y-0.5 hover:ring-1 hover:ring-white/[0.15]"
                   )}
                 >
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-1.5">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="font-mono text-[10px] font-semibold text-[#D5C6A1]">
+                        <span className="font-mono text-[10px] font-semibold text-[#D4C4A8]">
                           {reqCode}
                         </span>
                         <span
@@ -151,19 +151,19 @@ export function RequirementsPanel({
                           />
                           {badge.label}
                         </span>
-                        <span className="rounded-full bg-white/[0.05] px-2 py-0.5 text-[10.5px] text-[#9AA69F] capitalize">
+                        <span className="rounded-full bg-white/[0.05] px-2 py-0.5 text-[10.5px] text-[#C4CAD4] capitalize">
                           {formatCategoryLabel(req.category)}
                         </span>
                       </div>
 
                       {isExclusion && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#311010]/85 px-2 py-0.5 text-[10.5px] font-medium text-[#FFDAD6]">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#2A1C24]/85 px-2 py-0.5 text-[10.5px] font-medium text-[#F6DDDD]">
                           <Ban className="h-3 w-3" aria-hidden="true" />
                           Explicit Exclusion
                         </span>
                       )}
                       {req.provenanceType === "clarification_answer" && (
-                        <span className="inline-flex items-center gap-1 rounded-md border border-sky-400/40 bg-sky-400/15 px-2 py-0.5 text-[11px] font-medium text-sky-300">
+                        <span className="inline-flex items-center gap-1 rounded-md border border-[#415A77]/55 bg-[#1B2D44] px-2 py-0.5 text-[11px] font-medium text-[#DCE6F2]">
                           <MessageSquareCheck
                             className="h-3 w-3"
                             aria-hidden="true"
@@ -173,23 +173,23 @@ export function RequirementsPanel({
                       )}
                     </div>
 
-                    <h3 className="mt-2 font-editorial text-[15px] font-bold leading-snug text-[#F1F5F2]">
+                    <h3 className="mt-2 font-editorial text-[15px] font-bold leading-snug text-[#F4F1DE]">
                       {req.title}
                     </h3>
 
-                    <p className="mt-1 text-xs leading-[1.55] text-[#B8C4BE]">
+                    <p className="mt-1 text-xs leading-[1.55] text-[#C4CAD4]">
                       {req.description}
                     </p>
 
-                    <p className="mt-1.5 text-[11.5px] leading-[1.5] text-[#84928B]">
+                    <p className="mt-1.5 text-[11.5px] leading-[1.5] text-[#8FA2B6]">
                       {req.explanation}
                     </p>
                   </div>
 
                   {/* Seamless Inline Quote Row (No nested box inside card) */}
-                  <div className="mt-3 border-t border-white/[0.06] pt-2.5">
+                  <div className="mt-3 border-t border-[#415A77]/36 pt-2.5">
                     {req.status === "missing" || !req.evidenceQuote ? (
-                      <p className="font-mono text-[11px] text-[#E6A3A3]">
+                      <p className="font-mono text-[11px] text-[#E6C7C7]">
                         Not specified in the original request.
                       </p>
                     ) : (
@@ -197,10 +197,10 @@ export function RequirementsPanel({
                         <button
                           type="button"
                           onClick={() => onSelectEvidence(req.id)}
-                          className="inline-flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 text-left text-xs text-[#E4EDE8] transition-colors hover:text-[#36E6A0] focus-visible:outline-2 focus-visible:outline-[#36E6A0]"
+                          className="inline-flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 text-left text-xs text-[#F4F1DE] transition-colors hover:text-[#D4C4A8] focus-visible:outline-2 focus-visible:outline-[#D4C4A8]"
                         >
                           <MapPin
-                            className="h-3.5 w-3.5 shrink-0 text-[#36E6A0]"
+                            className="h-3.5 w-3.5 shrink-0 text-[#D4C4A8]"
                             aria-hidden="true"
                           />
                           <span className="truncate">
@@ -208,7 +208,7 @@ export function RequirementsPanel({
                           </span>
                           {req.evidenceStart !== null &&
                           req.evidenceEnd !== null ? (
-                            <span className="shrink-0 font-mono text-[10.5px] text-[#D5C6A1]">
+                            <span className="shrink-0 font-mono text-[10.5px] text-[#D4C4A8]">
                               ({req.evidenceStart}–{req.evidenceEnd})
                             </span>
                           ) : null}
@@ -223,8 +223,8 @@ export function RequirementsPanel({
                           className={cn(
                             "inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors",
                             isQuoteCopied
-                              ? "bg-[#10221A] text-[#36E6A0]"
-                              : "bg-white/[0.06] text-[#B6C2BC] hover:bg-white/[0.12] hover:text-[#F1F5F2]"
+                              ? "bg-[#1B263B] text-[#D4C4A8]"
+                              : "bg-white/[0.06] text-[#C4CAD4] hover:bg-white/[0.12] hover:text-[#F4F1DE]"
                           )}
                         >
                           {isQuoteCopied ? (

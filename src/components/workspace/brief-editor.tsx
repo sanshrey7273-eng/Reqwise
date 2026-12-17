@@ -123,22 +123,22 @@ export function BriefEditor({
   return (
     <MotionConfig reducedMotion="user">
       <div className="space-y-3.5">
-        <div className="rounded-[24px] bg-[#0B120F]/90 p-4 sm:p-5">
+        <div className="rounded-[24px] bg-[#1B263B]/90 p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#10221A] text-[#36E6A0]">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1B263B] text-[#D4C4A8]">
                 <FileText className="h-4 w-4" aria-hidden="true" />
               </span>
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="font-editorial text-sm font-bold text-[#F1F5F2]">
+                  <p className="font-editorial text-sm font-bold text-[#F4F1DE]">
                     11-Section Project Brief Document
                   </p>
-                  <span className="rounded-full bg-[#1B1810] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#D5C6A1]">
+                  <span className="rounded-full bg-[#282520] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#D4C4A8]">
                     {editedFields.length} / {BRIEF_FIELDS.length} CUSTOMISED
                   </span>
                 </div>
-                <p className="mt-0.5 text-xs text-[#8E9B94]">
+                <p className="mt-0.5 text-xs text-[#8FA2B6]">
                   Draft edits flow directly into Copy &amp; Excel exports.
                 </p>
               </div>
@@ -159,21 +159,21 @@ export function BriefEditor({
               )}
 
               {confirmingReset && (
-                <div className="flex items-center gap-2 rounded-full bg-[#2B1F06]/85 px-3 py-1">
-                  <span className="text-xs text-[#FFE2A3]">
+                <div className="flex items-center gap-2 rounded-full bg-[#282520]/85 px-3 py-1">
+                  <span className="text-xs text-[#F4ECD8]">
                     Discard brief edits?
                   </span>
                   <button
                     type="button"
                     onClick={handleConfirmReset}
-                    className="cursor-pointer rounded-full bg-[#F5B942] px-2.5 py-0.5 text-xs font-semibold text-[#1F1400]"
+                    className="cursor-pointer rounded-full bg-[#D4B483] px-2.5 py-0.5 text-xs font-semibold text-[#0D1B2A]"
                   >
                     Confirm Reset
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirmingReset(false)}
-                    className="cursor-pointer rounded-full px-2 py-0.5 text-xs text-[#9AA69F] hover:text-[#F1F5F2]"
+                    className="cursor-pointer rounded-full px-2 py-0.5 text-xs text-[#C4CAD4] hover:text-[#F4F1DE]"
                   >
                     Cancel
                   </button>
@@ -210,7 +210,7 @@ export function BriefEditor({
               initial={false}
               animate={{ width: `${customisedPct}%` }}
               transition={{ duration: 0.25 }}
-              className="h-full rounded-full bg-gradient-to-r from-[#36E6A0] to-[#D5C6A1]"
+              className="h-full rounded-full bg-gradient-to-r from-[#D4C4A8] to-[#D4C4A8]"
             />
           </div>
 
@@ -230,8 +230,8 @@ export function BriefEditor({
                   className={cn(
                     "rounded-full px-2.5 py-0.5 font-mono text-[10px] transition-colors",
                     isFocused || edited
-                      ? "bg-[#10221A] text-[#36E6A0]"
-                      : "bg-white/[0.04] text-[#8E9B94] hover:bg-white/[0.09] hover:text-[#F1F5F2]"
+                      ? "bg-[#1B263B] text-[#D4C4A8]"
+                      : "bg-white/[0.04] text-[#8FA2B6] hover:bg-white/[0.09] hover:text-[#F4F1DE]"
                   )}
                 >
                   {String(idx + 1).padStart(2, "0")} · {f.label}
@@ -260,23 +260,23 @@ export function BriefEditor({
                 key={field.key}
                 id={`brief-section-${field.key}`}
                 className={cn(
-                  "scroll-mt-24 rounded-[22px] bg-[#0B100E]/92 p-4 transition-all duration-150",
+                  "scroll-mt-24 rounded-[22px] bg-[#1B263B]/92 p-4 transition-all duration-150",
                   field.wide && "xl:col-span-2",
                   isFocused
-                    ? "ring-1 ring-[#36E6A0]/60 shadow-[0_0_24px_-12px_rgba(54,230,160,0.35)]"
+                    ? "ring-1 ring-[#D4C4A8]/60 shadow-[0_0_24px_-12px_rgba(212, 196, 168,0.35)]"
                     : isEdited
-                      ? "ring-1 ring-[#36E6A0]/35"
+                      ? "ring-1 ring-[#D4C4A8]/35"
                       : "hover:ring-1 hover:ring-white/[0.12]"
                 )}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-[10.5px] font-semibold text-[#36E6A0]">
+                    <span className="font-mono text-[10.5px] font-semibold text-[#D4C4A8]">
                       {String(idx + 1).padStart(2, "0")}
                     </span>
                     <label
                       htmlFor={`brief-${field.key}`}
-                      className="font-editorial text-sm font-bold text-[#F1F5F2]"
+                      className="font-editorial text-sm font-bold text-[#F4F1DE]"
                     >
                       {field.label}
                     </label>
@@ -286,10 +286,10 @@ export function BriefEditor({
                     className={cn(
                       "rounded-full px-2.5 py-0.5 text-[10.5px] font-medium",
                       isEdited
-                        ? "bg-[#0A291C] text-[#36E6A0]"
+                        ? "bg-[#162829] text-[#D4C4A8]"
                         : isUnresolved
-                          ? "bg-[#2B1F06] text-[#F5B942]"
-                          : "bg-white/[0.05] text-[#D5C6A1]"
+                          ? "bg-[#282520] text-[#D4B483]"
+                          : "bg-white/[0.05] text-[#D4C4A8]"
                     )}
                   >
                     {isEdited
@@ -300,7 +300,7 @@ export function BriefEditor({
                   </span>
                 </div>
 
-                <p className="mt-0.5 text-[11px] text-[#7D8C84]">{field.hint}</p>
+                <p className="mt-0.5 text-[11px] text-[#8FA2B6]">{field.hint}</p>
 
                 <Textarea
                   id={`brief-${field.key}`}
@@ -339,7 +339,7 @@ export function BriefEditor({
                       onUpdateField(field.key, "To be confirmed");
                     }
                   }}
-                  className="mt-2 rounded-2xl border-white/[0.07] bg-[#060908]/95 px-3.5 py-2 text-xs leading-relaxed"
+                  className="mt-2 rounded-2xl border-[#415A77]/36 bg-[#091420]/95 px-3.5 py-2 text-xs leading-relaxed"
                 />
               </div>
             );

@@ -123,11 +123,11 @@ export function CustomDropdown<T extends string = string>({
           aria-label={ariaLabel}
           onClick={() => !disabled && setIsOpen((prev) => !prev)}
           className={cn(
-            "group flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-full border bg-[#0D1512]/92 text-left font-sans transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#36E6A0] disabled:cursor-not-allowed disabled:opacity-50",
+            "group flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-full border bg-[#1B263B]/92 text-left font-sans transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4C4A8] disabled:cursor-not-allowed disabled:opacity-50",
             size === "sm" ? "px-3.5 py-1.5 text-xs" : "px-4 py-2 text-xs",
             isOpen
-              ? "border-[#36E6A0]/60 bg-[#102019] text-[#F1F5F2] shadow-[0_0_24px_-8px_rgba(54,230,160,0.45)]"
-              : "border-[#36E6A0]/25 text-[#E4EDE8] hover:border-[#36E6A0]/45 hover:bg-[#101C16]",
+              ? "border-[#D4C4A8]/60 bg-[#1B263B] text-[#F4F1DE] shadow-[0_0_24px_-8px_rgba(212, 196, 168,0.45)]"
+              : "border-[#D4C4A8]/25 text-[#F4F1DE] hover:border-[#D4C4A8]/45 hover:bg-[#1B263B]",
             triggerClassName
           )}
         >
@@ -136,14 +136,14 @@ export function CustomDropdown<T extends string = string>({
               {selectedOption ? selectedOption.label : placeholder}
             </span>
             {selectedOption?.badge && (
-              <span className="hidden shrink-0 rounded-full bg-[#36E6A0]/15 px-2 py-0.5 font-mono text-[10px] text-[#36E6A0] sm:inline-block">
+              <span className="hidden shrink-0 rounded-full bg-[#D4C4A8]/15 px-2 py-0.5 font-mono text-[10px] text-[#D4C4A8] sm:inline-block">
                 {selectedOption.badge}
               </span>
             )}
           </span>
           <ChevronDown
             className={cn(
-              "h-3.5 w-3.5 shrink-0 text-[#36E6A0] transition-transform duration-200",
+              "h-3.5 w-3.5 shrink-0 text-[#D4C4A8] transition-transform duration-200",
               isOpen && "rotate-180"
             )}
             aria-hidden="true"
@@ -161,7 +161,7 @@ export function CustomDropdown<T extends string = string>({
               exit={{ opacity: 0, y: -4, scale: 0.98 }}
               transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
               className={cn(
-                "absolute z-50 mt-2 max-h-72 min-w-[260px] w-full overflow-y-auto rounded-[22px] border border-[#36E6A0]/25 bg-[#080E0C]/98 p-1.5 shadow-[0_24px_60px_-16px_rgba(0,0,0,0.92),0_0_32px_-14px_rgba(54,230,160,0.28)] backdrop-blur-xl",
+                "absolute z-50 mt-2 max-h-72 min-w-[260px] w-full overflow-y-auto rounded-[22px] border border-[#D4C4A8]/25 bg-[#0D1B2A]/98 p-1.5 shadow-[0_24px_60px_-16px_rgba(5, 11, 20,0.92),0_0_32px_-14px_rgba(212, 196, 168,0.28)] backdrop-blur-xl",
                 align === "right" ? "right-0" : "left-0",
                 menuClassName
               )}
@@ -178,8 +178,8 @@ export function CustomDropdown<T extends string = string>({
                     className={cn(
                       "flex w-full cursor-pointer items-start justify-between gap-2.5 rounded-2xl px-3 py-2 text-left transition-colors",
                       isSelected
-                        ? "bg-[#10221A] text-[#36E6A0]"
-                        : "text-[#D7E2DC] hover:bg-white/[0.05] hover:text-[#F1F5F2]"
+                        ? "bg-[#1B263B] text-[#D4C4A8]"
+                        : "text-[#F4F1DE] hover:bg-white/[0.05] hover:text-[#F4F1DE]"
                     )}
                   >
                     <div className="min-w-0 flex-1">
@@ -190,8 +190,8 @@ export function CustomDropdown<T extends string = string>({
                             className={cn(
                               "rounded-full px-2 py-0.5 font-mono text-[10px]",
                               isSelected
-                                ? "bg-[#36E6A0]/20 text-[#36E6A0]"
-                                : "bg-white/[0.06] text-[#8E9B94]"
+                                ? "bg-[#D4C4A8]/20 text-[#D4C4A8]"
+                                : "bg-white/[0.06] text-[#8FA2B6]"
                             )}
                           >
                             {opt.badge}
@@ -199,14 +199,14 @@ export function CustomDropdown<T extends string = string>({
                         )}
                       </div>
                       {opt.description && (
-                        <p className="mt-0.5 line-clamp-1 text-[11px] text-[#7D8C84]">
+                        <p className="mt-0.5 line-clamp-1 text-[11px] text-[#8FA2B6]">
                           {opt.description}
                         </p>
                       )}
                     </div>
                     {isSelected && (
                       <Check
-                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#36E6A0]"
+                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D4C4A8]"
                         aria-hidden="true"
                       />
                     )}

@@ -621,11 +621,11 @@ export function AnalysisWorkspace({
     : [];
 
   return (
-    <div className="min-h-screen bg-transparent text-[#F1F5F2]">
-      <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#080B0A]/86 backdrop-blur-xl">
+    <div className="min-h-screen bg-transparent text-[#F4F1DE]">
+      <header className="sticky top-0 z-30 border-b border-[#415A77]/36 bg-[#0D1B2A]/86 backdrop-blur-xl">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#36E6A0]/35 to-transparent"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#D4C4A8]/35 to-transparent"
         />
         <div className="reqwise-container flex flex-wrap items-center justify-between gap-3 py-3">
           <div className="flex items-center gap-3">
@@ -634,7 +634,7 @@ export function AnalysisWorkspace({
               size="sm"
               showUnderline
             />
-            <span className="rounded-full border border-[#D5C6A1]/30 bg-[#D5C6A1]/10 px-3 py-0.5 font-sans text-[10.5px] font-semibold tracking-[0.06em] text-[#D5C6A1]">
+            <span className="rounded-full border border-[#D4C4A8]/30 bg-[#D4C4A8]/10 px-3 py-0.5 font-sans text-[10.5px] font-semibold tracking-[0.06em] text-[#D4C4A8]">
               {mode === "saved" ? "SAVED WORKSPACE" : "ANALYSIS WORKSPACE"}
             </span>
           </div>
@@ -648,7 +648,7 @@ export function AnalysisWorkspace({
                 className: "rounded-full",
               })}
             >
-              <BookOpen className="h-3.5 w-3.5 text-[#D5C6A1]" aria-hidden="true" />
+              <BookOpen className="h-3.5 w-3.5 text-[#D4C4A8]" aria-hidden="true" />
               How to Use
             </Link>
             {isAuthenticated ? (
@@ -689,7 +689,7 @@ export function AnalysisWorkspace({
                   className={buttonVariants({
                     variant: "outline",
                     size: "compact",
-                    className: "rounded-full hover:border-[#EF6464]/50",
+                    className: "rounded-full hover:border-[#C97B7B]/50",
                   })}
                 />
               </>
@@ -727,15 +727,15 @@ export function AnalysisWorkspace({
             <div className="flex flex-col gap-3 px-1 pt-1 lg:flex-row lg:items-end lg:justify-between">
               <div className="max-w-2xl">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#10221A]/90 px-3 py-0.5 font-mono text-[10px] font-semibold tracking-[0.06em] text-[#36E6A0]">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1B263B]/90 px-3 py-0.5 font-mono text-[10px] font-semibold tracking-[0.06em] text-[#D4C4A8]">
                     <span
                       aria-hidden="true"
-                      className="h-1.5 w-1.5 rounded-full bg-[#36E6A0]"
+                      className="h-1.5 w-1.5 rounded-full bg-[#778D7A]"
                     />
                     EVIDENCE WORKSPACE
                   </span>
                   {shouldPrepopulateClothing && (
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#10221A] px-3 py-0.5 text-xs font-medium text-[#36E6A0]">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1B263B] px-3 py-0.5 text-xs font-medium text-[#D4C4A8]">
                       <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                       Example loaded — click Analyse Request below
                     </span>
@@ -753,24 +753,24 @@ export function AnalysisWorkspace({
                   baseRotation={0}
                   enableBlur={false}
                   containerClassName="mt-2 mb-1.5"
-                  textClassName="font-display text-[32px] font-normal leading-[1.12] tracking-[-0.025em] text-[#F1F5F2] sm:text-[38px]"
+                  textClassName="font-display text-[32px] font-normal leading-[1.12] tracking-[-0.025em] text-[#F4F1DE] sm:text-[38px]"
                 >
                   Analyse a Client Request
                 </ScrollReveal>
-                <p className="text-body-sm leading-[1.55] text-[#A2AFA8] sm:text-[14.5px]">
+                <p className="text-body-sm leading-[1.55] text-[#C4CAD4] sm:text-[14.5px]">
                   Paste a raw client message below to separate clear facts,
                   unclear wording, and missing details.
                 </p>
               </div>
 
               <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="rounded-full bg-[#10221A]/85 px-3 py-1 font-medium text-[#7CEFC0]">
+                <span className="rounded-full bg-[#1B263B]/85 px-3 py-1 font-medium text-[#E2D5BE]">
                   Quote Verification
                 </span>
-                <span className="rounded-full bg-white/[0.05] px-3 py-1 font-medium text-[#C5D1CA]">
+                <span className="rounded-full bg-white/[0.05] px-3 py-1 font-medium text-[#C4CAD4]">
                   Requirement Breakdown
                 </span>
-                <span className="rounded-full bg-[#19160E]/90 px-3 py-1 font-medium text-[#E5D7B7]">
+                <span className="rounded-full bg-[#282520]/90 px-3 py-1 font-medium text-[#E2D5BE]">
                   5-Sheet Excel Export
                 </span>
               </div>
@@ -811,27 +811,27 @@ export function AnalysisWorkspace({
           />
 
           {mode === "saved" && session && (
-            <div className="relative overflow-hidden rounded-[28px] border border-white/[0.09] bg-gradient-to-br from-[#0F1714]/94 to-[#080B0A]/96 p-5 backdrop-blur-xl sm:p-6">
+            <div className="relative overflow-hidden rounded-[28px] border border-[#415A77]/36 bg-gradient-to-br from-[#1B263B]/94 to-[#0D1B2A]/96 p-5 backdrop-blur-xl sm:p-6">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#36E6A0]/45 to-transparent"
+                className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#D4C4A8]/45 to-transparent"
               />
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-3">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#415A77]/36 pb-3">
                 <div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#36E6A0]/30 bg-[#10221A] px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.06em] text-[#36E6A0]">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D4C4A8]/30 bg-[#1B263B] px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.06em] text-[#D4C4A8]">
                     SAVED WORKSPACE
                   </span>
-                  <h1 className="mt-2 mb-1 font-display text-2xl font-normal leading-[1.14] tracking-[-0.02em] text-[#F1F5F2] sm:text-3xl">
+                  <h1 className="mt-2 mb-1 font-display text-2xl font-normal leading-[1.14] tracking-[-0.02em] text-[#F4F1DE] sm:text-3xl">
                     {savedTitle || "Saved Project"}
                   </h1>
                 </div>
-                <span className="rounded-full border border-[#36E6A0]/25 bg-[#10221A]/85 px-3 py-1 font-mono text-[11px] text-[#36E6A0]">
+                <span className="rounded-full border border-[#D4C4A8]/25 bg-[#1B263B]/85 px-3 py-1 font-mono text-[11px] text-[#D4C4A8]">
                   ACCOUNT SYNCED
                 </span>
               </div>
               <label
                 htmlFor="saved-project-title"
-                className="block text-xs font-medium text-[#9AA69F]"
+                className="block text-xs font-medium text-[#C4CAD4]"
               >
                 Saved Project Title
               </label>
@@ -857,8 +857,8 @@ export function AnalysisWorkspace({
 
           {mode === "new" &&
             (session && !isInputExpanded ? (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-full border border-white/[0.09] bg-[#0B100E]/92 px-5 py-2.5 backdrop-blur-md">
-                <span className="text-xs text-[#9AA69F]">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-full border border-[#415A77]/36 bg-[#1B263B]/92 px-5 py-2.5 backdrop-blur-md">
+                <span className="text-xs text-[#C4CAD4]">
                   Need to update the message or test a different request?
                 </span>
                 <Button
@@ -912,7 +912,7 @@ export function AnalysisWorkspace({
           {session && (
             <div className="space-y-4">
               {/* Unified Full-Width Results Overview + Tab Bar (Eliminates vertical offset & empty left-column voids) */}
-              <div className="space-y-4 rounded-[26px] bg-[#0B120F]/88 p-5 shadow-[0_20px_50px_-26px_rgba(0,0,0,0.88)] backdrop-blur-xl">
+              <div className="space-y-4 rounded-[26px] bg-[#1B263B]/88 p-5 shadow-[0_20px_50px_-26px_rgba(5, 11, 20,0.88)] backdrop-blur-xl">
                 <RequirementSummary
                   projectTitle={displayedTitle}
                   projectSummary={session.originalResult.projectSummary}
@@ -943,7 +943,7 @@ export function AnalysisWorkspace({
                   className="flex-1 rounded-full"
                 >
                   <ArrowUp
-                    className="h-3.5 w-3.5 text-[#36E6A0]"
+                    className="h-3.5 w-3.5 text-[#D4C4A8]"
                     aria-hidden="true"
                   />
                   Original Request
@@ -960,7 +960,7 @@ export function AnalysisWorkspace({
                   className="flex-1 rounded-full"
                 >
                   <ArrowDown
-                    className="h-3.5 w-3.5 text-[#36E6A0]"
+                    className="h-3.5 w-3.5 text-[#D4C4A8]"
                     aria-hidden="true"
                   />
                   Analysis Results

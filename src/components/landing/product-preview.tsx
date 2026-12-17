@@ -226,7 +226,6 @@ export function ProductPreview() {
     (c) => c.status === "missing"
   ).length;
 
-  // Scroll-linked subtle depth
   const { scrollYProgress } = useScroll({
     target: cardStageRef,
     offset: ["start start", "end start"],
@@ -252,7 +251,6 @@ export function ProductPreview() {
     prefersReduced ? [0, 0] : [0, -1.4]
   );
 
-  // GPU pointer tilt + soft emerald cursor glow
   const rawHoverX = useMotionValue(0);
   const rawHoverY = useMotionValue(0);
   const cursorX = useMotionValue(280);
@@ -281,7 +279,7 @@ export function ProductPreview() {
     ([sx, hx]: number[]) => sx + hx
   );
 
-  const spotlightBackground = useMotionTemplate`radial-gradient(340px circle at ${smoothCursorX}px ${smoothCursorY}px, rgba(54, 230, 160, 0.10), transparent 70%)`;
+  const spotlightBackground = useMotionTemplate`radial-gradient(340px circle at ${smoothCursorX}px ${smoothCursorY}px, rgba(212, 196, 168, 0.11), transparent 70%)`;
 
   const canTilt = finePointer && !prefersReduced;
 
@@ -317,10 +315,10 @@ export function ProductPreview() {
         className="relative mx-auto w-full max-w-[570px] min-w-0 lg:mr-0 lg:ml-auto"
         style={{ perspective: "1200px" }}
       >
-        {/* Soft ambient backdrop glow */}
+        {/* Soft ambient navy-beige backdrop glow */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -inset-4 -z-10 rounded-[28px] bg-[radial-gradient(ellipse_at_50%_40%,rgba(54,230,160,0.14)_0%,rgba(16,34,26,0.22)_52%,transparent_78%)] blur-2xl"
+          className="pointer-events-none absolute -inset-4 -z-10 rounded-[28px] bg-[radial-gradient(ellipse_at_50%_40%,rgba(212,196,168,0.14)_0%,rgba(65,90,119,0.22)_52%,transparent_78%)] blur-2xl"
         />
 
         <motion.div
@@ -337,7 +335,7 @@ export function ProductPreview() {
             transformStyle: "preserve-3d",
             willChange: "transform",
           }}
-          className="relative flex w-full max-w-full flex-col gap-4 overflow-hidden rounded-2xl border border-white/[0.10] bg-[#0B100E]/92 p-4 text-[#F1F5F2] shadow-[0_28px_72px_-24px_rgba(0,0,0,0.9)] backdrop-blur-md transition-colors duration-200 hover:border-[#36E6A0]/35 sm:p-5"
+          className="relative flex w-full max-w-full flex-col gap-4 overflow-hidden rounded-2xl border border-[#415A77]/42 bg-[#1B263B]/92 p-4 text-[#F4F1DE] shadow-[0_28px_72px_-24px_rgba(5,11,20,0.92)] backdrop-blur-md transition-colors duration-200 hover:border-[#D4C4A8]/45 sm:p-5"
         >
           {/* Cursor spotlight */}
           {canTilt && (
@@ -354,7 +352,7 @@ export function ProductPreview() {
           {/* Top hairline highlight */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#36E6A0]/55 to-transparent"
+            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#D4C4A8]/60 to-transparent"
           />
 
           {/* 1. Clean Header + Scenario Switcher */}
@@ -362,9 +360,9 @@ export function ProductPreview() {
             <div className="flex items-center gap-2.5">
               <span
                 aria-hidden="true"
-                className="h-2 w-2 rounded-full bg-[#36E6A0] shadow-[0_0_8px_rgba(54,230,160,0.85)]"
+                className="h-2 w-2 rounded-full bg-[#D4C4A8] shadow-[0_0_8px_rgba(212,196,168,0.7)]"
               />
-              <h2 className="font-editorial text-[16px] leading-none font-bold tracking-[-0.015em] text-[#F1F5F2] sm:text-[17px]">
+              <h2 className="font-editorial text-[16px] leading-none font-bold tracking-[-0.015em] text-[#F4F1DE] sm:text-[17px]">
                 Live Evidence Traceability
               </h2>
             </div>
@@ -372,7 +370,7 @@ export function ProductPreview() {
             <div
               role="tablist"
               aria-label="Sample client requests"
-              className="inline-flex items-center gap-1 rounded-full border border-white/[0.08] bg-[#070A09]/90 p-0.5"
+              className="inline-flex items-center gap-1 rounded-full border border-[#415A77]/38 bg-[#0D1B2A]/90 p-0.5"
             >
               {(["clothing", "portfolio"] as const).map((key) => {
                 const active = scenarioKey === key;
@@ -386,8 +384,8 @@ export function ProductPreview() {
                     className={cn(
                       "cursor-pointer rounded-full px-3 py-1 font-sans text-[11.5px] font-medium transition-all",
                       active
-                        ? "bg-[#12271D] text-[#36E6A0] shadow-[inset_0_0_0_1px_rgba(54,230,160,0.38)]"
-                        : "text-[#8E9B94] hover:text-[#F1F5F2]"
+                        ? "bg-[#23324D] text-[#D4C4A8] shadow-[inset_0_0_0_1px_rgba(212,196,168,0.38)]"
+                        : "text-[#8FA2B6] hover:text-[#F4F1DE]"
                     )}
                   >
                     {SCENARIOS[key].label}
@@ -398,17 +396,17 @@ export function ProductPreview() {
           </div>
 
           {/* 2. Client Message Quote */}
-          <div className="relative z-10 rounded-xl border border-white/[0.07] bg-[#070B09]/88 px-4 py-3.5">
+          <div className="relative z-10 rounded-xl border border-[#415A77]/34 bg-[#0D1B2A]/88 px-4 py-3.5">
             <div className="mb-2 flex items-center justify-between gap-2">
-              <span className="font-sans text-[11px] font-medium text-[#9AA69F]">
+              <span className="font-sans text-[11px] font-medium text-[#C4CAD4]">
                 Client note
               </span>
-              <span className="font-sans text-[11px] text-[#6E7B74]">
+              <span className="font-sans text-[11px] text-[#8FA2B6]">
                 Hover or click highlights
               </span>
             </div>
 
-            <p className="font-sans text-[13.5px] leading-[1.75] text-[#B7C4BD]">
+            <p className="font-sans text-[13.5px] leading-[1.75] text-[#C4CAD4]">
               {scenario.segments.map((seg, idx) => {
                 if (seg.type === "text") {
                   return <span key={idx}>{seg.value}</span>;
@@ -425,11 +423,11 @@ export function ProductPreview() {
                       "box-decoration-clone inline cursor-pointer rounded-[4px] px-[3px] py-[1px] text-left underline decoration-[1.5px] underline-offset-[4px] transition-colors duration-150",
                       active
                         ? isConfirmed
-                          ? "bg-[#122D21] text-[#F1F5F2] decoration-[#36E6A0]"
-                          : "bg-[#2E2107] text-[#F1F5F2] decoration-[#F5B942]"
+                          ? "bg-[#162829] text-[#F4F1DE] decoration-[#9DB3A0]"
+                          : "bg-[#282520] text-[#F4F1DE] decoration-[#D4C4A8]"
                         : isConfirmed
-                          ? "bg-[#10221A]/55 text-[#CFFAE4] decoration-[#36E6A0]/50 hover:bg-[#122D21]"
-                          : "bg-[#2B1F06]/55 text-[#FCE0A2] decoration-[#F5B942]/50 hover:bg-[#2E2107]"
+                          ? "bg-[#162829]/65 text-[#E3ECE4] decoration-[#778D7A]/70 hover:bg-[#162829]"
+                          : "bg-[#282520]/65 text-[#F4ECD8] decoration-[#D4B483]/70 hover:bg-[#282520]"
                     )}
                   >
                     {seg.value}
@@ -442,27 +440,27 @@ export function ProductPreview() {
           {/* 3. Extracted Requirements List */}
           <div className="relative z-10 flex flex-col gap-2">
             <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
-              <span className="font-sans text-[11px] font-medium text-[#9AA69F]">
+              <span className="font-sans text-[11px] font-medium text-[#C4CAD4]">
                 Extracted scope
               </span>
 
-              <div className="flex items-center gap-3 font-sans text-[11px] text-[#8E9B94]">
+              <div className="flex items-center gap-3 font-sans text-[11px] text-[#8FA2B6]">
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#36E6A0]" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#778D7A]" />
                   {confirmedCount} Confirmed
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#F5B942]" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#D4B483]" />
                   {unclearCount} Unclear
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#EF6464]" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#C97B7B]" />
                   {missingCount} Missing
                 </span>
               </div>
             </div>
 
-            <div className="divide-y divide-white/[0.06] overflow-hidden rounded-xl border border-white/[0.08] bg-[#080C0A]/85">
+            <div className="divide-y divide-[#415A77]/28 overflow-hidden rounded-xl border border-[#415A77]/36 bg-[#0D1B2A]/82">
               {scenario.cards.map((card) => {
                 const isSelected = selectedId === card.id;
                 const isConfirmed = card.status === "confirmed";
@@ -483,11 +481,11 @@ export function ProductPreview() {
                       "relative flex w-full min-w-0 cursor-pointer items-center justify-between gap-3 px-3.5 py-2.5 text-left transition-colors duration-150",
                       isSelected
                         ? isConfirmed
-                          ? "bg-[#0F2219]"
+                          ? "bg-[#162829]/80"
                           : isUnclear
-                            ? "bg-[#221A08]"
-                            : "bg-[#241011]"
-                        : "hover:bg-white/[0.025]"
+                            ? "bg-[#282520]/80"
+                            : "bg-[#2A1C24]/80"
+                        : "hover:bg-[#1B263B]/55"
                     )}
                   >
                     {isSelected && (
@@ -496,10 +494,10 @@ export function ProductPreview() {
                         className={cn(
                           "absolute top-2 bottom-2 left-0 w-[2.5px] rounded-r-full",
                           isConfirmed
-                            ? "bg-[#36E6A0]"
+                            ? "bg-[#778D7A]"
                             : isUnclear
-                              ? "bg-[#F5B942]"
-                              : "bg-[#EF6464]"
+                              ? "bg-[#D4C4A8]"
+                              : "bg-[#C97B7B]"
                         )}
                       />
                     )}
@@ -509,18 +507,18 @@ export function ProductPreview() {
                         className={cn(
                           "mt-0.5 h-4 w-4 shrink-0",
                           isConfirmed
-                            ? "text-[#36E6A0]"
+                            ? "text-[#9DB3A0]"
                             : isUnclear
-                              ? "text-[#F5B942]"
-                              : "text-[#EF6464]"
+                              ? "text-[#D4B483]"
+                              : "text-[#C97B7B]"
                         )}
                         aria-hidden="true"
                       />
                       <div className="min-w-0 flex-1">
-                        <p className="font-sans text-[13px] font-semibold leading-snug text-[#F1F5F2]">
+                        <p className="font-sans text-[13px] font-semibold leading-snug text-[#F4F1DE]">
                           {card.title}
                         </p>
-                        <p className="mt-0.5 font-sans text-[11.5px] leading-snug text-[#8E9B94]">
+                        <p className="mt-0.5 font-sans text-[11.5px] leading-snug text-[#8FA2B6]">
                           {card.detail}
                         </p>
                       </div>
@@ -539,7 +537,7 @@ export function ProductPreview() {
           </div>
 
           {/* 4. Clean Active Insight + Action Footer */}
-          <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] pt-3">
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-t border-[#415A77]/32 pt-3">
             <div className="min-w-0 flex-1">
               <AnimatePresence mode="wait">
                 <motion.div
@@ -554,14 +552,14 @@ export function ProductPreview() {
                     className={cn(
                       "mt-0.5 h-3.5 w-3.5 shrink-0",
                       activeCard.status === "confirmed"
-                        ? "text-[#36E6A0]"
+                        ? "text-[#9DB3A0]"
                         : activeCard.status === "unclear"
-                          ? "text-[#F5B942]"
-                          : "text-[#EF6464]"
+                          ? "text-[#D4B483]"
+                          : "text-[#C97B7B]"
                     )}
                     aria-hidden="true"
                   />
-                  <p className="font-sans text-[11.5px] leading-snug text-[#C5D1CA]">
+                  <p className="font-sans text-[11.5px] leading-snug text-[#C4CAD4]">
                     {activeCard.inspectorNote}
                   </p>
                 </motion.div>
@@ -574,7 +572,7 @@ export function ProductPreview() {
                   ? "/workspace/new?example=clothing"
                   : "/workspace/new"
               }
-              className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#36E6A0]/35 bg-[#10221A]/85 px-3 py-1 font-sans text-[11.5px] font-medium text-[#36E6A0] transition-colors hover:border-[#36E6A0]/60 hover:bg-[#142D22] hover:text-[#7CEFC0]"
+              className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#D4C4A8]/42 bg-[#23324D]/90 px-3 py-1 font-sans text-[11.5px] font-medium text-[#D4C4A8] transition-colors hover:border-[#D4C4A8]/70 hover:bg-[#415A77]/45 hover:text-[#F4F1DE]"
             >
               Test live
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />

@@ -90,12 +90,12 @@ export function WorkspaceGuide({
       <div className="flex justify-end">
         <Button
           type="button"
-          variant="outline-emerald"
+          variant="outline-accent"
           size="compact"
           onClick={onReopen}
-          className="rounded-full px-4 shadow-[0_8px_24px_-12px_rgba(54,230,160,0.4)]"
+          className="rounded-full px-4 shadow-[0_8px_24px_-12px_rgba(212, 196, 168,0.4)]"
         >
-          <BookOpen className="h-3.5 w-3.5 text-[#36E6A0]" aria-hidden="true" />
+          <BookOpen className="h-3.5 w-3.5 text-[#D4C4A8]" aria-hidden="true" />
           Show How to Use Guide
         </Button>
       </div>
@@ -111,25 +111,25 @@ export function WorkspaceGuide({
     <MotionConfig reducedMotion="user">
       <section aria-label="Workspace quick guide">
         <InteractiveSpotlightCard
-          spotlightColor="#36E6A0"
+          spotlightColor="#D4C4A8"
           intensity={0.14}
           borderGlow={0.62}
           spotlightSize={320}
-          className="relative overflow-hidden rounded-[26px] border border-white/[0.095] bg-[#0B110E]/86 p-4 shadow-[0_24px_60px_-28px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-5"
+          className="relative overflow-hidden rounded-[26px] border border-[#415A77]/36 bg-[#1B263B]/86 p-4 shadow-[0_24px_60px_-28px_rgba(5, 11, 20,0.9)] backdrop-blur-xl sm:p-5"
         >
           {/* Top Emerald Rim Beam Matching Site Cards */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#36E6A0]/55 to-transparent"
+            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#D4C4A8]/55 to-transparent"
           />
 
           {/* Header Bar */}
           <div className="relative z-10 flex flex-wrap items-center justify-between gap-2.5 pb-3.5">
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#36E6A0]/30 bg-[#10221A] text-[#36E6A0]">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#D4C4A8]/30 bg-[#1B263B] text-[#D4C4A8]">
                 <BookOpen className="h-4 w-4" aria-hidden="true" />
               </span>
-              <h2 className="font-editorial text-base font-bold text-[#F1F5F2] sm:text-[17px]">
+              <h2 className="font-editorial text-base font-bold text-[#F4F1DE] sm:text-[17px]">
                 How to Use This Workspace
               </h2>
               <Badge variant="confirmed" className="font-mono text-[10px]">
@@ -171,7 +171,7 @@ export function WorkspaceGuide({
               initial={false}
               animate={{ width: `${progressPct}%` }}
               transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-              className="h-full rounded-full bg-gradient-to-r from-[#36E6A0] via-[#7CEFC0] to-[#D5C6A1]"
+              className="h-full rounded-full bg-gradient-to-r from-[#D4C4A8] via-[#E2D5BE] to-[#D4C4A8]"
             />
           </div>
 
@@ -190,10 +190,10 @@ export function WorkspaceGuide({
                     aria-label={`Step ${step.code}: ${step.title}`}
                     aria-current={isSelected ? "step" : undefined}
                     className={cn(
-                      "group relative flex h-full w-full cursor-pointer flex-col justify-between gap-2 rounded-2xl border p-3 text-left transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#36E6A0]",
+                      "group relative flex h-full w-full cursor-pointer flex-col justify-between gap-2 rounded-2xl border p-3 text-left transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4C4A8]",
                       isSelected
-                        ? "border-[#36E6A0]/45 bg-[#10221A]/88 shadow-[0_12px_28px_-16px_rgba(54,230,160,0.45)]"
-                        : "border-white/[0.07] bg-[#0D1311]/78 hover:border-white/[0.15] hover:bg-[#121A17]/90"
+                        ? "border-[#D4C4A8]/45 bg-[#1B263B]/88 shadow-[0_12px_28px_-16px_rgba(212, 196, 168,0.45)]"
+                        : "border-[#415A77]/36 bg-[#1B263B]/78 hover:border-[#415A77]/36 hover:bg-[#23324D]/90"
                     )}
                   >
                     <div className="flex w-full items-center justify-between gap-2">
@@ -201,10 +201,10 @@ export function WorkspaceGuide({
                         className={cn(
                           "flex h-7 w-7 shrink-0 items-center justify-center rounded-xl transition-colors",
                           isSelected
-                            ? "bg-[#36E6A0] text-[#051B10] shadow-[0_0_16px_-3px_rgba(54,230,160,0.65)]"
+                            ? "bg-[#D4C4A8] text-[#0D1B2A] shadow-[0_0_16px_-3px_rgba(212, 196, 168,0.65)]"
                             : isPassed
-                              ? "border border-[#36E6A0]/30 bg-[#10221A] text-[#36E6A0]"
-                              : "bg-white/[0.06] text-[#9AA69F] group-hover:text-[#36E6A0]"
+                              ? "border border-[#D4C4A8]/30 bg-[#1B263B] text-[#D4C4A8]"
+                              : "bg-white/[0.06] text-[#C4CAD4] group-hover:text-[#D4C4A8]"
                         )}
                       >
                         <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -214,10 +214,10 @@ export function WorkspaceGuide({
                         className={cn(
                           "inline-flex items-center gap-1 font-mono text-[10px] font-semibold",
                           isSelected
-                            ? "text-[#36E6A0]"
+                            ? "text-[#D4C4A8]"
                             : isPassed
-                              ? "text-[#7CEFC0]/80"
-                              : "text-[#6E7B74]"
+                              ? "text-[#E2D5BE]/80"
+                              : "text-[#8FA2B6]"
                         )}
                       >
                         {isPassed && (
@@ -232,14 +232,14 @@ export function WorkspaceGuide({
                         className={cn(
                           "text-xs font-semibold transition-colors",
                           isSelected
-                            ? "text-[#F1F5F2]"
-                            : "text-[#C6D2CC] group-hover:text-[#F1F5F2]"
+                            ? "text-[#F4F1DE]"
+                            : "text-[#C4CAD4] group-hover:text-[#F4F1DE]"
                         )}
                       >
                         {step.title}
                       </p>
                       {!isCompact && (
-                        <p className="mt-1 text-[11px] leading-[1.45] text-[#8E9B94]">
+                        <p className="mt-1 text-[11px] leading-[1.45] text-[#8FA2B6]">
                           {step.description}
                         </p>
                       )}
@@ -251,7 +251,7 @@ export function WorkspaceGuide({
           </ol>
 
           {/* Interactive Step Inspector & Prev/Next Bar */}
-          <div className="relative z-10 mt-3 flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-white/[0.075] bg-[#080C0A]/85 px-3.5 py-2.5">
+          <div className="relative z-10 mt-3 flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-[#415A77]/36 bg-[#0D1B2A]/85 px-3.5 py-2.5">
             <AnimatePresence mode="wait">
               <motion.p
                 key={currentStep.code}
@@ -259,12 +259,12 @@ export function WorkspaceGuide({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -3 }}
                 transition={{ duration: 0.16 }}
-                className="text-xs text-[#C4D0C9]"
+                className="text-xs text-[#C4CAD4]"
               >
-                <span className="mr-2 font-mono text-[10.5px] font-semibold text-[#36E6A0]">
+                <span className="mr-2 font-mono text-[10.5px] font-semibold text-[#D4C4A8]">
                   STEP {currentStep.code} · {currentStep.title.toUpperCase()}
                 </span>
-                <span className="text-[#9AA69F]">
+                <span className="text-[#C4CAD4]">
                   {isCompact ? currentStep.description : currentStep.tip}
                 </span>
               </motion.p>
@@ -280,7 +280,7 @@ export function WorkspaceGuide({
                   )
                 }
                 aria-label="Previous step"
-                className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-white/[0.09] bg-[#111715] px-2.5 py-1 font-mono text-[10.5px] text-[#B6C2BC] transition-colors hover:border-white/20 hover:text-[#F1F5F2]"
+                className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#415A77]/36 bg-[#1B263B] px-2.5 py-1 font-mono text-[10.5px] text-[#C4CAD4] transition-colors hover:border-white/20 hover:text-[#F4F1DE]"
               >
                 <ChevronLeft className="h-3 w-3" aria-hidden="true" />
                 Prev
@@ -291,7 +291,7 @@ export function WorkspaceGuide({
                   setActiveStep((prev) => (prev + 1) % GUIDE_STEPS.length)
                 }
                 aria-label="Next step"
-                className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#36E6A0]/35 bg-[#10221A] px-2.5 py-1 font-mono text-[10.5px] text-[#36E6A0] transition-colors hover:border-[#36E6A0]/65 hover:bg-[#143024]"
+                className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#D4C4A8]/35 bg-[#1B263B] px-2.5 py-1 font-mono text-[10.5px] text-[#D4C4A8] transition-colors hover:border-[#D4C4A8]/65 hover:bg-[#1B263B]"
               >
                 Next
                 <ChevronRight className="h-3 w-3" aria-hidden="true" />

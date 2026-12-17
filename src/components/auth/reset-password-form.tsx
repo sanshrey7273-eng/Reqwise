@@ -2,12 +2,14 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Loader2 } from "lucide-react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { dispatchNavigationStart } from "@/components/layout/navigation-loader";
 import { Alert } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { mapPasswordUpdateError } from "@/lib/supabase/auth-errors";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 export function ResetPasswordForm() {
   const [checkingSession, setCheckingSession] = useState(true);
@@ -15,6 +17,8 @@ export function ResetPasswordForm() {
 
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
@@ -22,6 +26,14 @@ export function ResetPasswordForm() {
   useEffect(() => {
     let active = true;
     async function verifyRecoverySession() {
+      if (!isSupabaseConfigured()) {
+        if (active) {
+          setHasValidSession(false);
+          setCheckingSession(false);
+        }
+        return;
+      }
+
       try {
         const supabase = createBrowserSupabaseClient();
         const {
@@ -47,6 +59,11 @@ export function ResetPasswordForm() {
     e.preventDefault();
     setErrorMessage(null);
 
+    if (!isSupabaseConfigured()) {
+      setErrorMessage("Authentication service is not configured.");
+      return;
+    }
+
     if (password.length < 8) {
       setErrorMessage("New password must be at least 8 characters long.");
       return;
@@ -57,16 +74,16 @@ export function ResetPasswordForm() {
     }
 
     setIsLoading(true);
+    let willNavigate = false;
     try {
       const supabase = createBrowserSupabaseClient();
       const { error } = await supabase.auth.updateUser({ password });
       if (error) {
-        setErrorMessage(
-          error.message || "Unable to update password. Please request a new link."
-        );
+        setErrorMessage(mapPasswordUpdateError(error));
         return;
       }
 
+      willNavigate = true;
       setSuccess(true);
       setTimeout(() => {
         dispatchNavigationStart();
@@ -77,14 +94,19 @@ export function ResetPasswordForm() {
     } catch {
       setErrorMessage("Unable to update password right now.");
     } finally {
-      setIsLoading(false);
+      if (!willNavigate) {
+        setIsLoading(false);
+      }
     }
   }
 
   if (checkingSession) {
     return (
-      <div className="flex items-center gap-2 text-xs text-[#9AA69F]">
-        <Loader2 className="h-4 w-4 animate-spin text-[#36E6A0]" aria-hidden="true" />
+      <div className="flex items-center gap-2 text-xs text-[#C4CAD4]">
+        <Loader2
+          className="h-4 w-4 animate-spin text-[#D4C4A8]"
+          aria-hidden="true"
+        />
         Verifying recovery session...
       </div>
     );
@@ -126,39 +148,79 @@ export function ResetPasswordForm() {
       <div>
         <label
           htmlFor="reset-password"
-          className="block text-xs font-medium text-[#9AA69F]"
+          className="block text-xs font-medium text-[#C4CAD4]"
         >
-          New Password <span className="text-[#6E7B74]">(min. 8 characters)</span>
+          New Password <span className="text-[#8FA2B6]">(min. 8 characters)</span>
         </label>
-        <Input
-          id="reset-password"
-          type="password"
-          autoComplete="new-password"
-          required
-          value={password}
-          disabled={isLoading}
-          onChange={(e) => setPassword(e.target.value)}
-          className="mt-2"
-        />
+        <div className="relative mt-2">
+          <Input
+            id="reset-password"
+            type={showPassword ? "text" : "password"}
+            autoComplete="new-password"
+            required
+            value={password}
+            disabled={isLoading}
+            onChange={(e) => {
+              setPassword(e.target.value);
+              if (errorMessage) setErrorMessage(null);
+            }}
+            placeholder="Create a new password"
+            className="pr-10"
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword((prev) => !prev)}
+            aria-label={showPassword ? "Hide password" : "Show password"}
+            className="absolute inset-y-0 right-0 flex items-center px-3 text-[#C4CAD4] transition-colors hover:text-[#F4F1DE]"
+          >
+            {showPassword ? (
+              <EyeOff className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Eye className="h-4 w-4" aria-hidden="true" />
+            )}
+          </button>
+        </div>
       </div>
 
       <div>
         <label
           htmlFor="reset-confirm"
-          className="block text-xs font-medium text-[#9AA69F]"
+          className="block text-xs font-medium text-[#C4CAD4]"
         >
           Confirm New Password
         </label>
-        <Input
-          id="reset-confirm"
-          type="password"
-          autoComplete="new-password"
-          required
-          value={confirmPassword}
-          disabled={isLoading}
-          onChange={(e) => setConfirmPassword(e.target.value)}
-          className="mt-2"
-        />
+        <div className="relative mt-2">
+          <Input
+            id="reset-confirm"
+            type={showConfirmPassword ? "text" : "password"}
+            autoComplete="new-password"
+            required
+            value={confirmPassword}
+            disabled={isLoading}
+            onChange={(e) => {
+              setConfirmPassword(e.target.value);
+              if (errorMessage) setErrorMessage(null);
+            }}
+            placeholder="Re-enter your new password"
+            className="pr-10"
+          />
+          <button
+            type="button"
+            onClick={() => setShowConfirmPassword((prev) => !prev)}
+            aria-label={
+              showConfirmPassword
+                ? "Hide confirm password"
+                : "Show confirm password"
+            }
+            className="absolute inset-y-0 right-0 flex items-center px-3 text-[#C4CAD4] transition-colors hover:text-[#F4F1DE]"
+          >
+            {showConfirmPassword ? (
+              <EyeOff className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Eye className="h-4 w-4" aria-hidden="true" />
+            )}
+          </button>
+        </div>
       </div>
 
       <Button

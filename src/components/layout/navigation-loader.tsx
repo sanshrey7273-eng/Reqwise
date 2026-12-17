@@ -229,28 +229,28 @@ export function NavigationLoader() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-            className="pointer-events-none fixed inset-0 z-[100] flex items-center justify-center bg-[#070A09]/84 backdrop-blur-md"
+            className="pointer-events-none fixed inset-0 z-[100] flex items-center justify-center bg-[#0D1B2A]/88 backdrop-blur-md"
           >
             <div className="relative flex flex-col items-center gap-4 px-6">
-              {/* Subtle ambient emerald aura behind lockup */}
+              {/* Subtle ambient Warm Beige & Slate aura behind lockup */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute top-1/2 left-1/2 h-28 w-56 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#36E6A0]/12 blur-2xl"
+                className="pointer-events-none absolute top-1/2 left-1/2 h-28 w-56 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#D4C4A8]/12 blur-2xl"
               />
 
               <div className="relative z-10">
                 <ReqwiseLogo href="" size="lg" />
               </div>
 
-              {/* Thin indeterminate emerald track + subtle outer glow */}
+              {/* Thin indeterminate Warm Beige track + subtle outer glow */}
               <div className="relative z-10 w-44 sm:w-52">
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute -inset-x-2 -inset-y-1.5 rounded-full bg-[#36E6A0]/18 blur-md"
+                  className="pointer-events-none absolute -inset-x-2 -inset-y-1.5 rounded-full bg-[#415A77]/25 blur-md"
                 />
-                <div className="relative h-[2px] w-full overflow-hidden rounded-full bg-white/[0.08] shadow-[0_0_8px_rgba(54,230,160,0.22)]">
+                <div className="relative h-[2px] w-full overflow-hidden rounded-full bg-[#415A77]/35 shadow-[0_0_8px_rgba(212,196,168,0.22)]">
                   {prefersReduced ? (
-                    <div className="h-full w-full rounded-full bg-[#36E6A0]/80" />
+                    <div className="h-full w-full rounded-full bg-[#D4C4A8]/85" />
                   ) : (
                     <motion.div
                       initial={{ x: "-100%" }}
@@ -260,7 +260,7 @@ export function NavigationLoader() {
                         repeat: Infinity,
                         ease: [0.4, 0, 0.2, 1],
                       }}
-                      className="h-full w-[44%] rounded-full bg-gradient-to-r from-transparent via-[#36E6A0]/85 to-[#7CEFC0]/75 shadow-[0_0_6px_rgba(54,230,160,0.45)]"
+                      className="h-full w-[44%] rounded-full bg-gradient-to-r from-transparent via-[#D4C4A8] to-[#F4F1DE]/80 shadow-[0_0_6px_rgba(212,196,168,0.45)]"
                     />
                   )}
                 </div>

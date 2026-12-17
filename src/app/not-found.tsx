@@ -8,8 +8,8 @@ import { Card } from "@/components/ui/card";
 
 export default function NotFoundPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-transparent text-[#F1F5F2]">
-      <header className="border-b border-white/[0.085] bg-[#0D1110]/88 py-4 backdrop-blur-md">
+    <div className="flex min-h-screen flex-col bg-transparent text-[#F4F1DE]">
+      <header className="border-b border-[#415A77]/34 bg-[#0D1B2A]/88 py-4 backdrop-blur-md">
         <div className="reqwise-container flex items-center justify-between">
           <ReqwiseLogo href="/" size="sm" showUnderline />
           <Link
@@ -24,13 +24,13 @@ export default function NotFoundPage() {
       <main className="mx-auto flex w-full max-w-lg flex-1 flex-col items-center justify-center px-6 py-16">
         <Card
           variant="surface"
-          className="relative w-full space-y-6 overflow-hidden rounded-2xl border-white/[0.11] p-8 text-center shadow-[0_28px_64px_-24px_rgba(0,0,0,0.85)]"
+          className="relative w-full space-y-6 overflow-hidden rounded-2xl border-[#415A77]/42 p-8 text-center shadow-[0_28px_64px_-24px_rgba(5,11,20,0.85)]"
         >
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#36E6A0]/50 to-transparent"
+            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#D4C4A8]/55 to-transparent"
           />
-          <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-xl border border-[#36E6A0]/35 bg-[#10221A] text-[#36E6A0]">
+          <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-xl border border-[#D4C4A8]/35 bg-[#1B263B] text-[#D4C4A8]">
             <Compass className="h-5 w-5" aria-hidden="true" />
           </div>
 
@@ -39,7 +39,7 @@ export default function NotFoundPage() {
               fontSize="clamp(2.5rem, 6vw, 3.75rem)"
               fontWeight={400}
               fontFamily="inherit"
-              color="#36E6A0"
+              color="#D4C4A8"
               trigger="hover"
               baseIntensity={0.12}
               hoverIntensity={0.4}
@@ -62,7 +62,7 @@ export default function NotFoundPage() {
             <span className="text-eyebrow block">
               ERROR 404 · ROUTE NOT FOUND
             </span>
-            <h1 className="font-display text-3xl font-normal leading-[1.12] tracking-[-0.02em] text-[#F1F5F2]">
+            <h1 className="font-display text-3xl font-normal leading-[1.12] tracking-[-0.02em] text-[#F4F1DE]">
               This route does not exist
             </h1>
             <ScrollReveal
@@ -77,7 +77,7 @@ export default function NotFoundPage() {
               baseRotation={0}
               enableBlur={false}
               containerClassName="pt-1"
-              textClassName="text-body-sm font-normal leading-[1.6] text-[#9AA69F]"
+              textClassName="text-body-sm font-normal leading-[1.6] text-[#C4CAD4]"
             >
               The page or project link may have moved, expired, or been entered
               incorrectly.

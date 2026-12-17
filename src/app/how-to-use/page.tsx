@@ -33,7 +33,7 @@ async function HeaderWithAuth() {
 
 export default function HowToUsePage() {
   return (
-    <div className="flex min-h-screen flex-col bg-transparent text-[#F1F5F2]">
+    <div className="flex min-h-screen flex-col bg-transparent text-[#F4F1DE]">
       <Suspense
         fallback={
           <SiteHeader
@@ -61,7 +61,7 @@ export default function HowToUsePage() {
               ease="power3.out"
               distance={20}
               containerClassName="type-gap-h1 text-left"
-              textClassName="type-h1 text-[#F1F5F2] text-left"
+              textClassName="type-h1 text-[#F4F1DE] text-left"
             >
               How to Use Reqwise
             </ScrollFloat>
@@ -77,7 +77,7 @@ export default function HowToUsePage() {
               baseRotation={0}
               enableBlur={false}
               containerClassName="max-w-prose"
-              textClassName="type-body text-[#A8B6AF]"
+              textClassName="type-body text-[#C4CAD4]"
             >
               Reqwise helps freelancers, developers, and small teams turn messy
               client requests into verified requirements, editable briefs,

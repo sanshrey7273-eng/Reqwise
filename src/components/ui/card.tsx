@@ -12,16 +12,16 @@ export type CardVariant =
 
 const CARD_VARIANTS: Record<CardVariant, string> = {
   default:
-    "bg-[#0E1311]/88 border border-white/[0.09] text-[#F1F5F2] shadow-[0_1px_0_rgba(241,245,242,0.035)_inset,0_16px_40px_-28px_rgba(0,0,0,0.75)] backdrop-blur-md",
+    "bg-[#1B263B]/84 border border-[#415A77]/36 text-[#F4F1DE] shadow-[0_1px_0_rgba(244,241,222,0.04)_inset,0_16px_40px_-28px_rgba(5,11,20,0.75)] backdrop-blur-md",
   surface:
-    "bg-[#0B0F0D]/86 border border-white/[0.085] text-[#F1F5F2] shadow-[0_1px_0_rgba(241,245,242,0.03)_inset] backdrop-blur-md",
+    "bg-[#142234]/88 border border-[#415A77]/32 text-[#F4F1DE] shadow-[0_1px_0_rgba(244,241,222,0.03)_inset] backdrop-blur-md",
   elevated:
-    "bg-[#141A17]/92 border border-white/[0.11] text-[#F1F5F2] shadow-[0_1px_0_rgba(241,245,242,0.05)_inset,0_20px_44px_-24px_rgba(0,0,0,0.8)] backdrop-blur-md",
+    "bg-[#23324D]/90 border border-[#415A77]/48 text-[#F4F1DE] shadow-[0_1px_0_rgba(244,241,222,0.05)_inset,0_20px_44px_-24px_rgba(5,11,20,0.82)] backdrop-blur-md",
   interactive:
-    "bg-[#0E1311]/88 border border-white/[0.09] text-[#F1F5F2] shadow-[0_1px_0_rgba(241,245,242,0.035)_inset,0_16px_40px_-28px_rgba(0,0,0,0.75)] backdrop-blur-md transition-all duration-[180ms] ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-[#36E6A0]/40 hover:bg-[#141C18]/94 hover:shadow-[0_22px_44px_-22px_rgba(0,0,0,0.85)]",
+    "bg-[#1B263B]/84 border border-[#415A77]/36 text-[#F4F1DE] shadow-[0_1px_0_rgba(244,241,222,0.04)_inset,0_16px_40px_-28px_rgba(5,11,20,0.75)] backdrop-blur-md transition-all duration-[180ms] ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-[#D4C4A8]/45 hover:bg-[#23324D]/92 hover:shadow-[0_22px_44px_-22px_rgba(5,11,20,0.88)]",
   champagne:
-    "bg-[#0E1311]/90 border border-[#D5C6A1]/25 text-[#F1F5F2] shadow-[0_1px_0_rgba(213,198,161,0.06)_inset] backdrop-blur-md",
-  light: "bg-[#F1F5F2] border border-[#D5C6A1]/40 text-[#090B0A]",
+    "bg-[#1B263B]/90 border border-[#D4C4A8]/30 text-[#F4F1DE] shadow-[0_1px_0_rgba(212,196,168,0.07)_inset] backdrop-blur-md",
+  light: "bg-[#F4F1DE] border border-[#D4C4A8]/55 text-[#0D1B2A]",
 };
 
 export interface CardProps extends HTMLAttributes<HTMLDivElement> {
@@ -45,14 +45,14 @@ export function Card({
 }
 
 /**
- * Interactive emerald-spotlight card powered by React Bits SpotlightCard,
- * aligned with Reqwise's 8px spacing scale, border tokens, and typography hierarchy.
+ * Interactive warm-beige spotlight card powered by React Bits SpotlightCard,
+ * aligned with Reqwise's 8px spacing scale, Slate borders, and Ivory typography.
  */
 export function InteractiveSpotlightCard({
   className,
-  spotlightColor = "#36E6A0",
-  intensity = 0.18,
-  borderGlow = 0.72,
+  spotlightColor = "#D4C4A8",
+  intensity = 0.14,
+  borderGlow = 0.68,
   spotlightSize = 280,
   children,
   ...props
@@ -81,7 +81,7 @@ export function CardHeader({
   return (
     <div
       className={cn(
-        "flex items-start justify-between gap-4 border-b border-white/[0.08] pb-4",
+        "flex items-start justify-between gap-4 border-b border-[#415A77]/30 pb-4",
         className
       )}
       {...props}
@@ -96,7 +96,7 @@ export function CardTitle({
   return (
     <h3
       className={cn(
-        "font-editorial text-lg font-bold leading-snug tracking-[-0.01em] text-[#F1F5F2]",
+        "font-editorial text-lg font-bold leading-snug tracking-[-0.01em] text-[#F4F1DE]",
         className
       )}
       {...props}
@@ -110,7 +110,7 @@ export function CardDescription({
 }: HTMLAttributes<HTMLParagraphElement>) {
   return (
     <p
-      className={cn("text-sm leading-relaxed text-[#9AA69F]", className)}
+      className={cn("text-sm leading-relaxed text-[#C4CAD4]", className)}
       {...props}
     />
   );
@@ -130,7 +130,7 @@ export function CardFooter({
   return (
     <div
       className={cn(
-        "mt-4 flex items-center justify-between gap-3 border-t border-white/[0.08] pt-3",
+        "mt-4 flex items-center justify-between gap-3 border-t border-[#415A77]/30 pt-3",
         className
       )}
       {...props}

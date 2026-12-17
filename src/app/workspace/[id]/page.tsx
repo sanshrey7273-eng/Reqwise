@@ -27,12 +27,12 @@ async function SavedWorkspaceContent({
 
   if (!UuidSchema.safeParse(id).success) {
     return (
-      <main className="flex min-h-screen flex-col items-center justify-center bg-transparent px-6 text-center text-[#F1F5F2]">
+      <main className="flex min-h-screen flex-col items-center justify-center bg-transparent px-6 text-center text-[#F4F1DE]">
         <Card variant="surface" className="max-w-md space-y-3 p-6">
           <h1 className="font-display text-2xl font-normal tracking-[0.015em]">
             Project Not Found
           </h1>
-          <p className="text-xs text-[#9AA69F]">
+          <p className="text-xs text-[#C4CAD4]">
             The requested project link is invalid or inaccessible.
           </p>
           <Link
@@ -49,12 +49,12 @@ async function SavedWorkspaceContent({
   const saved = await getSavedProjectById(auth.supabase, id);
   if (!saved) {
     return (
-      <main className="flex min-h-screen flex-col items-center justify-center bg-transparent px-6 text-center text-[#F1F5F2]">
+      <main className="flex min-h-screen flex-col items-center justify-center bg-transparent px-6 text-center text-[#F4F1DE]">
         <Card variant="surface" className="max-w-md space-y-3 p-6">
           <h1 className="font-display text-2xl font-normal tracking-[0.015em]">
             Project Not Found or Access Denied
           </h1>
-          <p className="text-xs text-[#9AA69F]">
+          <p className="text-xs text-[#C4CAD4]">
             This project does not exist or belongs to another account.
           </p>
           <Link
@@ -86,7 +86,7 @@ export default function SavedWorkspacePage({
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-transparent text-xs text-[#9AA69F]">
+        <div className="flex min-h-screen items-center justify-center bg-transparent text-xs text-[#C4CAD4]">
           Loading saved workspace...
         </div>
       }

@@ -77,23 +77,23 @@ export function DeliverablesChecklist({
   return (
     <MotionConfig reducedMotion="user">
       <div className="space-y-3.5">
-        <div className="rounded-[24px] bg-[#0B120F]/90 p-4 sm:p-5">
+        <div className="rounded-[24px] bg-[#1B263B]/90 p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2.5">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#10221A] text-[#36E6A0]">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1B263B] text-[#D4C4A8]">
                 <CheckSquare className="h-4 w-4" aria-hidden="true" />
               </span>
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="font-editorial text-sm font-bold text-[#F1F5F2]">
+                  <p className="font-editorial text-sm font-bold text-[#F4F1DE]">
                     {completedCount} of {deliverables.length} deliverables
                     completed
                   </p>
-                  <span className="rounded-full bg-[#10221A] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#36E6A0]">
+                  <span className="rounded-full bg-[#1B263B] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#D4C4A8]">
                     {pct}% DONE
                   </span>
                 </div>
-                <p className="mt-0.5 text-xs text-[#8E9B94]">
+                <p className="mt-0.5 text-xs text-[#8FA2B6]">
                   Check off tasks cleanly without changing requirement status.
                 </p>
               </div>
@@ -122,13 +122,13 @@ export function DeliverablesChecklist({
 
           <div
             aria-hidden="true"
-            className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[#060908]"
+            className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[#091420]"
           >
             <motion.div
               initial={false}
               animate={{ width: `${pct}%` }}
               transition={{ duration: 0.25 }}
-              className="h-full rounded-full bg-gradient-to-r from-[#36E6A0] to-[#D5C6A1]"
+              className="h-full rounded-full bg-gradient-to-r from-[#D4C4A8] to-[#D4C4A8]"
             />
           </div>
         </div>
@@ -145,28 +145,28 @@ export function DeliverablesChecklist({
             maxLength={200}
             onChange={(e) => setNewItemTitle(e.target.value)}
             placeholder="Add a custom deliverable task..."
-            className="min-w-0 flex-1 rounded-full border-white/[0.08] bg-[#080C0A] px-4 py-2 text-xs"
+            className="min-w-0 flex-1 rounded-full border-[#415A77]/36 bg-[#0D1B2A] px-4 py-2 text-xs"
           />
           <Button
             type="submit"
-            variant="outline-emerald"
+            variant="outline-accent"
             size="sm"
             disabled={!newItemTitle.trim()}
             className="shrink-0 rounded-full"
           >
-            <Plus className="h-3.5 w-3.5 text-[#36E6A0]" aria-hidden="true" />
+            <Plus className="h-3.5 w-3.5 text-[#D4C4A8]" aria-hidden="true" />
             Add Item
           </Button>
         </form>
 
         {deliverables.length === 0 ? (
-          <p className="rounded-[22px] bg-[#0B100E]/85 p-4 text-xs text-[#9AA69F]">
+          <p className="rounded-[22px] bg-[#1B263B]/85 p-4 text-xs text-[#C4CAD4]">
             No confirmed deliverables came from this message. Add custom items
             above whenever needed.
           </p>
         ) : (
           /* Clean Single Frosted List with Hairline Dividers (No individual rectangular card clutter) */
-          <ul className="divide-y divide-white/[0.06] overflow-hidden rounded-[24px] bg-[#0B100E]/90">
+          <ul className="divide-y divide-[#415A77]/30 overflow-hidden rounded-[24px] bg-[#1B263B]/90">
             {deliverables.map((item, idx) => {
               const sourceReq =
                 item.source === "ai"
@@ -181,7 +181,7 @@ export function DeliverablesChecklist({
                   className={cn(
                     "px-4 py-3.5 transition-colors duration-150",
                     item.isCompleted
-                      ? "bg-[#091410]/70"
+                      ? "bg-[#0D1B2A]/70"
                       : "hover:bg-white/[0.025]"
                   )}
                 >
@@ -224,7 +224,7 @@ export function DeliverablesChecklist({
                           type="checkbox"
                           checked={item.isCompleted}
                           onChange={() => onToggleItem(item.id)}
-                          className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-white/25 accent-[#36E6A0]"
+                          className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-white/25 accent-[#D4C4A8]"
                         />
                         <div className="min-w-0 space-y-1">
                           <label
@@ -232,27 +232,27 @@ export function DeliverablesChecklist({
                             className={cn(
                               "block cursor-pointer text-[13.5px] font-medium break-words transition-colors",
                               item.isCompleted
-                                ? "text-[#6E7B74] line-through"
-                                : "text-[#F1F5F2]"
+                                ? "text-[#8FA2B6] line-through"
+                                : "text-[#F4F1DE]"
                             )}
                           >
                             {item.title}
                           </label>
                           <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                            <span className="font-mono text-[10px] text-[#8E9B94]">
+                            <span className="font-mono text-[10px] text-[#8FA2B6]">
                               {code}
                             </span>
                             {item.source === "manual" ? (
-                              <span className="rounded-full bg-[#2B1F06] px-2 py-0.5 text-[#FFE2A3]">
+                              <span className="rounded-full bg-[#282520] px-2 py-0.5 text-[#F4ECD8]">
                                 Manual item (no source evidence)
                               </span>
                             ) : (
                               <>
-                                <span className="rounded-full bg-[#0A291C] px-2 py-0.5 text-[#C9FFE6]">
+                                <span className="rounded-full bg-[#162829] px-2 py-0.5 text-[#E3ECE4]">
                                   Source-backed
                                 </span>
                                 {item.isEdited && (
-                                  <span className="rounded-full bg-white/[0.06] px-2 py-0.5 text-[#D5C6A1]">
+                                  <span className="rounded-full bg-white/[0.06] px-2 py-0.5 text-[#D4C4A8]">
                                     Edited
                                   </span>
                                 )}
@@ -262,7 +262,7 @@ export function DeliverablesChecklist({
                                     onClick={() =>
                                       onSelectRequirement(sourceReq.id)
                                     }
-                                    className="cursor-pointer text-[#9AA69F] underline decoration-white/20 underline-offset-2 transition-colors hover:text-[#36E6A0]"
+                                    className="cursor-pointer text-[#C4CAD4] underline decoration-white/20 underline-offset-2 transition-colors hover:text-[#D4C4A8]"
                                   >
                                     From: {sourceReq.title}
                                   </button>
@@ -278,7 +278,7 @@ export function DeliverablesChecklist({
                           type="button"
                           onClick={() => startEdit(item)}
                           aria-label={`Edit ${item.title}`}
-                          className="cursor-pointer rounded-full p-1.5 text-[#9AA69F] transition-colors hover:bg-white/[0.08] hover:text-[#F1F5F2]"
+                          className="cursor-pointer rounded-full p-1.5 text-[#C4CAD4] transition-colors hover:bg-white/[0.08] hover:text-[#F4F1DE]"
                         >
                           <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
@@ -286,7 +286,7 @@ export function DeliverablesChecklist({
                           type="button"
                           onClick={() => onRemoveItem(item.id)}
                           aria-label={`Remove ${item.title}`}
-                          className="cursor-pointer rounded-full p-1.5 text-[#9AA69F] transition-colors hover:bg-[#311010] hover:text-[#EF6464]"
+                          className="cursor-pointer rounded-full p-1.5 text-[#C4CAD4] transition-colors hover:bg-[#2A1C24] hover:text-[#C97B7B]"
                         >
                           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>

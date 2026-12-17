@@ -58,12 +58,12 @@ export function SiteHeader({
   const headerBg = useTransform(
     smoothScrollY,
     [0, 120],
-    ["rgba(7, 10, 9, 0.38)", "rgba(7, 10, 9, 0.88)"]
+    ["rgba(13, 27, 42, 0.45)", "rgba(13, 27, 42, 0.92)"]
   );
   const headerBorderColor = useTransform(
     smoothScrollY,
     [0, 120],
-    ["rgba(241, 245, 242, 0.05)", "rgba(241, 245, 242, 0.11)"]
+    ["rgba(65, 90, 119, 0.20)", "rgba(65, 90, 119, 0.42)"]
   );
   const progressOpacity = useTransform(smoothScrollY, [4, 36], [0, 1]);
 
@@ -111,15 +111,15 @@ export function SiteHeader({
         className={cn(
           "sticky top-0 z-40 w-full border-b transition-[box-shadow,backdrop-filter] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
           scrolled
-            ? "shadow-[0_14px_40px_-16px_rgba(0,0,0,0.88)] backdrop-blur-xl"
-            : "border-white/[0.05] bg-[#070A09]/40 backdrop-blur-md"
+            ? "shadow-[0_14px_40px_-16px_rgba(5,11,20,0.88)] backdrop-blur-xl"
+            : "border-[#415A77]/22 bg-[#0D1B2A]/45 backdrop-blur-md"
         )}
       >
         {/* Soft hairline edge & silky spring-driven scroll progress beam */}
         <div
           aria-hidden="true"
           className={cn(
-            "pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-white/[0.08] to-transparent transition-opacity duration-500",
+            "pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#415A77]/35 to-transparent transition-opacity duration-500",
             scrolled ? "opacity-100" : "opacity-40"
           )}
         />
@@ -127,7 +127,7 @@ export function SiteHeader({
           <motion.div
             aria-hidden="true"
             style={{ scaleX: scrollScaleX, opacity: progressOpacity }}
-            className="pointer-events-none absolute right-0 -bottom-px left-0 h-px origin-left bg-gradient-to-r from-[#36E6A0]/20 via-[#36E6A0]/55 to-[#7CEFC0]/45 shadow-[0_0_4px_rgba(54,230,160,0.22)]"
+            className="pointer-events-none absolute right-0 -bottom-px left-0 h-px origin-left bg-gradient-to-r from-[#415A77]/30 via-[#D4C4A8]/75 to-[#F4F1DE]/55 shadow-[0_0_4px_rgba(212,196,168,0.28)]"
           />
         )}
 
@@ -158,10 +158,10 @@ export function SiteHeader({
                   onClick={(e) => handleNavClick(e, item.href)}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "group relative shrink-0 whitespace-nowrap py-1.5 font-editorial text-[14px] font-normal tracking-[0.01em] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#36E6A0]",
+                    "group relative shrink-0 whitespace-nowrap py-1.5 font-editorial text-[14px] font-normal tracking-[0.01em] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D4C4A8]",
                     isActive
-                      ? "text-[#F1F5F2]"
-                      : "text-[#9AA69F] hover:text-[#F1F5F2]"
+                      ? "text-[#F4F1DE]"
+                      : "text-[#C4CAD4] hover:text-[#F4F1DE]"
                   )}
                 >
                   <span className="relative z-10">{item.label}</span>
@@ -170,8 +170,8 @@ export function SiteHeader({
                   <span
                     aria-hidden="true"
                     className={cn(
-                      "pointer-events-none absolute right-0 bottom-0 left-0 h-[1.5px] origin-center rounded-full bg-gradient-to-r from-transparent via-[#36E6A0]/65 to-transparent transition-all duration-200 ease-out",
-                      "shadow-[0_0_5px_rgba(54,230,160,0.22)]",
+                      "pointer-events-none absolute right-0 bottom-0 left-0 h-[1.5px] origin-center rounded-full bg-gradient-to-r from-transparent via-[#D4C4A8]/75 to-transparent transition-all duration-200 ease-out",
+                      "shadow-[0_0_5px_rgba(212,196,168,0.24)]",
                       isActive
                         ? "scale-x-100 opacity-100"
                         : "scale-x-0 opacity-0 group-hover:scale-x-100 group-hover:opacity-100"
@@ -187,23 +187,23 @@ export function SiteHeader({
             {isAuthenticated ? (
               <Link
                 href="/dashboard"
-                className="group relative py-1.5 font-editorial text-[14px] font-normal tracking-[0.01em] text-[#B8C4BD] transition-colors duration-200 hover:text-[#F1F5F2] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#36E6A0]"
+                className="group relative py-1.5 font-editorial text-[14px] font-normal tracking-[0.01em] text-[#C4CAD4] transition-colors duration-200 hover:text-[#F4F1DE] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D4C4A8]"
               >
                 <span>Dashboard</span>
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute right-0 bottom-0 left-0 h-[1.5px] origin-center scale-x-0 rounded-full bg-gradient-to-r from-transparent via-[#36E6A0]/65 to-transparent opacity-0 shadow-[0_0_5px_rgba(54,230,160,0.22)] transition-all duration-200 ease-out group-hover:scale-x-100 group-hover:opacity-100"
+                  className="pointer-events-none absolute right-0 bottom-0 left-0 h-[1.5px] origin-center scale-x-0 rounded-full bg-gradient-to-r from-transparent via-[#D4C4A8]/75 to-transparent opacity-0 shadow-[0_0_5px_rgba(212,196,168,0.24)] transition-all duration-200 ease-out group-hover:scale-x-100 group-hover:opacity-100"
                 />
               </Link>
             ) : (
               <Link
                 href="/login"
-                className="group relative py-1.5 font-editorial text-[14px] font-normal tracking-[0.01em] text-[#B8C4BD] transition-colors duration-200 hover:text-[#F1F5F2] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#36E6A0]"
+                className="group relative py-1.5 font-editorial text-[14px] font-normal tracking-[0.01em] text-[#C4CAD4] transition-colors duration-200 hover:text-[#F4F1DE] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D4C4A8]"
               >
                 <span>Sign In</span>
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute right-0 bottom-0 left-0 h-[1.5px] origin-center scale-x-0 rounded-full bg-gradient-to-r from-transparent via-[#36E6A0]/65 to-transparent opacity-0 shadow-[0_0_5px_rgba(54,230,160,0.22)] transition-all duration-200 ease-out group-hover:scale-x-100 group-hover:opacity-100"
+                  className="pointer-events-none absolute right-0 bottom-0 left-0 h-[1.5px] origin-center scale-x-0 rounded-full bg-gradient-to-r from-transparent via-[#D4C4A8]/75 to-transparent opacity-0 shadow-[0_0_5px_rgba(212,196,168,0.24)] transition-all duration-200 ease-out group-hover:scale-x-100 group-hover:opacity-100"
                 />
               </Link>
             )}
@@ -214,7 +214,7 @@ export function SiteHeader({
                 variant: "primary",
                 size: scrolled ? "compact" : "sm",
                 className:
-                  "group shadow-[0_10px_28px_-10px_rgba(54,230,160,0.55)] transition-all duration-200",
+                  "group shadow-[0_10px_28px_-10px_rgba(212,196,168,0.45)] transition-all duration-200",
               })}
             >
               <span>Open Workspace</span>
@@ -260,7 +260,7 @@ export function SiteHeader({
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-              className="overflow-hidden border-t border-white/[0.08] bg-[#080B0A]/96 backdrop-blur-xl lg:hidden"
+              className="overflow-hidden border-t border-[#415A77]/32 bg-[#0D1B2A]/96 backdrop-blur-xl lg:hidden"
             >
               <nav
                 aria-label="Mobile navigation"
@@ -282,19 +282,19 @@ export function SiteHeader({
                       className={cn(
                         "flex min-h-[42px] items-center justify-between rounded-xl px-3.5 py-2 text-sm font-medium transition-colors",
                         isActive
-                          ? "border border-[#36E6A0]/25 bg-[#10221A]/80 text-[#F1F5F2]"
-                          : "text-[#A7B2AC] hover:bg-white/[0.04] hover:text-[#F1F5F2]"
+                          ? "border border-[#D4C4A8]/30 bg-[#1B263B]/85 text-[#F4F1DE]"
+                          : "text-[#C4CAD4] hover:bg-[#1B263B]/60 hover:text-[#F4F1DE]"
                       )}
                     >
                       <span>{item.label}</span>
                       {isActive && (
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#36E6A0]" />
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#D4C4A8]" />
                       )}
                     </Link>
                   );
                 })}
 
-                <div className="mt-3 flex flex-col gap-2.5 border-t border-white/[0.08] pt-3 sm:flex-row">
+                <div className="mt-3 flex flex-col gap-2.5 border-t border-[#415A77]/32 pt-3 sm:flex-row">
                   <Link
                     href={isAuthenticated ? "/dashboard" : "/login"}
                     onClick={() => setMobileOpen(false)}

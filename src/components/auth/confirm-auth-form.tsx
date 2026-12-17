@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import type { EmailOtpType } from "@supabase/supabase-js";
-import { Loader2, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 interface ConfirmAuthFormProps {
   tokenHash: string;
@@ -60,12 +61,12 @@ export function ConfirmAuthForm({
   // so automated email security scanners/prefetchers cannot consume one-time tokens.
   return (
     <div className="space-y-4">
-      <div className="flex items-start gap-2.5 rounded-lg border border-[#16D364]/30 bg-[#075C32]/20 p-3.5 text-xs text-[#A1A1AA]">
+      <div className="flex items-start gap-2.5 rounded-xl border border-[#415A77]/42 bg-[#0D1B2A]/85 p-3.5 text-xs text-[#F4F1DE]">
         <ShieldCheck
-          className="mt-0.5 h-4 w-4 shrink-0 text-[#16D364]"
+          className="mt-0.5 h-4 w-4 shrink-0 text-[#D4C4A8]"
           aria-hidden="true"
         />
-        <p className="leading-relaxed">{copy.description}</p>
+        <p className="leading-relaxed text-[#C4CAD4]">{copy.description}</p>
       </div>
 
       <form
@@ -79,25 +80,21 @@ export function ConfirmAuthForm({
         <input type="hidden" name="type" value={type} />
         <input type="hidden" name="next" value={nextPath} />
 
-        <button
+        <Button
           type="submit"
-          disabled={isSubmitting}
-          className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-lg bg-[#16D364] px-4 py-2 text-sm font-semibold text-[#080909] transition-colors hover:bg-[#12B956] disabled:opacity-60"
+          variant="primary"
+          size="lg"
+          isLoading={isSubmitting}
+          loadingText={copy.loadingLabel}
+          className="w-full"
         >
-          {isSubmitting ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-              {copy.loadingLabel}
-            </>
-          ) : (
-            copy.buttonLabel
-          )}
-        </button>
+          {copy.buttonLabel}
+        </Button>
       </form>
 
-      <p className="border-t border-[#272B29] pt-4 text-center text-xs text-[#A1A1AA]">
+      <p className="border-t border-[#415A77]/32 pt-4 text-center text-xs text-[#C4CAD4]">
         Link expired or not working?{" "}
-        <Link href="/login" className="font-medium text-[#16D364] hover:underline">
+        <Link href="/login" className="font-medium text-[#D4C4A8] hover:underline">
           Go to Sign In
         </Link>
       </p>

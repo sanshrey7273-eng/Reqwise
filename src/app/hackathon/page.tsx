@@ -30,7 +30,7 @@ async function HeaderWithAuth() {
 
 export default function HackathonPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-transparent text-[#F1F5F2]">
+    <div className="flex min-h-screen flex-col bg-transparent text-[#F4F1DE]">
       <Suspense
         fallback={
           <SiteHeader

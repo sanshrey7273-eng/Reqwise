@@ -16,7 +16,7 @@ export default function LoginPage() {
     >
       <Suspense
         fallback={
-          <p className="text-xs text-[#A1A1AA]">Loading sign-in form...</p>
+          <p className="text-xs text-[#C4CAD4]">Loading sign-in form...</p>
         }
       >
         <LoginForm />

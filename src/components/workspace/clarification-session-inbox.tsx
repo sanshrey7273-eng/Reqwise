@@ -43,15 +43,15 @@ const ANSWER_STATUS_STYLE: Record<
 > = {
   answered: {
     label: "Answered",
-    className: "border-[#16D364]/45 bg-[#16D364]/15 text-[#16D364]",
+    className: "border-[#D4C4A8]/45 bg-[#D4C4A8]/15 text-[#D4C4A8]",
   },
   needs_discussion: {
     label: "Needs Discussion",
-    className: "border-[#F5B942]/45 bg-[#F5B942]/15 text-[#F5B942]",
+    className: "border-[#D4B483]/45 bg-[#D4B483]/15 text-[#D4B483]",
   },
   not_applicable: {
     label: "Not Applicable",
-    className: "border-[#71717A]/45 bg-[#71717A]/15 text-[#A1A1AA]",
+    className: "border-[#8FA2B6]/45 bg-[#8FA2B6]/15 text-[#C4CAD4]",
   },
 };
 
@@ -286,16 +286,16 @@ export function ClarificationSessionInbox({
   return (
     <div
       data-testid="clarification-session-inbox"
-      className="space-y-4 rounded-xl border border-sky-400/35 bg-[#0E1010] p-4"
+      className="space-y-4 rounded-xl border border-[#415A77]/50 bg-[#1B263B] p-4"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#272B29] pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#415A77] pb-3">
         <div className="flex items-center gap-2">
-          <Inbox className="h-4 w-4 text-sky-300" aria-hidden="true" />
+          <Inbox className="h-4 w-4 text-[#89A4C2]" aria-hidden="true" />
           <div>
-            <h4 className="text-sm font-semibold text-[#F4F4F5]">
+            <h4 className="text-sm font-semibold text-[#F4F1DE]">
               Clarification Inbox — {clientLabel || "Client Session"}
             </h4>
-            <p className="text-[11px] text-[#A1A1AA]">
+            <p className="text-[11px] text-[#C4CAD4]">
               Review received answers, analyze suggested updates, and approve
               changes before they modify your project scope.
             </p>
@@ -305,7 +305,7 @@ export function ClarificationSessionInbox({
         <button
           type="button"
           onClick={onClose}
-          className="inline-flex min-h-[30px] items-center gap-1 rounded-md border border-[#272B29] bg-[#141616] px-2.5 py-1 text-[11px] font-medium text-[#A1A1AA] hover:text-[#F4F4F5]"
+          className="inline-flex min-h-[30px] items-center gap-1 rounded-md border border-[#415A77] bg-[#1B263B] px-2.5 py-1 text-[11px] font-medium text-[#C4CAD4] hover:text-[#F4F1DE]"
         >
           <X className="h-3 w-3" aria-hidden="true" />
           Close Inbox
@@ -313,9 +313,9 @@ export function ClarificationSessionInbox({
       </div>
 
       {isLoading ? (
-        <div className="flex items-center gap-2 rounded-lg border border-[#272B29] bg-[#141616] p-3 text-xs text-[#A1A1AA]">
+        <div className="flex items-center gap-2 rounded-lg border border-[#415A77] bg-[#1B263B] p-3 text-xs text-[#C4CAD4]">
           <Loader2
-            className="h-4 w-4 animate-spin text-[#16D364]"
+            className="h-4 w-4 animate-spin text-[#D4C4A8]"
             aria-hidden="true"
           />
           Loading submitted clarification answers...
@@ -323,13 +323,13 @@ export function ClarificationSessionInbox({
       ) : loadError ? (
         <div
           role="alert"
-          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#EF6464]/45 bg-[#EF6464]/10 p-3 text-xs text-[#EF6464]"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#C97B7B]/45 bg-[#C97B7B]/10 p-3 text-xs text-[#C97B7B]"
         >
           <span>{loadError}</span>
           <button
             type="button"
             onClick={() => void loadDetail()}
-            className="rounded border border-[#EF6464]/50 px-2.5 py-1 text-[11px] font-semibold text-[#F4F4F5]"
+            className="rounded border border-[#C97B7B]/50 px-2.5 py-1 text-[11px] font-semibold text-[#F4F1DE]"
           >
             Retry
           </button>
@@ -337,7 +337,7 @@ export function ClarificationSessionInbox({
       ) : detail ? (
         <>
           <div className="space-y-2.5">
-            <h5 className="text-xs font-semibold text-[#A1A1AA]">
+            <h5 className="text-xs font-semibold text-[#C4CAD4]">
               Client Responses ({questions.length})
             </h5>
             <ul className="space-y-2">
@@ -349,10 +349,10 @@ export function ClarificationSessionInbox({
                 return (
                   <li
                     key={q.id}
-                    className="space-y-2 rounded-lg border border-[#272B29] bg-[#141616] p-3"
+                    className="space-y-2 rounded-lg border border-[#415A77] bg-[#1B263B] p-3"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-xs font-medium text-[#F4F4F5]">
+                      <p className="text-xs font-medium text-[#F4F1DE]">
                         {q.questionText}
                       </p>
                       {statusMeta ? (
@@ -362,20 +362,20 @@ export function ClarificationSessionInbox({
                           {statusMeta.label}
                         </span>
                       ) : (
-                        <span className="rounded-md border border-[#272B29] px-2 py-0.5 text-[11px] text-[#71717A]">
+                        <span className="rounded-md border border-[#415A77] px-2 py-0.5 text-[11px] text-[#8FA2B6]">
                           Skipped (Optional)
                         </span>
                       )}
                     </div>
 
                     {ans?.answerText && (
-                      <div className="rounded-md border border-[#272B29] bg-[#080909] px-3 py-2 text-xs leading-relaxed text-[#F4F4F5] break-words">
+                      <div className="rounded-md border border-[#415A77] bg-[#0D1B2A] px-3 py-2 text-xs leading-relaxed text-[#F4F1DE] break-words">
                         {ans.answerText}
                       </div>
                     )}
 
                     {ans?.submittedAt && (
-                      <p className="text-[11px] text-[#71717A]">
+                      <p className="text-[11px] text-[#8FA2B6]">
                         Submitted {formatUtcDateLabel(ans.submittedAt)}
                       </p>
                     )}
@@ -385,13 +385,13 @@ export function ClarificationSessionInbox({
             </ul>
           </div>
 
-          <div className="space-y-3 border-t border-[#272B29] pt-3">
+          <div className="space-y-3 border-t border-[#415A77] pt-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h5 className="text-xs font-semibold text-[#F4F4F5]">
+                <h5 className="text-xs font-semibold text-[#F4F1DE]">
                   AI Reclassification &amp; Update Proposals
                 </h5>
-                <p className="text-[11px] text-[#71717A]">
+                <p className="text-[11px] text-[#8FA2B6]">
                   Human approval is required before any update modifies
                   confirmed requirements, brief fields, or deliverables.
                 </p>
@@ -405,7 +405,7 @@ export function ClarificationSessionInbox({
                       void handleGenerateProposals(proposals.length > 0)
                     }
                     disabled={isGenerating || !hasDirectAnsweredReply}
-                    className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg bg-[#16D364] px-3.5 py-1.5 text-xs font-semibold text-[#080909] hover:bg-[#12B956] disabled:cursor-not-allowed disabled:opacity-45"
+                    className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg bg-[#D4C4A8] px-3.5 py-1.5 text-xs font-semibold text-[#0D1B2A] hover:bg-[#E2D5BE] disabled:cursor-not-allowed disabled:opacity-45"
                   >
                     {isGenerating ? (
                       <>
@@ -427,7 +427,7 @@ export function ClarificationSessionInbox({
                     type="button"
                     onClick={() => void handleGenerateProposals(true)}
                     disabled={isGenerating || isReviewing}
-                    className="inline-flex min-h-[32px] items-center gap-1.5 rounded-lg border border-[#272B29] bg-[#141616] px-3 py-1 text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F5] disabled:opacity-45"
+                    className="inline-flex min-h-[32px] items-center gap-1.5 rounded-lg border border-[#415A77] bg-[#1B263B] px-3 py-1 text-xs font-medium text-[#C4CAD4] hover:text-[#F4F1DE] disabled:opacity-45"
                   >
                     <RefreshCw
                       className={`h-3 w-3 ${isGenerating ? "animate-spin" : ""}`}
@@ -440,7 +440,7 @@ export function ClarificationSessionInbox({
             </div>
 
             {!hasDirectAnsweredReply && (
-              <p className="rounded-lg border border-[#F5B942]/35 bg-[#F5B942]/10 px-3 py-2 text-xs text-[#F5B942]">
+              <p className="rounded-lg border border-[#D4B483]/35 bg-[#D4B483]/10 px-3 py-2 text-xs text-[#D4B483]">
                 All client responses in this session were marked Needs
                 Discussion or Not Applicable. Unclear and Missing items remain
                 unresolved until clarified.
@@ -450,7 +450,7 @@ export function ClarificationSessionInbox({
             {generateError && (
               <div
                 role="alert"
-                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#EF6464]/45 bg-[#EF6464]/10 px-3 py-2 text-xs text-[#EF6464]"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#C97B7B]/45 bg-[#C97B7B]/10 px-3 py-2 text-xs text-[#C97B7B]"
               >
                 <span className="flex items-center gap-1.5">
                   <AlertCircle className="h-3.5 w-3.5 shrink-0" />
@@ -461,7 +461,7 @@ export function ClarificationSessionInbox({
                   onClick={() =>
                     void handleGenerateProposals(proposals.length > 0)
                   }
-                  className="rounded border border-[#EF6464]/50 px-2.5 py-1 text-[11px] font-semibold text-[#F4F4F5]"
+                  className="rounded border border-[#C97B7B]/50 px-2.5 py-1 text-[11px] font-semibold text-[#F4F1DE]"
                 >
                   Retry
                 </button>
@@ -469,7 +469,7 @@ export function ClarificationSessionInbox({
             )}
 
             {warnings.length > 0 && (
-              <div className="space-y-1 rounded-lg border border-[#F5B942]/40 bg-[#F5B942]/10 p-3 text-xs text-[#F5B942]">
+              <div className="space-y-1 rounded-lg border border-[#D4B483]/40 bg-[#D4B483]/10 p-3 text-xs text-[#D4B483]">
                 {warnings.map((w, idx) => (
                   <p key={idx}>{w}</p>
                 ))}
@@ -479,13 +479,13 @@ export function ClarificationSessionInbox({
             {reviewError && (
               <div
                 role="alert"
-                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#EF6464]/45 bg-[#EF6464]/10 px-3 py-2 text-xs text-[#EF6464]"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#C97B7B]/45 bg-[#C97B7B]/10 px-3 py-2 text-xs text-[#C97B7B]"
               >
                 <span>{reviewError}</span>
                 <button
                   type="button"
                   onClick={() => void loadDetail()}
-                  className="rounded border border-[#EF6464]/50 px-2.5 py-1 text-[11px] font-semibold text-[#F4F4F5]"
+                  className="rounded border border-[#C97B7B]/50 px-2.5 py-1 text-[11px] font-semibold text-[#F4F1DE]"
                 >
                   Reload Proposals
                 </button>
@@ -495,7 +495,7 @@ export function ClarificationSessionInbox({
             {reviewSuccessNotice && (
               <div
                 role="status"
-                className="flex items-center gap-2 rounded-lg border border-[#16D364]/45 bg-[#075C32]/25 px-3 py-2 text-xs text-[#16D364]"
+                className="flex items-center gap-2 rounded-lg border border-[#D4C4A8]/45 bg-[#162829]/25 px-3 py-2 text-xs text-[#D4C4A8]"
               >
                 <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{reviewSuccessNotice}</span>
@@ -504,8 +504,8 @@ export function ClarificationSessionInbox({
 
             {pendingProposals.length > 0 && (
               <div className="space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#272B29] bg-[#141616] px-3 py-2">
-                  <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-[#F4F4F5]">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#415A77] bg-[#1B263B] px-3 py-2">
+                  <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-[#F4F1DE]">
                     <input
                       type="checkbox"
                       checked={
@@ -513,7 +513,7 @@ export function ClarificationSessionInbox({
                         selectedIds.length === pendingProposals.length
                       }
                       onChange={toggleSelectAllPending}
-                      className="h-3.5 w-3.5 rounded border-[#272B29] accent-[#16D364]"
+                      className="h-3.5 w-3.5 rounded border-[#415A77] accent-[#D4C4A8]"
                     />
                     Pending Review ({pendingProposals.length})
                   </label>
@@ -525,7 +525,7 @@ export function ClarificationSessionInbox({
                         void handleReviewProposals(selectedIds, "approved")
                       }
                       disabled={isReviewing || selectedIds.length === 0}
-                      className="inline-flex min-h-[30px] items-center gap-1 rounded-md bg-[#16D364] px-3 py-1 text-[11px] font-semibold text-[#080909] hover:bg-[#12B956] disabled:opacity-45"
+                      className="inline-flex min-h-[30px] items-center gap-1 rounded-md bg-[#D4C4A8] px-3 py-1 text-[11px] font-semibold text-[#0D1B2A] hover:bg-[#E2D5BE] disabled:opacity-45"
                     >
                       {isReviewing ? (
                         <Loader2 className="h-3 w-3 animate-spin" />
@@ -540,7 +540,7 @@ export function ClarificationSessionInbox({
                         void handleReviewProposals(selectedIds, "rejected")
                       }
                       disabled={isReviewing || selectedIds.length === 0}
-                      className="inline-flex min-h-[30px] items-center gap-1 rounded-md border border-[#EF6464]/45 bg-[#EF6464]/10 px-3 py-1 text-[11px] font-semibold text-[#EF6464] hover:bg-[#EF6464]/20 disabled:opacity-45"
+                      className="inline-flex min-h-[30px] items-center gap-1 rounded-md border border-[#C97B7B]/45 bg-[#C97B7B]/10 px-3 py-1 text-[11px] font-semibold text-[#C97B7B] hover:bg-[#C97B7B]/20 disabled:opacity-45"
                     >
                       <XCircle className="h-3 w-3" />
                       Reject Selected ({selectedIds.length})
@@ -561,7 +561,7 @@ export function ClarificationSessionInbox({
                       <li
                         key={proposal.id}
                         data-testid={`pending-proposal-${proposal.targetType}`}
-                        className="space-y-2.5 rounded-xl border border-[#272B29] bg-[#141616] p-3.5"
+                        className="space-y-2.5 rounded-xl border border-[#415A77] bg-[#1B263B] p-3.5"
                       >
                         <div className="flex flex-wrap items-start justify-between gap-2">
                           <label className="flex cursor-pointer items-start gap-2.5">
@@ -569,18 +569,18 @@ export function ClarificationSessionInbox({
                               type="checkbox"
                               checked={isChecked}
                               onChange={() => toggleSelection(proposal.id)}
-                              className="mt-0.5 h-3.5 w-3.5 rounded border-[#272B29] accent-[#16D364]"
+                              className="mt-0.5 h-3.5 w-3.5 rounded border-[#415A77] accent-[#D4C4A8]"
                             />
                             <div className="space-y-1">
                               <div className="flex flex-wrap items-center gap-2">
-                                <span className="inline-flex items-center gap-1 rounded border border-[#16D364]/40 bg-[#16D364]/10 px-2 py-0.5 text-[11px] font-semibold text-[#16D364]">
+                                <span className="inline-flex items-center gap-1 rounded border border-[#D4C4A8]/40 bg-[#D4C4A8]/10 px-2 py-0.5 text-[11px] font-semibold text-[#D4C4A8]">
                                   <FileDiff
                                     className="h-3 w-3"
                                     aria-hidden="true"
                                   />
                                   {TARGET_TYPE_LABEL[proposal.targetType]}
                                 </span>
-                                <span className="text-xs font-semibold text-[#F4F4F5]">
+                                <span className="text-xs font-semibold text-[#F4F1DE]">
                                   {targetLabel}
                                 </span>
                               </div>
@@ -597,7 +597,7 @@ export function ClarificationSessionInbox({
                                 )
                               }
                               disabled={isReviewing}
-                              className="inline-flex min-h-[28px] items-center gap-1 rounded-md bg-[#16D364] px-2.5 py-1 text-[11px] font-semibold text-[#080909] hover:bg-[#12B956] disabled:opacity-45"
+                              className="inline-flex min-h-[28px] items-center gap-1 rounded-md bg-[#D4C4A8] px-2.5 py-1 text-[11px] font-semibold text-[#0D1B2A] hover:bg-[#E2D5BE] disabled:opacity-45"
                             >
                               <Check className="h-3 w-3" />
                               Approve
@@ -611,7 +611,7 @@ export function ClarificationSessionInbox({
                                 )
                               }
                               disabled={isReviewing}
-                              className="inline-flex min-h-[28px] items-center gap-1 rounded-md border border-[#EF6464]/45 bg-[#EF6464]/10 px-2.5 py-1 text-[11px] font-semibold text-[#EF6464] hover:bg-[#EF6464]/20 disabled:opacity-45"
+                              className="inline-flex min-h-[28px] items-center gap-1 rounded-md border border-[#C97B7B]/45 bg-[#C97B7B]/10 px-2.5 py-1 text-[11px] font-semibold text-[#C97B7B] hover:bg-[#C97B7B]/20 disabled:opacity-45"
                             >
                               <XCircle className="h-3 w-3" />
                               Reject
@@ -620,35 +620,35 @@ export function ClarificationSessionInbox({
                         </div>
 
                         <div className="grid gap-2 sm:grid-cols-2">
-                          <div className="rounded-lg border border-[#272B29] bg-[#0E1010] p-2.5">
-                            <p className="text-[10px] font-semibold uppercase tracking-wide text-[#71717A]">
+                          <div className="rounded-lg border border-[#415A77] bg-[#1B263B] p-2.5">
+                            <p className="text-[10px] font-semibold uppercase tracking-wide text-[#8FA2B6]">
                               Before
                             </p>
-                            <p className="mt-1 text-xs text-[#A1A1AA] break-words">
+                            <p className="mt-1 text-xs text-[#C4CAD4] break-words">
                               {formatProposalValue(proposal.previousValue)}
                             </p>
                           </div>
-                          <div className="rounded-lg border border-[#16D364]/35 bg-[#075C32]/15 p-2.5">
-                            <p className="text-[10px] font-semibold uppercase tracking-wide text-[#16D364]">
+                          <div className="rounded-lg border border-[#D4C4A8]/35 bg-[#162829]/15 p-2.5">
+                            <p className="text-[10px] font-semibold uppercase tracking-wide text-[#D4C4A8]">
                               Proposed After
                             </p>
-                            <p className="mt-1 text-xs text-[#F4F4F5] break-words">
+                            <p className="mt-1 text-xs text-[#F4F1DE] break-words">
                               {formatProposalValue(proposal.proposedValue)}
                             </p>
                           </div>
                         </div>
 
-                        <div className="flex items-start gap-2 rounded-lg border border-[#272B29] bg-[#080909] px-3 py-2 text-xs text-[#A1A1AA]">
+                        <div className="flex items-start gap-2 rounded-lg border border-[#415A77] bg-[#0D1B2A] px-3 py-2 text-xs text-[#C4CAD4]">
                           <Quote
-                            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#16D364]"
+                            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D4C4A8]"
                             aria-hidden="true"
                           />
                           <div className="space-y-1">
-                            <p className="text-[#F4F4F5] break-words">
+                            <p className="text-[#F4F1DE] break-words">
                               &ldquo;{proposal.evidenceProvenance.evidenceQuote}
                               &rdquo;
                             </p>
-                            <p className="text-[11px] text-[#71717A]">
+                            <p className="text-[11px] text-[#8FA2B6]">
                               {proposal.explanation}
                             </p>
                           </div>
@@ -662,32 +662,32 @@ export function ClarificationSessionInbox({
 
             {reviewedProposals.length > 0 && (
               <div className="space-y-2 pt-2">
-                <h6 className="text-[11px] font-semibold uppercase tracking-wide text-[#71717A]">
+                <h6 className="text-[11px] font-semibold uppercase tracking-wide text-[#8FA2B6]">
                   Reviewed History ({reviewedProposals.length})
                 </h6>
                 <ul className="space-y-1.5">
                   {reviewedProposals.map((proposal) => (
                     <li
                       key={proposal.id}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#272B29] bg-[#141616] px-3 py-2 text-xs"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#415A77] bg-[#1B263B] px-3 py-2 text-xs"
                     >
                       <div className="min-w-0 flex-1 space-y-0.5">
-                        <span className="font-medium text-[#F4F4F5]">
+                        <span className="font-medium text-[#F4F1DE]">
                           {TARGET_TYPE_LABEL[proposal.targetType]}:{" "}
                           {proposal.targetType === "brief_field"
                             ? (BRIEF_FIELD_LABELS[proposal.targetIdentifier] ??
                               proposal.targetIdentifier)
                             : proposal.targetIdentifier}
                         </span>
-                        <p className="truncate text-[11px] text-[#71717A]">
+                        <p className="truncate text-[11px] text-[#8FA2B6]">
                           {proposal.explanation}
                         </p>
                       </div>
                       <span
                         className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold capitalize ${
                           proposal.reviewStatus === "approved"
-                            ? "border-[#16D364]/40 bg-[#16D364]/15 text-[#16D364]"
-                            : "border-[#EF6464]/40 bg-[#EF6464]/15 text-[#EF6464]"
+                            ? "border-[#D4C4A8]/40 bg-[#D4C4A8]/15 text-[#D4C4A8]"
+                            : "border-[#C97B7B]/40 bg-[#C97B7B]/15 text-[#C97B7B]"
                         }`}
                       >
                         {proposal.reviewStatus}

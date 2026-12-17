@@ -8,32 +8,34 @@ export type ButtonVariant =
   | "secondary"
   | "secondary-light"
   | "outline"
-  | "outline-emerald"
+  | "outline-accent"
   | "champagne"
   | "ghost"
   | "destructive";
 
 export type ButtonSize = "compact" | "sm" | "md" | "lg" | "icon";
 
+const OUTLINE_ACCENT_CLASS =
+  "bg-[#1B263B]/72 text-[#F4F1DE] border border-[#D4C4A8]/42 hover:border-[#D4C4A8]/78 hover:bg-[#23324D] active:scale-[0.985]";
+
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "bg-[#36E6A0] text-[#062115] border border-[#36E6A0]/70 font-semibold shadow-[0_1px_0_rgba(255,255,255,0.22)_inset,0_10px_26px_-14px_rgba(54,230,160,0.55)] hover:bg-[#4EEBA9] hover:shadow-[0_1px_0_rgba(255,255,255,0.28)_inset,0_14px_30px_-12px_rgba(54,230,160,0.65)] active:scale-[0.985]",
+    "bg-[#D4C4A8] text-[#0D1B2A] border border-[#D4C4A8]/85 font-semibold shadow-[0_1px_0_rgba(244,241,222,0.28)_inset,0_10px_26px_-14px_rgba(212,196,168,0.48)] hover:bg-[#E2D5BE] hover:shadow-[0_1px_0_rgba(244,241,222,0.34)_inset,0_14px_30px_-12px_rgba(212,196,168,0.58)] active:scale-[0.985]",
   "primary-light":
-    "bg-[#10221A] text-[#F1F5F2] border border-[#202622] hover:bg-[#36E6A0] hover:text-[#062115] active:scale-[0.985]",
+    "bg-[#1B263B] text-[#F4F1DE] border border-[#415A77] hover:bg-[#D4C4A8] hover:text-[#0D1B2A] hover:border-[#D4C4A8] active:scale-[0.985]",
   secondary:
-    "bg-[#1A201D]/92 text-[#F1F5F2] border border-white/[0.11] shadow-[0_1px_0_rgba(241,245,242,0.05)_inset] hover:border-[#D5C6A1]/45 hover:bg-[#202622] active:scale-[0.985]",
+    "bg-[#1B263B]/92 text-[#F4F1DE] border border-[#415A77]/45 shadow-[0_1px_0_rgba(244,241,222,0.05)_inset] hover:border-[#D4C4A8]/45 hover:bg-[#23324D] active:scale-[0.985]",
   "secondary-light":
-    "bg-[#F1F5F2] text-[#090B0A] border border-[#D5C6A1]/40 hover:border-[#090B0A]",
+    "bg-[#F4F1DE] text-[#0D1B2A] border border-[#D4C4A8]/55 hover:border-[#0D1B2A]",
   outline:
-    "bg-[#0D1110]/75 text-[#F1F5F2] border border-white/[0.14] hover:border-[#36E6A0]/55 hover:bg-[#10221A]/70 active:scale-[0.985]",
-  "outline-emerald":
-    "bg-[#0A291C]/55 text-[#F1F5F2] border border-[#36E6A0]/40 hover:border-[#36E6A0]/80 hover:bg-[#10221A]/90 active:scale-[0.985]",
+    "bg-[#0D1B2A]/78 text-[#F4F1DE] border border-[#415A77]/50 hover:border-[#D4C4A8]/55 hover:bg-[#1B263B]/85 active:scale-[0.985]",
+  "outline-accent": OUTLINE_ACCENT_CLASS,
   champagne:
-    "bg-[#D5C6A1]/10 text-[#D5C6A1] border border-[#D5C6A1]/30 hover:bg-[#D5C6A1]/18 hover:border-[#D5C6A1]/55 active:scale-[0.985]",
+    "bg-[#D4C4A8]/12 text-[#D4C4A8] border border-[#D4C4A8]/32 hover:bg-[#D4C4A8]/22 hover:border-[#D4C4A8]/58 active:scale-[0.985]",
   ghost:
-    "bg-transparent text-[#9AA69F] border border-transparent hover:bg-[#1A201D]/85 hover:text-[#F1F5F2] active:scale-[0.985]",
+    "bg-transparent text-[#C4CAD4] border border-transparent hover:bg-[#1B263B]/85 hover:text-[#F4F1DE] active:scale-[0.985]",
   destructive:
-    "bg-[#311010]/90 text-[#FFDAD6] border border-[#EF6464]/50 hover:bg-[#EF6464] hover:text-[#1F0000] hover:border-[#EF6464] active:scale-[0.985]",
+    "bg-[#2A1C24]/92 text-[#F6DDDD] border border-[#C97B7B]/48 hover:bg-[#C97B7B] hover:text-[#0D1B2A] hover:border-[#C97B7B] active:scale-[0.985]",
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
@@ -54,7 +56,7 @@ export function buttonVariants({
   className?: string;
 } = {}): string {
   return cn(
-    "group inline-flex items-center justify-center font-sans font-medium tracking-normal transition-all duration-[150ms] ease-[cubic-bezier(0.2,0,0,1)] cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#36E6A0] disabled:pointer-events-none disabled:opacity-50",
+    "group inline-flex items-center justify-center font-sans font-medium tracking-normal transition-all duration-[150ms] ease-[cubic-bezier(0.2,0,0,1)] cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4C4A8] disabled:pointer-events-none disabled:opacity-50",
     VARIANT_CLASSES[variant],
     SIZE_CLASSES[size],
     className

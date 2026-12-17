@@ -68,18 +68,18 @@ export function OriginalRequestViewer({
     <MotionConfig reducedMotion="user">
       <section
         aria-label="Untouched original client request"
-        className="relative flex flex-col rounded-[26px] bg-[#090E0C]/88 p-5 shadow-[0_20px_50px_-26px_rgba(0,0,0,0.88)] backdrop-blur-xl"
+        className="relative flex flex-col rounded-[26px] bg-[#0D1B2A]/88 p-5 shadow-[0_20px_50px_-26px_rgba(5, 11, 20,0.88)] backdrop-blur-xl"
       >
         <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
           <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#10221A] text-[#36E6A0]">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#1B263B] text-[#D4C4A8]">
               <FileSearch className="h-3.5 w-3.5" aria-hidden="true" />
             </span>
             <div>
-              <h2 className="font-editorial text-base font-bold text-[#F1F5F2]">
+              <h2 className="font-editorial text-base font-bold text-[#F4F1DE]">
                 Original Client Request
               </h2>
-              <p className="text-[11px] text-[#84928B]">
+              <p className="text-[11px] text-[#8FA2B6]">
                 {citedCount} cited quotes · {originalRequest.length} chars
               </p>
             </div>
@@ -87,19 +87,19 @@ export function OriginalRequestViewer({
 
           <Button
             type="button"
-            variant={isCopied ? "outline-emerald" : "secondary"}
+            variant={isCopied ? "outline-accent" : "secondary"}
             size="compact"
             onClick={onCopyOriginal}
             className="rounded-full"
           >
             {isCopied ? (
               <>
-                <Check className="h-3.5 w-3.5 text-[#36E6A0]" aria-hidden="true" />
+                <Check className="h-3.5 w-3.5 text-[#D4C4A8]" aria-hidden="true" />
                 Copied Request
               </>
             ) : (
               <>
-                <Copy className="h-3.5 w-3.5 text-[#9AA69F]" aria-hidden="true" />
+                <Copy className="h-3.5 w-3.5 text-[#C4CAD4]" aria-hidden="true" />
                 Copy Original Request
               </>
             )}
@@ -109,33 +109,33 @@ export function OriginalRequestViewer({
         {/* Inline Legend Pills (No outer box) */}
         <div
           aria-label="Evidence highlight legend"
-          className="flex flex-wrap items-center gap-1.5 pb-3 text-[11px] text-[#9AA69F]"
+          className="flex flex-wrap items-center gap-1.5 pb-3 text-[11px] text-[#C4CAD4]"
         >
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#10221A]/85 px-2.5 py-0.5 text-[#C9FFE6]">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1B263B]/85 px-2.5 py-0.5 text-[#E3ECE4]">
             <span
               aria-hidden="true"
-              className="inline-block h-1.5 w-1.5 rounded-full bg-[#36E6A0]"
+              className="inline-block h-1.5 w-1.5 rounded-full bg-[#778D7A]"
             />
             Confirmed evidence
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#241B07]/85 px-2.5 py-0.5 text-[#FFE2A3]">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#282520]/85 px-2.5 py-0.5 text-[#F4ECD8]">
             <span
               aria-hidden="true"
-              className="inline-block h-1.5 w-1.5 rounded-full bg-[#F5B942]"
+              className="inline-block h-1.5 w-1.5 rounded-full bg-[#D4B483]"
             />
             Unclear phrase
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.08] px-2.5 py-0.5 text-[#F1F5F2]">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.08] px-2.5 py-0.5 text-[#F4F1DE]">
             <span
               aria-hidden="true"
-              className="inline-block h-1.5 w-1.5 rounded-full bg-[#F1F5F2]"
+              className="inline-block h-1.5 w-1.5 rounded-full bg-[#F4F1DE]"
             />
             Selected phrase
           </span>
         </div>
 
         {/* Clean Source Vessel */}
-        <div className="max-h-[340px] overflow-y-auto rounded-[20px] bg-[#050807]/95 p-4 font-sans text-[14.5px] leading-[1.85] break-words whitespace-pre-wrap text-[#F1F5F2]">
+        <div className="max-h-[340px] overflow-y-auto rounded-[20px] bg-[#091420]/95 p-4 font-sans text-[14.5px] leading-[1.85] break-words whitespace-pre-wrap text-[#F4F1DE]">
           {segments.map((segment) => (
             <EvidenceHighlight
               key={`${segment.start}-${segment.end}`}
@@ -157,36 +157,36 @@ export function OriginalRequestViewer({
             className={cn(
               "mt-3.5 rounded-[20px] p-3.5 text-xs",
               selectedRequirement.status === "confirmed"
-                ? "bg-[#0D1E16]/95"
+                ? "bg-[#1B263B]/95"
                 : selectedRequirement.status === "unclear"
-                  ? "bg-[#1C1609]/95"
-                  : "bg-[#1C0E0F]/95"
+                  ? "bg-[#282520]/95"
+                  : "bg-[#2A1C24]/95"
             )}
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="font-medium text-[#F1F5F2]">
+              <div className="font-medium text-[#F4F1DE]">
                 Selected: <span>{selectedRequirement.title}</span>
               </div>
               {selectedRequirement.evidenceStart !== null &&
               selectedRequirement.evidenceEnd !== null ? (
-                <span className="rounded-full bg-[#060908] px-2.5 py-0.5 font-mono text-[10.5px] text-[#D5C6A1]">
+                <span className="rounded-full bg-[#091420] px-2.5 py-0.5 font-mono text-[10.5px] text-[#D4C4A8]">
                   [chars {selectedRequirement.evidenceStart}–
                   {selectedRequirement.evidenceEnd}]
                 </span>
               ) : (
-                <span className="font-mono text-[10.5px] text-[#EF6464]">
+                <span className="font-mono text-[10.5px] text-[#C97B7B]">
                   (Not specified in the original request)
                 </span>
               )}
             </div>
-            <p className="mt-1.5 text-[11.5px] leading-relaxed text-[#A4B2AB]">
+            <p className="mt-1.5 text-[11.5px] leading-relaxed text-[#C4CAD4]">
               {selectedRequirement.explanation}
             </p>
           </motion.div>
         ) : (
-          <div className="mt-3.5 flex items-center gap-2 rounded-full bg-white/[0.03] px-3.5 py-2 text-[11.5px] text-[#7D8C84]">
+          <div className="mt-3.5 flex items-center gap-2 rounded-full bg-white/[0.03] px-3.5 py-2 text-[11.5px] text-[#8FA2B6]">
             <Sparkles
-              className="h-3.5 w-3.5 shrink-0 text-[#36E6A0]"
+              className="h-3.5 w-3.5 shrink-0 text-[#D4C4A8]"
               aria-hidden="true"
             />
             <span>

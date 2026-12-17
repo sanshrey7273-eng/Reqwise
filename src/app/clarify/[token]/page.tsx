@@ -37,7 +37,7 @@ export default function ClarifyPage({
   return (
     <Suspense
       fallback={
-        <main className="flex min-h-screen items-center justify-center bg-[#080909] px-6 text-xs text-[#A1A1AA]">
+        <main className="flex min-h-screen items-center justify-center bg-[#0D1B2A] px-6 text-xs text-[#C4CAD4]">
           Loading client clarification portal...
         </main>
       }

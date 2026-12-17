@@ -34,7 +34,7 @@ export function GlobalPageTransition({ children }: GlobalPageTransitionProps) {
           times: [0, 0.72, 1],
           ease: [0.22, 1, 0.36, 1],
         }}
-        className="pointer-events-none fixed inset-x-0 top-0 z-[95] h-[2px] origin-left bg-gradient-to-r from-[#36E6A0]/30 via-[#36E6A0] to-[#7CEFC0] shadow-[0_0_6px_rgba(54,230,160,0.35)]"
+        className="pointer-events-none fixed inset-x-0 top-0 z-[95] h-[2px] origin-left bg-gradient-to-r from-[#415A77]/40 via-[#D4C4A8] to-[#F4F1DE] shadow-[0_0_8px_rgba(212,196,168,0.35)]"
       />
 
       {/* Smooth per-page fade-in entrance (opacity only to preserve sticky positioning) */}

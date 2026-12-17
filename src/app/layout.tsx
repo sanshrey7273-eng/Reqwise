@@ -54,9 +54,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`${changaOne.variable} ${libreBaskerville.variable} ${inter.variable} ${jetbrainsMono.variable} h-full bg-[#090B0A] antialiased`}
+      className={`${changaOne.variable} ${libreBaskerville.variable} ${inter.variable} ${jetbrainsMono.variable} h-full bg-[#0D1B2A] antialiased`}
     >
-      <body className="relative flex min-h-full flex-col bg-transparent font-body text-[#F1F5F2] selection:bg-[#36E6A0] selection:text-[#090B0A]">
+      <body className="relative flex min-h-full flex-col bg-transparent font-body text-[#F4F1DE] selection:bg-[#D4C4A8] selection:text-[#0D1B2A]">
         <GlobalBackground />
         <Suspense fallback={null}>
           <NavigationLoader />

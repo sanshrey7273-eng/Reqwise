@@ -116,7 +116,7 @@ const PROBLEM_CAUSES = [
     description:
       'Suppose a shop owner texts: "Make a website for my shop, need it quickly." They did not say login, budget, or hosting—so the developer guesses, and builds the wrong thing.',
     icon: AlertTriangle,
-    accent: "#F5B942",
+    accent: "#D4B483",
   },
   {
     code: "02",
@@ -125,7 +125,7 @@ const PROBLEM_CAUSES = [
     description:
       'When coding is 60% done, the client sees it and says: "Wait, where is Cash on Delivery? I needed mobile login too!" Now the team wastes weeks reworking everything.',
     icon: XCircle,
-    accent: "#EF6464",
+    accent: "#C97B7B",
   },
   {
     code: "03",
@@ -134,7 +134,7 @@ const PROBLEM_CAUSES = [
     description:
       'To a client, "modern look" might mean dark luxury cards; to a coder, it might mean bright white pages. Words like "ASAP" or "basic features" always cause confusion.',
     icon: MessageSquareMore,
-    accent: "#D5C6A1",
+    accent: "#D4C4A8",
   },
   {
     code: "04",
@@ -143,7 +143,7 @@ const PROBLEM_CAUSES = [
     description:
       'If you paste a tiny note into ChatGPT, it happily invents login, Razorpay/Stripe, admin panels, and deadlines the client NEVER asked for—creating false promises.',
     icon: SearchCheck,
-    accent: "#36E6A0",
+    accent: "#D4C4A8",
   },
 ] as const;
 
@@ -643,7 +643,7 @@ export function HackathonShowcase() {
           initial={{ scaleX: 0, opacity: 1 }}
           animate={{ scaleX: [0, 1, 1], opacity: [1, 1, 0] }}
           transition={{ duration: 0.9, times: [0, 0.65, 1], ease: [0.22, 1, 0.36, 1] }}
-          className="pointer-events-none fixed top-0 right-0 left-0 z-50 h-[2px] origin-left bg-gradient-to-r from-[#36E6A0]/30 via-[#36E6A0] to-[#D5C6A1]"
+          className="pointer-events-none fixed top-0 right-0 left-0 z-50 h-[2px] origin-left bg-gradient-to-r from-[#D4C4A8]/30 via-[#D4C4A8] to-[#D4C4A8]"
         />
 
         {/* ================================================================ */}
@@ -655,8 +655,8 @@ export function HackathonShowcase() {
               <HeroDepthColumn className="lg:col-span-6">
                 <HeroEntranceItem delay={0.04}>
                   <div className="flex flex-wrap items-center gap-2.5">
-                    <span className="inline-flex items-center gap-2 rounded-full border border-[#36E6A0]/30 bg-[#10221A]/85 px-3 py-1 font-sans text-[11px] font-semibold tracking-[0.08em] text-[#36E6A0] uppercase backdrop-blur-md">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#36E6A0] shadow-[0_0_8px_rgba(54,230,160,0.85)]" />
+                    <span className="inline-flex items-center gap-2 rounded-full border border-[#D4C4A8]/30 bg-[#1B263B]/85 px-3 py-1 font-sans text-[11px] font-semibold tracking-[0.08em] text-[#D4C4A8] uppercase backdrop-blur-md">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#D4C4A8] shadow-[0_0_8px_rgba(212, 196, 168,0.85)]" />
                       CODERSINPUNE HACKATHON 2026
                     </span>
                     <Badge variant="champagne">TEAM DEPLOY_OR_DIE</Badge>
@@ -666,14 +666,14 @@ export function HackathonShowcase() {
                 <HeroEntranceItem delay={0.08}>
                   <div className="mt-3.5 flex flex-wrap items-center gap-5">
                     <HeroBrandTitle />
-                    <div className="pt-1 font-mono text-[11px] font-semibold tracking-[0.1em] text-[#C5D1CA] uppercase">
+                    <div className="pt-1 font-mono text-[11px] font-semibold tracking-[0.1em] text-[#C4CAD4] uppercase">
                       <TrueFocus
                         sentence="Read|Check|Ask|Deliver"
                         separator="|"
                         manualMode={false}
                         focusStyle="brackets"
-                        borderColor="#36E6A0"
-                        glowColor="rgba(54, 230, 160, 0.32)"
+                        borderColor="#D4C4A8"
+                        glowColor="rgba(212, 196, 168, 0.32)"
                         blurAmount={0}
                         unfocusedOpacity={0.38}
                         cornerSize={7}
@@ -691,15 +691,15 @@ export function HackathonShowcase() {
                   initial={{ opacity: 0, y: 18 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.48, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-                  className="type-h1 relative mt-4 mb-5 max-w-2xl text-[#F1F5F2]"
+                  className="type-h1 relative mt-4 mb-5 max-w-2xl text-[#F4F1DE]"
                 >
                   <span className="block">Turn messy chats into </span>
                   <span className="relative inline-block">
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute -inset-x-3 inset-y-1 rounded-full bg-[#36E6A0]/12 blur-2xl"
+                      className="pointer-events-none absolute -inset-x-3 inset-y-1 rounded-full bg-[#D4C4A8]/12 blur-2xl"
                     />
-                    <span className="relative bg-gradient-to-r from-[#36E6A0] via-[#8AF3C8] to-[#D5C6A1] bg-clip-text text-transparent">
+                    <span className="relative bg-gradient-to-r from-[#D4C4A8] via-[#E2D5BE] to-[#D4C4A8] bg-clip-text text-transparent">
                       clear project plans.
                     </span>
                   </span>
@@ -716,7 +716,7 @@ export function HackathonShowcase() {
                     stepDuration={0.22}
                     blur={3}
                     distance={10}
-                    className="type-body max-w-xl text-[#A8B4AE]"
+                    className="type-body max-w-xl text-[#C4CAD4]"
                   />
                 </HeroEntranceItem>
 
@@ -728,7 +728,7 @@ export function HackathonShowcase() {
                         variant: "primary",
                         size: "md",
                         className:
-                          "group relative rounded-full bg-gradient-to-r from-[#36E6A0] to-[#27CE8B] px-5 py-2.5 shadow-[0_10px_28px_-10px_rgba(54,230,160,0.55)] hover:shadow-[0_12px_32px_-8px_rgba(54,230,160,0.75)]",
+                          "group relative rounded-full bg-gradient-to-r from-[#D4C4A8] to-[#D4C4A8] px-5 py-2.5 shadow-[0_10px_28px_-10px_rgba(212, 196, 168,0.55)] hover:shadow-[0_12px_32px_-8px_rgba(212, 196, 168,0.75)]",
                       })}
                     >
                       <span
@@ -749,17 +749,17 @@ export function HackathonShowcase() {
                     <a
                       href="#round-3"
                       className={buttonVariants({
-                        variant: "outline-emerald",
+                        variant: "outline-accent",
                         size: "md",
                         className:
-                          "group relative rounded-full border-[#36E6A0]/35 bg-[#0C1712]/88 px-5 py-2.5 text-[#ECF5F0] hover:border-[#36E6A0]/70 hover:bg-[#11241B]",
+                          "group relative rounded-full border-[#D4C4A8]/35 bg-[#1B263B]/88 px-5 py-2.5 text-[#F4F1DE] hover:border-[#D4C4A8]/70 hover:bg-[#23324D]",
                       })}
                     >
                       <span
                         aria-hidden="true"
                         className="pointer-events-none absolute inset-0 overflow-hidden rounded-full"
                       >
-                        <span className="block h-full w-full -translate-x-full bg-gradient-to-r from-transparent via-[#36E6A0]/15 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-full" />
+                        <span className="block h-full w-full -translate-x-full bg-gradient-to-r from-transparent via-[#D4C4A8]/15 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-full" />
                       </span>
                       <span className="relative z-10 whitespace-nowrap">
                         Round 3 Promises
@@ -772,7 +772,7 @@ export function HackathonShowcase() {
                         variant: "champagne",
                         size: "md",
                         className:
-                          "group relative rounded-full border-[#D5C6A1]/30 bg-[#15150F]/82 px-5 py-2.5 text-[#E7D8B6] hover:border-[#D5C6A1]/60 hover:bg-[#1E1D14]",
+                          "group relative rounded-full border-[#D4C4A8]/30 bg-[#1B263B]/82 px-5 py-2.5 text-[#E2D5BE] hover:border-[#D4C4A8]/60 hover:bg-[#23324D]",
                       })}
                     >
                       <Compass
@@ -787,28 +787,28 @@ export function HackathonShowcase() {
                 </HeroEntranceItem>
 
                 <HeroEntranceItem delay={0.25}>
-                  <div className="mt-6 grid max-w-xl grid-cols-3 gap-5 border-t border-white/[0.085] pt-5 sm:gap-7">
+                  <div className="mt-6 grid max-w-xl grid-cols-3 gap-5 border-t border-[#415A77]/36 pt-5 sm:gap-7">
                     <div>
-                      <p className="font-mono text-2xl font-bold tracking-tight text-[#36E6A0] sm:text-[28px]">
+                      <p className="font-mono text-2xl font-bold tracking-tight text-[#D4C4A8] sm:text-[28px]">
                         <CountUp to={59} duration={0.9} />/59
                       </p>
-                      <p className="mt-1 font-sans text-xs font-medium text-[#9AA69F]">
+                      <p className="mt-1 font-sans text-xs font-medium text-[#C4CAD4]">
                         Tests passing cleanly
                       </p>
                     </div>
                     <div>
-                      <p className="font-mono text-2xl font-bold tracking-tight text-[#F1F5F2] sm:text-[28px]">
+                      <p className="font-mono text-2xl font-bold tracking-tight text-[#F4F1DE] sm:text-[28px]">
                         3 Rounds
                       </p>
-                      <p className="mt-1 font-sans text-xs font-medium text-[#9AA69F]">
+                      <p className="mt-1 font-sans text-xs font-medium text-[#C4CAD4]">
                         From idea to live app
                       </p>
                     </div>
                     <div>
-                      <p className="font-mono text-2xl font-bold tracking-tight text-[#D5C6A1] sm:text-[28px]">
+                      <p className="font-mono text-2xl font-bold tracking-tight text-[#D4C4A8] sm:text-[28px]">
                         5-Sheet
                       </p>
-                      <p className="mt-1 font-sans text-xs font-medium text-[#9AA69F]">
+                      <p className="mt-1 font-sans text-xs font-medium text-[#C4CAD4]">
                         Client sign-off Excel
                       </p>
                     </div>
@@ -823,7 +823,7 @@ export function HackathonShowcase() {
               >
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute -inset-6 rounded-3xl bg-[radial-gradient(ellipse_at_center,rgba(54,230,160,0.18)_0%,rgba(16,34,26,0.12)_48%,transparent_72%)] blur-2xl"
+                  className="pointer-events-none absolute -inset-6 rounded-3xl bg-[radial-gradient(ellipse_at_center,rgba(212, 196, 168,0.18)_0%,rgba(65, 90, 119,0.12)_48%,transparent_72%)] blur-2xl"
                 />
 
                 <GlareHover
@@ -831,25 +831,25 @@ export function HackathonShowcase() {
                   height="auto"
                   background="transparent"
                   borderRadius="20px"
-                  borderColor="rgba(54, 230, 160, 0.24)"
-                  glareColor="#36E6A0"
+                  borderColor="rgba(212, 196, 168, 0.24)"
+                  glareColor="#D4C4A8"
                   glareOpacity={0.18}
                   rimGlint={true}
                   mode="hover"
                   className="relative"
                 >
-                  <div className="relative overflow-hidden rounded-[20px] border border-white/[0.11] bg-[#0B0F0E]/92 shadow-[0_32px_80px_-34px_rgba(0,0,0,0.92)] backdrop-blur-xl">
+                  <div className="relative overflow-hidden rounded-[20px] border border-[#415A77]/36 bg-[#1B263B]/92 shadow-[0_32px_80px_-34px_rgba(5, 11, 20,0.92)] backdrop-blur-xl">
                     <div
                       aria-hidden="true"
-                      className="h-px w-full bg-gradient-to-r from-transparent via-[#36E6A0]/60 to-transparent"
+                      className="h-px w-full bg-gradient-to-r from-transparent via-[#D4C4A8]/60 to-transparent"
                     />
 
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] bg-[#0E1311]/90 px-5 py-3.5">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#415A77]/36 bg-[#1B263B]/90 px-5 py-3.5">
                       <div className="flex items-center gap-2">
-                        <span className="h-2.5 w-2.5 rounded-full bg-[#EF6464]/75" />
-                        <span className="h-2.5 w-2.5 rounded-full bg-[#F5B942]/75" />
-                        <span className="h-2.5 w-2.5 rounded-full bg-[#36E6A0]/80" />
-                        <span className="ml-2 font-mono text-[10.5px] tracking-[0.12em] text-[#9AA69F] uppercase">
+                        <span className="h-2.5 w-2.5 rounded-full bg-[#C97B7B]/75" />
+                        <span className="h-2.5 w-2.5 rounded-full bg-[#D4B483]/75" />
+                        <span className="h-2.5 w-2.5 rounded-full bg-[#D4C4A8]/80" />
+                        <span className="ml-2 font-mono text-[10.5px] tracking-[0.12em] text-[#C4CAD4] uppercase">
                           reqwise · 3-round summary
                         </span>
                       </div>
@@ -858,7 +858,7 @@ export function HackathonShowcase() {
                       </Badge>
                     </div>
 
-                    <div className="border-b border-white/[0.07] bg-[#090D0C]/80 px-4 py-2.5">
+                    <div className="border-b border-[#415A77]/36 bg-[#0D1B2A]/80 px-4 py-2.5">
                       <div className="grid grid-cols-3 gap-2">
                         {HERO_ROUNDS.map((round, idx) => {
                           const isSelected = idx === heroRoundIndex;
@@ -870,8 +870,8 @@ export function HackathonShowcase() {
                               className={cn(
                                 "cursor-pointer rounded-xl px-2.5 py-2 text-center font-mono text-[11px] transition-all",
                                 isSelected
-                                  ? "border border-[#36E6A0]/45 bg-[#10221A] text-[#36E6A0] shadow-[0_0_20px_-8px_rgba(54,230,160,0.6)]"
-                                  : "border border-transparent text-[#8D9A93] hover:bg-white/[0.04] hover:text-[#F1F5F2]"
+                                  ? "border border-[#D4C4A8]/45 bg-[#1B263B] text-[#D4C4A8] shadow-[0_0_20px_-8px_rgba(212, 196, 168,0.6)]"
+                                  : "border border-transparent text-[#8FA2B6] hover:bg-white/[0.04] hover:text-[#F4F1DE]"
                               )}
                             >
                               {round.tabLabel}
@@ -892,25 +892,25 @@ export function HackathonShowcase() {
                           className="space-y-4"
                         >
                           <div>
-                            <span className="font-mono text-[10.5px] tracking-[0.14em] text-[#36E6A0] uppercase">
+                            <span className="font-mono text-[10.5px] tracking-[0.14em] text-[#D4C4A8] uppercase">
                               {heroRound.eyebrow}
                             </span>
-                            <h2 className="mt-1 font-editorial text-xl text-[#F1F5F2] sm:text-2xl">
+                            <h2 className="mt-1 font-editorial text-xl text-[#F4F1DE] sm:text-2xl">
                               {heroRound.headline}
                             </h2>
-                            <p className="mt-2 text-sm leading-relaxed text-[#A8B6AF]">
+                            <p className="mt-2 text-sm leading-relaxed text-[#C4CAD4]">
                               {heroRound.summary}
                             </p>
                           </div>
 
-                          <div className="space-y-2.5 rounded-2xl border border-white/[0.08] bg-[#070A09]/85 p-4">
+                          <div className="space-y-2.5 rounded-2xl border border-[#415A77]/36 bg-[#0D1B2A]/85 p-4">
                             {heroRound.highlights.map((line) => (
                               <div
                                 key={line}
-                                className="flex items-start gap-2.5 text-xs leading-relaxed text-[#D8E5DE]"
+                                className="flex items-start gap-2.5 text-xs leading-relaxed text-[#F4F1DE]"
                               >
                                 <CheckCircle2
-                                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#36E6A0]"
+                                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D4C4A8]"
                                   aria-hidden="true"
                                 />
                                 <span>{line}</span>
@@ -919,12 +919,12 @@ export function HackathonShowcase() {
                           </div>
 
                           <div className="flex items-center justify-between gap-3 pt-1">
-                            <span className="font-mono text-[11px] text-[#7D8C84]">
+                            <span className="font-mono text-[11px] text-[#8FA2B6]">
                               Switch rounds above to compare quickly
                             </span>
                             <a
                               href={heroRound.anchor}
-                              className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[#36E6A0] hover:underline"
+                              className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[#D4C4A8] hover:underline"
                             >
                               Read full section
                               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -941,12 +941,12 @@ export function HackathonShowcase() {
         </HeroParallaxSection>
 
         {/* Sticky Chapter Indicator Strip */}
-        <div className="sticky top-[58px] z-30 border-b border-white/[0.08] bg-[#070A09]/82 backdrop-blur-xl">
+        <div className="sticky top-[58px] z-30 border-b border-[#415A77]/36 bg-[#0D1B2A]/82 backdrop-blur-xl">
           <nav
             aria-label="Hackathon sections"
             className="reqwise-container flex items-center gap-1.5 overflow-x-auto py-2.5"
           >
-            <span className="mr-2 shrink-0 font-mono text-[10.5px] tracking-[0.14em] text-[#7D8C84] uppercase">
+            <span className="mr-2 shrink-0 font-mono text-[10.5px] tracking-[0.14em] text-[#8FA2B6] uppercase">
               Jump To:
             </span>
             {CHAPTER_NAV.map((item) => {
@@ -958,8 +958,8 @@ export function HackathonShowcase() {
                   className={cn(
                     "shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-all",
                     active
-                      ? "border border-[#36E6A0]/35 bg-[#10221A] text-[#36E6A0]"
-                      : "text-[#9AA69F] hover:bg-white/[0.04] hover:text-[#F1F5F2]"
+                      ? "border border-[#D4C4A8]/35 bg-[#1B263B] text-[#D4C4A8]"
+                      : "text-[#C4CAD4] hover:bg-white/[0.04] hover:text-[#F4F1DE]"
                   )}
                 >
                   {item.label}
@@ -974,7 +974,7 @@ export function HackathonShowcase() {
         {/* ================================================================ */}
         <section
           id="problem"
-          className="relative scroll-mt-28 border-b border-white/[0.075] py-20 lg:py-24"
+          className="relative scroll-mt-28 border-b border-[#415A77]/36 py-20 lg:py-24"
         >
           <div className="reqwise-container space-y-10">
             <ScrollLifecycleBlock withBlur>
@@ -982,10 +982,10 @@ export function HackathonShowcase() {
                 <span className="text-eyebrow mb-3 block">
                   SECTION 02 · THE REAL PROBLEM WE SOLVE
                 </span>
-                <h2 className="type-h2 type-gap-h2 text-[#F1F5F2]">
+                <h2 className="type-h2 type-gap-h2 text-[#F4F1DE]">
                   Why Do Software Projects Go Wrong Before Coding Even Starts?
                 </h2>
-                <p className="type-body text-[#A8B6AF]">
+                <p className="type-body text-[#C4CAD4]">
                   In India, most freelance and startup projects begin on WhatsApp or a
                   quick phone call—not with a 20-page document. When a client writes
                   one vague line, 10 important decisions stay hidden. Both sides think
@@ -1002,20 +1002,20 @@ export function HackathonShowcase() {
                     <InteractiveSpotlightCard
                       key={cause.code}
                       spotlightColor={cause.accent}
-                      className="rounded-2xl border border-white/[0.09] p-6"
+                      className="rounded-2xl border border-[#415A77]/36 p-6"
                     >
                       <div className="mb-4 flex items-center justify-between">
-                        <span className="font-mono text-[10.5px] tracking-[0.14em] text-[#D5C6A1]">
+                        <span className="font-mono text-[10.5px] tracking-[0.14em] text-[#D4C4A8]">
                           {cause.code} · {cause.tag}
                         </span>
-                        <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/[0.08] bg-[#141A18] text-[#36E6A0]">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#415A77]/36 bg-[#23324D] text-[#D4C4A8]">
                           <Icon className="h-4 w-4" aria-hidden="true" />
                         </div>
                       </div>
-                      <h3 className="font-editorial text-lg text-[#F1F5F2]">
+                      <h3 className="font-editorial text-lg text-[#F4F1DE]">
                         {cause.title}
                       </h3>
-                      <p className="mt-2 text-sm leading-relaxed text-[#9AA69F]">
+                      <p className="mt-2 text-sm leading-relaxed text-[#C4CAD4]">
                         {cause.description}
                       </p>
                     </InteractiveSpotlightCard>
@@ -1026,34 +1026,34 @@ export function HackathonShowcase() {
 
             <ScrollLifecycleBlock withBlur>
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-                <InteractiveSpotlightCard className="rounded-2xl border border-white/[0.09] p-6 lg:col-span-7">
+                <InteractiveSpotlightCard className="rounded-2xl border border-[#415A77]/36 p-6 lg:col-span-7">
                   <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] tracking-[0.12em] text-[#36E6A0] uppercase">
+                    <span className="font-mono text-[11px] tracking-[0.12em] text-[#D4C4A8] uppercase">
                       Everyday Real-Life Example (WhatsApp Message)
                     </span>
                     <Badge variant="neutral">Real Shop Request</Badge>
                   </div>
-                  <div className="rounded-xl border border-white/[0.08] bg-[#070A09] p-4 font-mono text-sm text-[#F1F5F2]">
+                  <div className="rounded-xl border border-[#415A77]/36 bg-[#0D1B2A] p-4 font-mono text-sm text-[#F4F1DE]">
                     &ldquo;Build a modern website for my clothing business with login. No
                     payment gateway. Need it ASAP.&rdquo;
                   </div>
 
                   <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div className="rounded-xl border border-[#EF6464]/25 bg-[#1C0E0E]/65 p-4">
-                      <p className="font-mono text-[11px] font-semibold tracking-[0.1em] text-[#FFB4AB] uppercase">
+                    <div className="rounded-xl border border-[#C97B7B]/25 bg-[#2A1C24]/65 p-4">
+                      <p className="font-mono text-[11px] font-semibold tracking-[0.1em] text-[#F6DDDD] uppercase">
                         What Guesswork Does (Dangerous)
                       </p>
-                      <ul className="mt-2.5 space-y-1.5 text-xs leading-relaxed text-[#D8C2BF]">
+                      <ul className="mt-2.5 space-y-1.5 text-xs leading-relaxed text-[#E6C7C7]">
                         <li>• Assumed React + MongoDB without asking</li>
                         <li>• Built online cart/checkout even though client said NO</li>
                         <li>• Guessed 1-week deadline without confirming</li>
                       </ul>
                     </div>
-                    <div className="rounded-xl border border-[#36E6A0]/30 bg-[#0B1C14]/75 p-4">
-                      <p className="font-mono text-[11px] font-semibold tracking-[0.1em] text-[#36E6A0] uppercase">
+                    <div className="rounded-xl border border-[#D4C4A8]/30 bg-[#162829]/75 p-4">
+                      <p className="font-mono text-[11px] font-semibold tracking-[0.1em] text-[#D4C4A8] uppercase">
                         What Reqwise Shows Honestly
                       </p>
-                      <ul className="mt-2.5 space-y-1.5 text-xs leading-relaxed text-[#C2D4CA]">
+                      <ul className="mt-2.5 space-y-1.5 text-xs leading-relaxed text-[#E3ECE4]">
                         <li>• Confirmed: Login (&ldquo;with login&rdquo;)</li>
                         <li>• Not Included: Payments (&ldquo;No payment gateway&rdquo;)</li>
                         <li>• Unclear: &ldquo;modern website&rdquo; &amp; &ldquo;ASAP&rdquo;</li>
@@ -1063,10 +1063,10 @@ export function HackathonShowcase() {
                   </div>
                 </InteractiveSpotlightCard>
 
-                <InteractiveSpotlightCard className="rounded-2xl border border-white/[0.09] p-6 lg:col-span-5">
+                <InteractiveSpotlightCard className="rounded-2xl border border-[#415A77]/36 p-6 lg:col-span-5">
                   <div className="mb-4 flex items-center gap-2">
-                    <Users className="h-4 w-4 text-[#D5C6A1]" aria-hidden="true" />
-                    <span className="font-mono text-[11px] tracking-[0.12em] text-[#D5C6A1] uppercase">
+                    <Users className="h-4 w-4 text-[#D4C4A8]" aria-hidden="true" />
+                    <span className="font-mono text-[11px] tracking-[0.12em] text-[#D4C4A8] uppercase">
                       Who Gets Helped Every Day?
                     </span>
                   </div>
@@ -1074,12 +1074,12 @@ export function HackathonShowcase() {
                     {TARGET_AUDIENCES.map((aud) => (
                       <div
                         key={aud.role}
-                        className="rounded-xl border border-white/[0.07] bg-[#0B100E]/85 px-4 py-3"
+                        className="rounded-xl border border-[#415A77]/36 bg-[#1B263B]/85 px-4 py-3"
                       >
-                        <p className="text-sm font-semibold text-[#F1F5F2]">
+                        <p className="text-sm font-semibold text-[#F4F1DE]">
                           {aud.role}
                         </p>
-                        <p className="mt-0.5 text-xs leading-relaxed text-[#9AA69F]">
+                        <p className="mt-0.5 text-xs leading-relaxed text-[#C4CAD4]">
                           {aud.need}
                         </p>
                       </div>
@@ -1096,7 +1096,7 @@ export function HackathonShowcase() {
         {/* ================================================================ */}
         <section
           id="round-1"
-          className="relative scroll-mt-28 border-b border-white/[0.075] py-20 lg:py-24"
+          className="relative scroll-mt-28 border-b border-[#415A77]/36 py-20 lg:py-24"
         >
           <div className="reqwise-container space-y-10">
             <ScrollLifecycleBlock withBlur>
@@ -1105,10 +1105,10 @@ export function HackathonShowcase() {
                   <span className="text-eyebrow">SECTION 03 · ROUND 1 PROPOSAL</span>
                   <Badge variant="champagne">Our Original Plan</Badge>
                 </div>
-                <h2 className="type-h2 type-gap-h2 text-[#F1F5F2]">
+                <h2 className="type-h2 type-gap-h2 text-[#F4F1DE]">
                   Round 1: Our Original Idea &amp; Strict Rules
                 </h2>
-                <p className="type-body text-[#A8B6AF]">
+                <p className="type-body text-[#C4CAD4]">
                   Before writing our full app, we submitted our Round 1 plan (earlier
                   called BriefReady). Our core goal was simple: let AI save hours of
                   typing, while strict server code stops AI from making up fake details.
@@ -1126,8 +1126,8 @@ export function HackathonShowcase() {
                 ].map((principle) => (
                   <InteractiveSpotlightCard
                     key={principle}
-                    spotlightColor="#D5C6A1"
-                    className="rounded-2xl border border-[#D5C6A1]/22 px-5 py-4 text-sm leading-relaxed text-[#E7E0CF]"
+                    spotlightColor="#D4C4A8"
+                    className="rounded-2xl border border-[#D4C4A8]/22 px-5 py-4 text-sm leading-relaxed text-[#F4F1DE]"
                   >
                     {principle}
                   </InteractiveSpotlightCard>
@@ -1136,17 +1136,17 @@ export function HackathonShowcase() {
             </ScrollLifecycleBlock>
 
             <ScrollLifecycleBlock>
-              <div className="relative overflow-hidden rounded-2xl border border-white/[0.10] bg-[#0B0F0E]/90 p-6 shadow-[0_24px_60px_-28px_rgba(0,0,0,0.9)] backdrop-blur-xl lg:p-8">
+              <div className="relative overflow-hidden rounded-2xl border border-[#415A77]/36 bg-[#1B263B]/90 p-6 shadow-[0_24px_60px_-28px_rgba(5, 11, 20,0.9)] backdrop-blur-xl lg:p-8">
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#36E6A0]/40 to-transparent"
+                  className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#D4C4A8]/40 to-transparent"
                 />
                 <div className="mb-6 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
                   <div>
-                    <span className="font-mono text-[10.5px] tracking-[0.14em] text-[#36E6A0] uppercase">
+                    <span className="font-mono text-[10.5px] tracking-[0.14em] text-[#D4C4A8] uppercase">
                       Click Each Step To See How We Planned It
                     </span>
-                    <h3 className="mt-1 font-editorial text-2xl text-[#F1F5F2]">
+                    <h3 className="mt-1 font-editorial text-2xl text-[#F4F1DE]">
                       Our 4-Stage Pipeline (13 Simple Steps)
                     </h3>
                   </div>
@@ -1168,8 +1168,8 @@ export function HackathonShowcase() {
                           className={cn(
                             "cursor-pointer rounded-xl border px-3.5 py-2 font-mono text-xs transition-all",
                             active
-                              ? "border-[#36E6A0]/60 bg-[#10221A] text-[#36E6A0]"
-                              : "border-white/[0.08] bg-[#111614] text-[#9AA69F] hover:border-white/20 hover:text-[#F1F5F2]"
+                              ? "border-[#D4C4A8]/60 bg-[#1B263B] text-[#D4C4A8]"
+                              : "border-[#415A77]/36 bg-[#1B263B] text-[#C4CAD4] hover:border-white/20 hover:text-[#F4F1DE]"
                           )}
                         >
                           {phase.phase}
@@ -1186,14 +1186,14 @@ export function HackathonShowcase() {
                   transition={{ duration: 0.22 }}
                   className="grid grid-cols-1 gap-6 lg:grid-cols-12"
                 >
-                  <div className="rounded-2xl border border-[#36E6A0]/25 bg-[#09130F]/85 p-5 lg:col-span-5">
-                    <p className="font-mono text-xs text-[#36E6A0]">
+                  <div className="rounded-2xl border border-[#D4C4A8]/25 bg-[#0D1B2A]/85 p-5 lg:col-span-5">
+                    <p className="font-mono text-xs text-[#D4C4A8]">
                       {ROUND1_PHASES[activePhase].phase}
                     </p>
-                    <p className="mt-1 font-editorial text-xl text-[#F1F5F2]">
+                    <p className="mt-1 font-editorial text-xl text-[#F4F1DE]">
                       {ROUND1_PHASES[activePhase].title}
                     </p>
-                    <p className="mt-2 text-sm leading-relaxed text-[#A8B6AF]">
+                    <p className="mt-2 text-sm leading-relaxed text-[#C4CAD4]">
                       {ROUND1_PHASES[activePhase].summary}
                     </p>
                   </div>
@@ -1201,10 +1201,10 @@ export function HackathonShowcase() {
                     {ROUND1_PHASES[activePhase].steps.map((step) => (
                       <div
                         key={step}
-                        className="flex items-start gap-3 rounded-xl border border-white/[0.07] bg-[#111614]/85 px-4 py-3 text-sm text-[#DCE5DF]"
+                        className="flex items-start gap-3 rounded-xl border border-[#415A77]/36 bg-[#1B263B]/85 px-4 py-3 text-sm text-[#F4F1DE]"
                       >
                         <CheckCircle2
-                          className="mt-0.5 h-4 w-4 shrink-0 text-[#36E6A0]"
+                          className="mt-0.5 h-4 w-4 shrink-0 text-[#D4C4A8]"
                           aria-hidden="true"
                         />
                         <span>{step}</span>
@@ -1217,20 +1217,20 @@ export function HackathonShowcase() {
 
             <ScrollLifecycleBlock>
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-                <InteractiveSpotlightCard className="rounded-2xl border border-white/[0.09] p-6 lg:col-span-5">
-                  <span className="font-mono text-[10.5px] tracking-[0.14em] text-[#D5C6A1] uppercase">
+                <InteractiveSpotlightCard className="rounded-2xl border border-[#415A77]/36 p-6 lg:col-span-5">
+                  <span className="font-mono text-[10.5px] tracking-[0.14em] text-[#D4C4A8] uppercase">
                     11 Planned Features
                   </span>
-                  <h3 className="mt-1 font-editorial text-xl text-[#F1F5F2]">
+                  <h3 className="mt-1 font-editorial text-xl text-[#F4F1DE]">
                     What We Listed in Our Round 1 Plan
                   </h3>
                   <ul className="mt-4 space-y-2">
                     {ROUND1_FEATURES.map((feat, idx) => (
                       <li
                         key={feat}
-                        className="flex items-start gap-2.5 text-sm text-[#B7C3BC]"
+                        className="flex items-start gap-2.5 text-sm text-[#C4CAD4]"
                       >
-                        <span className="mt-0.5 font-mono text-[11px] text-[#36E6A0]">
+                        <span className="mt-0.5 font-mono text-[11px] text-[#D4C4A8]">
                           {String(idx + 1).padStart(2, "0")}
                         </span>
                         <span>{feat}</span>
@@ -1239,32 +1239,32 @@ export function HackathonShowcase() {
                   </ul>
                 </InteractiveSpotlightCard>
 
-                <InteractiveSpotlightCard className="rounded-2xl border border-white/[0.09] p-6 lg:col-span-7">
-                  <span className="font-mono text-[10.5px] tracking-[0.14em] text-[#36E6A0] uppercase">
+                <InteractiveSpotlightCard className="rounded-2xl border border-[#415A77]/36 p-6 lg:col-span-7">
+                  <span className="font-mono text-[10.5px] tracking-[0.14em] text-[#D4C4A8] uppercase">
                     Why Reqwise Is Better
                   </span>
-                  <h3 className="mt-1 font-editorial text-xl text-[#F1F5F2]">
+                  <h3 className="mt-1 font-editorial text-xl text-[#F4F1DE]">
                     Manual Notes vs ChatGPT vs Reqwise
                   </h3>
                   <div className="mt-4 overflow-x-auto">
                     <table className="w-full min-w-[540px] border-collapse text-left text-xs">
                       <thead>
-                        <tr className="border-b border-white/[0.1] font-mono text-[10.5px] text-[#9AA69F] uppercase">
+                        <tr className="border-b border-[#415A77]/36 font-mono text-[10.5px] text-[#C4CAD4] uppercase">
                           <th className="py-2.5 pr-3">Question</th>
                           <th className="py-2.5 px-3">Manual Notes</th>
                           <th className="py-2.5 px-3">Generic AI Chat</th>
-                          <th className="py-2.5 pl-3 text-[#36E6A0]">Reqwise</th>
+                          <th className="py-2.5 pl-3 text-[#D4C4A8]">Reqwise</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-white/[0.07]">
+                      <tbody className="divide-y divide-[#415A77]/30">
                         {ROUND1_ORIGINALITY.map((row) => (
                           <tr key={row.criteria}>
-                            <td className="py-3 pr-3 font-medium text-[#F1F5F2]">
+                            <td className="py-3 pr-3 font-medium text-[#F4F1DE]">
                               {row.criteria}
                             </td>
-                            <td className="py-3 px-3 text-[#8E9B94]">{row.manual}</td>
-                            <td className="py-3 px-3 text-[#8E9B94]">{row.genericAi}</td>
-                            <td className="py-3 pl-3 font-medium text-[#C8EFE0]">
+                            <td className="py-3 px-3 text-[#8FA2B6]">{row.manual}</td>
+                            <td className="py-3 px-3 text-[#8FA2B6]">{row.genericAi}</td>
+                            <td className="py-3 pl-3 font-medium text-[#F4F1DE]">
                               {row.reqwise}
                             </td>
                           </tr>
@@ -1278,20 +1278,20 @@ export function HackathonShowcase() {
 
             <ScrollLifecycleBlock>
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                <InteractiveSpotlightCard className="rounded-2xl border border-white/[0.09] p-6">
-                  <span className="font-mono text-[10.5px] tracking-[0.12em] text-[#D5C6A1] uppercase">
+                <InteractiveSpotlightCard className="rounded-2xl border border-[#415A77]/36 p-6">
+                  <span className="font-mono text-[10.5px] tracking-[0.12em] text-[#D4C4A8] uppercase">
                     Problems We Expected &amp; Solved
                   </span>
                   <div className="mt-4 space-y-3">
                     {ROUND1_CHALLENGES.map((item) => (
                       <div
                         key={item.challenge}
-                        className="rounded-xl border border-white/[0.07] bg-[#0B100E]/80 p-3.5"
+                        className="rounded-xl border border-[#415A77]/36 bg-[#1B263B]/80 p-3.5"
                       >
-                        <p className="text-sm font-medium text-[#F1F5F2]">
+                        <p className="text-sm font-medium text-[#F4F1DE]">
                           {item.challenge}
                         </p>
-                        <p className="mt-1 text-xs text-[#9AA69F]">
+                        <p className="mt-1 text-xs text-[#C4CAD4]">
                           Our Fix: {item.plan}
                         </p>
                       </div>
@@ -1299,11 +1299,11 @@ export function HackathonShowcase() {
                   </div>
                 </InteractiveSpotlightCard>
 
-                <InteractiveSpotlightCard className="rounded-2xl border border-white/[0.09] p-6">
-                  <span className="font-mono text-[10.5px] tracking-[0.12em] text-[#9AA69F] uppercase">
+                <InteractiveSpotlightCard className="rounded-2xl border border-[#415A77]/36 p-6">
+                  <span className="font-mono text-[10.5px] tracking-[0.12em] text-[#C4CAD4] uppercase">
                     What We Kept Outside Scope (For Later)
                   </span>
-                  <p className="mt-1 text-sm text-[#A8B6AF]">
+                  <p className="mt-1 text-sm text-[#C4CAD4]">
                     To keep our hackathon build crisp and focused, we intentionally did
                     not include heavy enterprise tools like:
                   </p>
@@ -1311,14 +1311,14 @@ export function HackathonShowcase() {
                     {ROUND1_OUT_OF_SCOPE.map((item) => (
                       <div
                         key={item}
-                        className="flex items-start gap-2 rounded-xl border border-white/[0.06] bg-[#0B100E]/75 px-3.5 py-2.5 text-xs text-[#9AA69F]"
+                        className="flex items-start gap-2 rounded-xl border border-[#415A77]/36 bg-[#1B263B]/75 px-3.5 py-2.5 text-xs text-[#C4CAD4]"
                       >
-                        <span className="mt-0.5 text-[#71717A]">•</span>
+                        <span className="mt-0.5 text-[#8FA2B6]">•</span>
                         <span>{item}</span>
                       </div>
                     ))}
                   </div>
-                  <p className="mt-4 rounded-xl border border-[#D5C6A1]/20 bg-[#141711]/70 px-3.5 py-2.5 font-mono text-[11px] text-[#D5C6A1]">
+                  <p className="mt-4 rounded-xl border border-[#D4C4A8]/20 bg-[#1B263B]/70 px-3.5 py-2.5 font-mono text-[11px] text-[#D4C4A8]">
                     Bonus in Round 2: In Round 1 we planned no database and no Excel export—both
                     are now built and live!
                   </p>
@@ -1333,7 +1333,7 @@ export function HackathonShowcase() {
         {/* ================================================================ */}
         <section
           id="round-2"
-          className="relative scroll-mt-28 border-b border-white/[0.075] py-20 lg:py-24"
+          className="relative scroll-mt-28 border-b border-[#415A77]/36 py-20 lg:py-24"
         >
           <div className="reqwise-container space-y-10">
             <ScrollLifecycleBlock withBlur>
@@ -1344,10 +1344,10 @@ export function HackathonShowcase() {
                   </span>
                   <Badge variant="confirmed">Live &amp; Tested</Badge>
                 </div>
-                <h2 className="type-h2 type-gap-h2 text-[#F1F5F2]">
+                <h2 className="type-h2 type-gap-h2 text-[#F4F1DE]">
                   Round 2: What We Actually Built &amp; Shipped
                 </h2>
-                <p className="type-body text-[#A8B6AF]">
+                <p className="type-body text-[#C4CAD4]">
                   For Round 2, we built the complete working website—not slides or
                   mockups. You can paste a real client message today as a guest, or sign
                   in to save projects privately and download a ready-to-fill 5-tab
@@ -1363,23 +1363,23 @@ export function HackathonShowcase() {
                   return (
                     <InteractiveSpotlightCard
                       key={feat.title}
-                      className="rounded-2xl border border-[#36E6A0]/24 p-6"
+                      className="rounded-2xl border border-[#D4C4A8]/24 p-6"
                     >
                       <div className="mb-4 flex items-center justify-between gap-2">
                         <div className="flex items-center gap-3">
-                          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#36E6A0]/30 bg-[#10221A] text-[#36E6A0]">
+                          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#D4C4A8]/30 bg-[#1B263B] text-[#D4C4A8]">
                             <Icon className="h-5 w-5" aria-hidden="true" />
                           </div>
-                          <span className="font-mono text-[10.5px] tracking-[0.14em] text-[#9AA69F]">
+                          <span className="font-mono text-[10.5px] tracking-[0.14em] text-[#C4CAD4]">
                             {feat.index} · {feat.tag}
                           </span>
                         </div>
                         <Badge variant="confirmed">{feat.badge}</Badge>
                       </div>
-                      <h3 className="font-editorial text-xl text-[#F1F5F2]">
+                      <h3 className="font-editorial text-xl text-[#F4F1DE]">
                         {feat.title}
                       </h3>
-                      <p className="mt-2 text-sm leading-relaxed text-[#A8B6AF]">
+                      <p className="mt-2 text-sm leading-relaxed text-[#C4CAD4]">
                         {feat.description}
                       </p>
                     </InteractiveSpotlightCard>
@@ -1395,30 +1395,30 @@ export function HackathonShowcase() {
                 height="auto"
                 background="transparent"
                 borderRadius="20px"
-                borderColor="rgba(54, 230, 160, 0.28)"
-                glareColor="#36E6A0"
+                borderColor="rgba(212, 196, 168, 0.28)"
+                glareColor="#D4C4A8"
                 glareOpacity={0.14}
                 rimGlint={true}
                 mode="hover"
               >
-                <div className="relative overflow-hidden rounded-[20px] border border-[#36E6A0]/28 bg-[#090E0C]/92 p-6 backdrop-blur-xl lg:p-8">
+                <div className="relative overflow-hidden rounded-[20px] border border-[#D4C4A8]/28 bg-[#0D1B2A]/92 p-6 backdrop-blur-xl lg:p-8">
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#36E6A0]/55 to-transparent"
+                    className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#D4C4A8]/55 to-transparent"
                   />
                   <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <span className="font-mono text-[10.5px] tracking-[0.14em] text-[#36E6A0] uppercase">
+                      <span className="font-mono text-[10.5px] tracking-[0.14em] text-[#D4C4A8] uppercase">
                         Try Clicking Any Card On The Right
                       </span>
-                      <h3 className="mt-1 font-editorial text-2xl text-[#F1F5F2]">
+                      <h3 className="mt-1 font-editorial text-2xl text-[#F4F1DE]">
                         Live Example: Portfolio Site Request (Real Output)
                       </h3>
                     </div>
                     <Link
                       href="/workspace/new?example=clothing"
                       className={buttonVariants({
-                        variant: "outline-emerald",
+                        variant: "outline-accent",
                         size: "sm",
                       })}
                     >
@@ -1428,18 +1428,18 @@ export function HackathonShowcase() {
                   </div>
 
                   <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-                    <div className="rounded-2xl border border-white/[0.08] bg-[#070A09] p-5 lg:col-span-5">
-                      <p className="mb-2.5 font-mono text-[10.5px] tracking-[0.12em] text-[#8E9B94] uppercase">
+                    <div className="rounded-2xl border border-[#415A77]/36 bg-[#0D1B2A] p-5 lg:col-span-5">
+                      <p className="mb-2.5 font-mono text-[10.5px] tracking-[0.12em] text-[#8FA2B6] uppercase">
                         Client&apos;s Exact Original Message
                       </p>
-                      <p className="text-sm leading-[1.85] text-[#DCE5DF]">
+                      <p className="text-sm leading-[1.85] text-[#F4F1DE]">
                         Build a five-page{" "}
                         <span
                           className={cn(
                             "rounded px-1.5 py-0.5 transition-colors",
                             selectedSample.id === "REQ-09"
-                              ? "border border-[#D5C6A1] bg-[#D5C6A1]/22 text-[#FFF7E2]"
-                              : "bg-[#D5C6A1]/12 text-[#D5C6A1]"
+                              ? "border border-[#D4C4A8] bg-[#D4C4A8]/22 text-[#F4F1DE]"
+                              : "bg-[#D4C4A8]/12 text-[#D4C4A8]"
                           )}
                         >
                           portfolio website
@@ -1449,8 +1449,8 @@ export function HackathonShowcase() {
                           className={cn(
                             "rounded px-1.5 py-0.5 transition-colors",
                             selectedSample.id === "REQ-01"
-                              ? "border border-[#36E6A0] bg-[#36E6A0]/25 text-white"
-                              : "bg-[#36E6A0]/12 text-[#7CEFC0]"
+                              ? "border border-[#D4C4A8] bg-[#D4C4A8]/25 text-white"
+                              : "bg-[#D4C4A8]/12 text-[#E2D5BE]"
                           )}
                         >
                           Home, About, Projects, Contact and Resume pages
@@ -1460,8 +1460,8 @@ export function HackathonShowcase() {
                           className={cn(
                             "rounded px-1.5 py-0.5 transition-colors",
                             selectedSample.id === "REQ-08"
-                              ? "border border-[#36E6A0] bg-[#36E6A0]/25 text-white"
-                              : "bg-[#36E6A0]/12 text-[#7CEFC0]"
+                              ? "border border-[#D4C4A8] bg-[#D4C4A8]/25 text-white"
+                              : "bg-[#D4C4A8]/12 text-[#E2D5BE]"
                           )}
                         >
                           Deliver it by 20 December
@@ -1469,12 +1469,12 @@ export function HackathonShowcase() {
                         .
                       </p>
 
-                      <div className="mt-5 rounded-xl border border-white/[0.08] bg-[#0E1412] p-3.5">
+                      <div className="mt-5 rounded-xl border border-[#415A77]/36 bg-[#1B263B] p-3.5">
                         <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
-                          <span className="text-[#36E6A0]">{selectedSample.id}</span>
-                          <span className="text-[#9AA69F]">{selectedSample.span}</span>
+                          <span className="text-[#D4C4A8]">{selectedSample.id}</span>
+                          <span className="text-[#C4CAD4]">{selectedSample.span}</span>
                         </div>
-                        <p className="mt-1.5 text-xs text-[#A8B6AF]">
+                        <p className="mt-1.5 text-xs text-[#C4CAD4]">
                           {selectedSample.explanation}
                         </p>
                       </div>
@@ -1497,20 +1497,20 @@ export function HackathonShowcase() {
                             className={cn(
                               "cursor-pointer rounded-2xl border p-4 text-left transition-all",
                               isSelected
-                                ? "border-[#36E6A0]/55 bg-[#10221A]/75"
-                                : "border-white/[0.08] bg-[#0D1210]/85 hover:border-white/20"
+                                ? "border-[#D4C4A8]/55 bg-[#1B263B]/75"
+                                : "border-[#415A77]/36 bg-[#1B263B]/85 hover:border-white/20"
                             )}
                           >
                             <div className="flex items-center justify-between gap-2">
-                              <span className="font-mono text-[11px] text-[#9AA69F]">
+                              <span className="font-mono text-[11px] text-[#C4CAD4]">
                                 {item.id}
                               </span>
                               <Badge variant={badgeVariant}>{item.status}</Badge>
                             </div>
-                            <p className="mt-2 text-sm font-semibold text-[#F1F5F2]">
+                            <p className="mt-2 text-sm font-semibold text-[#F4F1DE]">
                               {item.title}
                             </p>
-                            <p className="mt-1.5 font-mono text-[11px] text-[#8E9B94]">
+                            <p className="mt-1.5 font-mono text-[11px] text-[#8FA2B6]">
                               {item.quote ? `"${item.quote}"` : "No quote in client note"}
                             </p>
                           </button>
@@ -1545,13 +1545,13 @@ export function HackathonShowcase() {
                   return (
                     <InteractiveSpotlightCard
                       key={card.label}
-                      className="rounded-2xl border border-white/[0.09] p-6"
+                      className="rounded-2xl border border-[#415A77]/36 p-6"
                     >
-                      <Icon className="h-5 w-5 text-[#36E6A0]" aria-hidden="true" />
-                      <h3 className="mt-3 font-editorial text-lg text-[#F1F5F2]">
+                      <Icon className="h-5 w-5 text-[#D4C4A8]" aria-hidden="true" />
+                      <h3 className="mt-3 font-editorial text-lg text-[#F4F1DE]">
                         {card.label}
                       </h3>
-                      <p className="mt-2 text-sm leading-relaxed text-[#9AA69F]">
+                      <p className="mt-2 text-sm leading-relaxed text-[#C4CAD4]">
                         {card.text}
                       </p>
                     </InteractiveSpotlightCard>
@@ -1567,7 +1567,7 @@ export function HackathonShowcase() {
         {/* ================================================================ */}
         <section
           id="comparison"
-          className="relative scroll-mt-28 border-b border-white/[0.075] py-20 lg:py-24"
+          className="relative scroll-mt-28 border-b border-[#415A77]/36 py-20 lg:py-24"
         >
           <div className="reqwise-container space-y-8">
             <ScrollLifecycleBlock withBlur>
@@ -1575,10 +1575,10 @@ export function HackathonShowcase() {
                 <span className="text-eyebrow mb-3 block">
                   SECTION 05 · PLAN VS REALITY
                 </span>
-                <h2 className="type-h2 type-gap-h2 text-[#F1F5F2]">
+                <h2 className="type-h2 type-gap-h2 text-[#F4F1DE]">
                   Round 1 Plan vs. Round 2 Built Product
                 </h2>
-                <p className="type-body text-[#A8B6AF]">
+                <p className="type-body text-[#C4CAD4]">
                   An honest look at what we proposed in Round 1 versus how much more we
                   built and tested in Round 2.
                 </p>
@@ -1586,30 +1586,30 @@ export function HackathonShowcase() {
             </ScrollLifecycleBlock>
 
             <ScrollLifecycleBlock>
-              <div className="relative overflow-hidden rounded-2xl border border-white/[0.10] bg-[#0B0F0E]/92 shadow-[0_24px_60px_-28px_rgba(0,0,0,0.85)] backdrop-blur-xl">
+              <div className="relative overflow-hidden rounded-2xl border border-[#415A77]/36 bg-[#1B263B]/92 shadow-[0_24px_60px_-28px_rgba(5, 11, 20,0.85)] backdrop-blur-xl">
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#36E6A0]/40 to-transparent"
+                  className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#D4C4A8]/40 to-transparent"
                 />
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[640px] border-collapse text-left text-sm">
                     <thead>
-                      <tr className="border-b border-white/[0.09] bg-[#101614] font-mono text-[11px] tracking-[0.1em] text-[#9AA69F] uppercase">
+                      <tr className="border-b border-[#415A77]/36 bg-[#1B263B] font-mono text-[11px] tracking-[0.1em] text-[#C4CAD4] uppercase">
                         <th className="px-5 py-4">Part of App</th>
-                        <th className="px-5 py-4 text-[#D5C6A1]">Round 1 (Planned)</th>
-                        <th className="px-5 py-4 text-[#36E6A0]">
+                        <th className="px-5 py-4 text-[#D4C4A8]">Round 1 (Planned)</th>
+                        <th className="px-5 py-4 text-[#D4C4A8]">
                           Round 2 (Delivered)
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-white/[0.07]">
+                    <tbody className="divide-y divide-[#415A77]/30">
                       {ROUND2_COMPARISON.map((row) => (
                         <tr key={row.dimension} className="hover:bg-white/[0.02]">
-                          <td className="px-5 py-4 font-semibold text-[#F1F5F2]">
+                          <td className="px-5 py-4 font-semibold text-[#F4F1DE]">
                             {row.dimension}
                           </td>
-                          <td className="px-5 py-4 text-[#A8B6AF]">{row.round1}</td>
-                          <td className="px-5 py-4 text-[#DCECE5]">{row.round2}</td>
+                          <td className="px-5 py-4 text-[#C4CAD4]">{row.round1}</td>
+                          <td className="px-5 py-4 text-[#F4F1DE]">{row.round2}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -1625,7 +1625,7 @@ export function HackathonShowcase() {
         {/* ================================================================ */}
         <section
           id="round-3"
-          className="relative scroll-mt-28 border-b border-white/[0.075] py-20 lg:py-24"
+          className="relative scroll-mt-28 border-b border-[#415A77]/36 py-20 lg:py-24"
         >
           <div className="reqwise-container space-y-10">
             <ScrollLifecycleBlock withBlur>
@@ -1636,10 +1636,10 @@ export function HackathonShowcase() {
                   </span>
                   <Badge variant="unclear">Planned · Round 3 Commitments</Badge>
                 </div>
-                <h2 className="type-h2 type-gap-h2 text-[#F1F5F2]">
+                <h2 className="type-h2 type-gap-h2 text-[#F4F1DE]">
                   Three Major Commitments for Round 3
                 </h2>
-                <p className="type-body text-[#A8B6AF]">
+                <p className="type-body text-[#C4CAD4]">
                   We want judges to know clearly: these three features are still
                   planned for Round 3 (not built yet in Round 2). Here is what we will
                   deliver next to make client sign-off and tracking complete.
@@ -1654,37 +1654,37 @@ export function HackathonShowcase() {
                   return (
                     <InteractiveSpotlightCard
                       key={promise.number}
-                      spotlightColor="#D5C6A1"
+                      spotlightColor="#D4C4A8"
                       intensity={0.2}
-                      className="flex flex-col justify-between rounded-[24px] border border-[#D5C6A1]/32 bg-gradient-to-b from-[#131814]/92 to-[#0A0E0C]/94 p-6"
+                      className="flex flex-col justify-between rounded-[24px] border border-[#D4C4A8]/32 bg-gradient-to-b from-[#1B263B]/92 to-[#0D1B2A]/94 p-6"
                     >
                       <div>
                         <div className="mb-4 flex items-center justify-between gap-2">
-                          <span className="font-mono text-2xl font-bold text-[#36E6A0]">
+                          <span className="font-mono text-2xl font-bold text-[#D4C4A8]">
                             {promise.number}
                           </span>
                           <Badge variant="unclear">Planned for Round 3</Badge>
                         </div>
 
-                        <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl border border-[#36E6A0]/30 bg-[#10221A] text-[#36E6A0]">
+                        <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl border border-[#D4C4A8]/30 bg-[#1B263B] text-[#D4C4A8]">
                           <Icon className="h-5 w-5" aria-hidden="true" />
                         </div>
 
-                        <h3 className="font-editorial text-xl leading-snug text-[#F1F5F2]">
+                        <h3 className="font-editorial text-xl leading-snug text-[#F4F1DE]">
                           {promise.promiseTitle}
                         </h3>
-                        <p className="mt-2.5 text-sm leading-relaxed text-[#A8B6AF]">
+                        <p className="mt-2.5 text-sm leading-relaxed text-[#C4CAD4]">
                           {promise.summary}
                         </p>
 
-                        <ul className="mt-4 space-y-2 border-t border-white/[0.08] pt-4">
+                        <ul className="mt-4 space-y-2 border-t border-[#415A77]/36 pt-4">
                           {promise.points.map((pt) => (
                             <li
                               key={pt}
-                              className="flex items-start gap-2.5 text-xs leading-relaxed text-[#D0DBD4]"
+                              className="flex items-start gap-2.5 text-xs leading-relaxed text-[#F4F1DE]"
                             >
                               <Target
-                                className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D5C6A1]"
+                                className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D4C4A8]"
                                 aria-hidden="true"
                               />
                               <span>{pt}</span>
@@ -1693,7 +1693,7 @@ export function HackathonShowcase() {
                         </ul>
                       </div>
 
-                      <div className="mt-5 rounded-xl border border-white/[0.07] bg-[#0B0F0E]/85 px-3.5 py-2.5 font-mono text-[10.5px] text-[#9AA69F]">
+                      <div className="mt-5 rounded-xl border border-[#415A77]/36 bg-[#1B263B]/85 px-3.5 py-2.5 font-mono text-[10.5px] text-[#C4CAD4]">
                         {promise.pdfAnchor}
                       </div>
                     </InteractiveSpotlightCard>
@@ -1709,7 +1709,7 @@ export function HackathonShowcase() {
         {/* ================================================================ */}
         <section
           id="architecture"
-          className="relative scroll-mt-28 border-b border-white/[0.075] py-20 lg:py-24"
+          className="relative scroll-mt-28 border-b border-[#415A77]/36 py-20 lg:py-24"
         >
           <div className="reqwise-container space-y-10">
             <ScrollLifecycleBlock withBlur>
@@ -1717,10 +1717,10 @@ export function HackathonShowcase() {
                 <span className="text-eyebrow mb-3 block">
                   SECTION 07 · HOW IT WORKS INSIDE
                 </span>
-                <h2 className="type-h2 type-gap-h2 text-[#F1F5F2]">
+                <h2 className="type-h2 type-gap-h2 text-[#F4F1DE]">
                   8 Simple Steps Behind the Scenes (Tech Stack)
                 </h2>
-                <p className="type-body text-[#A8B6AF]">
+                <p className="type-body text-[#C4CAD4]">
                   Every message travels cleanly through safety checks, Google Gemini
                   AI, our quote verifier, and private database saving before giving you
                   your brief and Excel sheet.
@@ -1733,18 +1733,18 @@ export function HackathonShowcase() {
                 {ARCHITECTURE_LAYERS.map((layer) => (
                   <InteractiveSpotlightCard
                     key={layer.step}
-                    className="rounded-2xl border border-white/[0.08] p-5"
+                    className="rounded-2xl border border-[#415A77]/36 p-5"
                   >
                     <div className="mb-2 flex items-center justify-between">
-                      <span className="font-mono text-[11px] font-semibold text-[#36E6A0]">
+                      <span className="font-mono text-[11px] font-semibold text-[#D4C4A8]">
                         STEP {layer.step}
                       </span>
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#36E6A0]/75" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#D4C4A8]/75" />
                     </div>
-                    <p className="text-sm font-semibold text-[#F1F5F2]">
+                    <p className="text-sm font-semibold text-[#F4F1DE]">
                       {layer.name}
                     </p>
-                    <p className="mt-1 text-xs leading-relaxed text-[#9AA69F]">
+                    <p className="mt-1 text-xs leading-relaxed text-[#C4CAD4]">
                       {layer.detail}
                     </p>
                   </InteractiveSpotlightCard>
@@ -1759,18 +1759,18 @@ export function HackathonShowcase() {
                   return (
                     <InteractiveSpotlightCard
                       key={group.category}
-                      className="rounded-2xl border border-white/[0.09] p-5"
+                      className="rounded-2xl border border-[#415A77]/36 p-5"
                     >
                       <div className="mb-3 flex items-center gap-2.5">
-                        <Icon className="h-4 w-4 text-[#36E6A0]" aria-hidden="true" />
-                        <h3 className="font-editorial text-base text-[#F1F5F2]">
+                        <Icon className="h-4 w-4 text-[#D4C4A8]" aria-hidden="true" />
+                        <h3 className="font-editorial text-base text-[#F4F1DE]">
                           {group.category}
                         </h3>
                       </div>
-                      <ul className="space-y-2 text-xs text-[#A8B6AF]">
+                      <ul className="space-y-2 text-xs text-[#C4CAD4]">
                         {group.items.map((item) => (
                           <li key={item} className="flex items-start gap-2">
-                            <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#36E6A0]" />
+                            <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#D4C4A8]" />
                             <span>{item}</span>
                           </li>
                         ))}
@@ -1788,7 +1788,7 @@ export function HackathonShowcase() {
         {/* ================================================================ */}
         <section
           id="workflow"
-          className="relative scroll-mt-28 border-b border-white/[0.075] py-20 lg:py-24"
+          className="relative scroll-mt-28 border-b border-[#415A77]/36 py-20 lg:py-24"
         >
           <div className="reqwise-container space-y-10">
             <ScrollLifecycleBlock withBlur>
@@ -1797,10 +1797,10 @@ export function HackathonShowcase() {
                   <span className="text-eyebrow mb-3 block">
                     SECTION 08 · HOW A USER USES REQWISE
                   </span>
-                  <h2 className="type-h2 type-gap-h2 text-[#F1F5F2]">
+                  <h2 className="type-h2 type-gap-h2 text-[#F4F1DE]">
                     9 Easy Steps from WhatsApp Note to Client Sign-Off
                   </h2>
-                  <p className="type-body text-[#A8B6AF]">
+                  <p className="type-body text-[#C4CAD4]">
                     Want to see it live right now? Try our ready-made Clothing Shop
                     example—no login required!
                   </p>
@@ -1820,16 +1820,16 @@ export function HackathonShowcase() {
                 {PRODUCT_WORKFLOW_STEPS.map((step) => (
                   <InteractiveSpotlightCard
                     key={step.num}
-                    className="flex items-start gap-3.5 rounded-2xl border border-white/[0.08] p-5"
+                    className="flex items-start gap-3.5 rounded-2xl border border-[#415A77]/36 p-5"
                   >
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#36E6A0]/35 bg-[#10221A] font-mono text-xs font-semibold text-[#36E6A0]">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#D4C4A8]/35 bg-[#1B263B] font-mono text-xs font-semibold text-[#D4C4A8]">
                       {step.num}
                     </span>
                     <div>
-                      <p className="text-sm font-semibold text-[#F1F5F2]">
+                      <p className="text-sm font-semibold text-[#F4F1DE]">
                         {step.title}
                       </p>
-                      <p className="mt-1 text-xs leading-relaxed text-[#9AA69F]">
+                      <p className="mt-1 text-xs leading-relaxed text-[#C4CAD4]">
                         {step.detail}
                       </p>
                     </div>
@@ -1851,27 +1851,27 @@ export function HackathonShowcase() {
                 height="auto"
                 background="transparent"
                 borderRadius="28px"
-                borderColor="rgba(54, 230, 160, 0.28)"
-                glareColor="#36E6A0"
+                borderColor="rgba(212, 196, 168, 0.28)"
+                glareColor="#D4C4A8"
                 glareOpacity={0.14}
                 rimGlint={true}
                 mode="hover"
               >
-                <div className="relative overflow-hidden rounded-[28px] border border-[#36E6A0]/30 bg-gradient-to-br from-[#0D1914]/92 via-[#090D0C]/95 to-[#0B0F0E]/92 p-7 lg:p-10">
+                <div className="relative overflow-hidden rounded-[28px] border border-[#D4C4A8]/30 bg-gradient-to-br from-[#1B263B]/92 via-[#0D1B2A]/95 to-[#1B263B]/92 p-7 lg:p-10">
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#36E6A0]/55 to-transparent"
+                    className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#D4C4A8]/55 to-transparent"
                   />
                   <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
                     <div className="space-y-4 lg:col-span-5">
-                      <div className="inline-flex items-center gap-2 rounded-full border border-[#36E6A0]/30 bg-[#10221A] px-3 py-1 font-mono text-[10.5px] tracking-[0.12em] text-[#36E6A0] uppercase">
+                      <div className="inline-flex items-center gap-2 rounded-full border border-[#D4C4A8]/30 bg-[#1B263B] px-3 py-1 font-mono text-[10.5px] tracking-[0.12em] text-[#D4C4A8] uppercase">
                         <Rocket className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Team Deploy_or_Die · Pune</span>
                       </div>
-                      <h2 className="type-h2 text-[#F1F5F2]">
+                      <h2 className="type-h2 text-[#F4F1DE]">
                         Turn Vague Requests Into Clear Requirements.
                       </h2>
-                      <p className="type-body-sm leading-relaxed text-[#A8B6AF]">
+                      <p className="type-body-sm leading-relaxed text-[#C4CAD4]">
                         Built with care by students from Vishwakarma Institute of
                         Technology (VIT) Pune and MIT-ADT University Pune so clients
                         and developers never suffer from unclear project scopes again.
@@ -1893,7 +1893,7 @@ export function HackathonShowcase() {
                           target="_blank"
                           rel="noopener noreferrer"
                           className={buttonVariants({
-                            variant: "outline-emerald",
+                            variant: "outline-accent",
                             size: "md",
                           })}
                         >
@@ -1919,22 +1919,22 @@ export function HackathonShowcase() {
                       {TEAM_MEMBERS.map((member) => (
                         <InteractiveSpotlightCard
                           key={member.name}
-                          className="rounded-2xl border border-white/[0.09] p-4"
+                          className="rounded-2xl border border-[#415A77]/36 p-4"
                         >
-                          <p className="font-editorial text-lg text-[#F1F5F2]">
+                          <p className="font-editorial text-lg text-[#F4F1DE]">
                             {member.name}
                           </p>
-                          <p className="mt-0.5 text-xs font-medium text-[#36E6A0]">
+                          <p className="mt-0.5 text-xs font-medium text-[#D4C4A8]">
                             {member.role}
                           </p>
-                          <p className="mt-2 flex items-center gap-1.5 text-[11.5px] text-[#D5C6A1]">
+                          <p className="mt-2 flex items-center gap-1.5 text-[11.5px] text-[#D4C4A8]">
                             <GraduationCap
                               className="h-3.5 w-3.5 shrink-0"
                               aria-hidden="true"
                             />
                             <span>{member.college}</span>
                           </p>
-                          <p className="mt-2 text-xs leading-relaxed text-[#9AA69F]">
+                          <p className="mt-2 text-xs leading-relaxed text-[#C4CAD4]">
                             {member.focus}
                           </p>
                         </InteractiveSpotlightCard>

@@ -142,3 +142,27 @@ Reqwise is built strictly phase-by-phase from foundation through verified AI ana
 | Phase 5. Hackathon Showcase & 600ms Global Loader | Complete | 2026-12-16 |
 
 - [x] **Phase 5: Hackathon Showcase (`/hackathon`) & Global ~600ms Navigation Loader** — Added `Hackathon` navigation link in `SiteHeader` (desktop + mobile) and `SiteFooter`; built `/hackathon` showcase documenting The Problem, Round 1 Proposal (`reqwise-proposal-final.pdf`), Round 2 Implementation (`Reqwise_Round2_Official_Submission.pdf`), R1 vs R2 Diff, Round 3 Three Major Commitments (`PROMISE 01`–`03`), 8-layer Architecture & Stack, 9-Step Product Workflow, and Team `Deploy_or_Die` + official URLs; updated global `NavigationLoader` to guarantee an intentional ~600ms minimum transition duration across `<Link>`, programmatic `router.push`, auth redirects, and `popstate` navigation.
+
+---
+
+## Milestone 5: Website-Wide Holst Navy, Slate, Sage & Beige Design Migration (Phases M1–M6)
+
+**Design System Source of Truth:** `.planning/DESIGN.md`, `.planning/UI-SPEC.md`, `.planning/STACK.md`  
+**Core Palette:** Deep Navy (`#0D1B2A`), Midnight Blue (`#1B263B`), Slate Blue (`#415A77`), Muted Sage (`#778D7A` — restrained secondary accent only), Warm Beige (`#D4C4A8` — primary highlights/CTAs), Ivory (`#F4F1DE`).  
+**Protected Backend Boundaries:** `src/lib/{ai,verification,security,validation,supabase,export}/**`, `src/app/api/**`, `src/app/auth/**`, `src/proxy.ts`, `supabase/migrations/**`, `next.config.ts`, `package.json`.
+
+- [x] **Phase M1: Design Foundation, Loaders, Shell & Shared UI Primitives** — Migrate `globals.css`, `layout.tsx`, `icon.svg`, `loading.tsx`, `hackathon/loading.tsx`, `error.tsx`, `not-found.tsx`, `GlobalBackground`, `GlobalPageTransition`, `NavigationLoader`, `AppShell`, `ReqwiseLogo`, `ui/*`, and React Bits visual wrappers.
+- [x] **Phase M2: Public Pages & Client Clarification Portal** — Migrate `/`, `/how-to-use`, `/privacy`, `/hackathon`, `/clarify/[token]`, `SiteHeader`, `SiteFooter`, and all landing/hackathon/clarify components.
+- [x] **Phase M3: Authentication Suite** — Migrate `/login`, `/signup`, `/forgot-password`, `/reset-password`, `/auth/confirm`, `AuthFormShell`, and all auth forms.
+- [x] **Phase M4: Authenticated Dashboard & Settings** — Migrate `/dashboard` (`DashboardClient`) and `/settings` (`SettingsClient`).
+- [x] **Phase M5: Core Requirement Workspace** — Migrate `/workspace/new`, `/workspace/[id]`, and all 15 workspace components (`AnalysisWorkspace`, `RequirementsPanel`, `BriefEditor`, `DeliverablesChecklist`, `ClientQuestions`, `ClientClarificationsPanel`, `ClarificationSessionInbox`, `OriginalRequestViewer`, `WorkspaceActions`, etc.).
+- [x] **Phase M6: Static Color Audit, Build/Test Gates & Multi-Viewport Inspection** — Confirmed 0 unexpected hexes and 0 Tailwind named emerald/green/sky utilities across `src/`, passed `typecheck`, `lint` (`0` errors), `86/86` Vitest unit tests, `28`-route `next build`, `11/11` Playwright E2E (`phase4-ui`, `workspace`, `phase5-security`), and `55/55` route/viewport checks (`1920x1080`, `1440x900`, `1024x768`, `768x1024`, `375x812`) with `0` overflows and `0` runtime errors.
+
+| Migration Phase | Status | Completed |
+|-----------------|--------|-----------|
+| M1. Design Foundation & Primitives | Complete | 2026-12-17 |
+| M2. Public Pages & Clarify Portal | Complete | 2026-12-17 |
+| M3. Authentication Suite | Complete | 2026-12-17 |
+| M4. Dashboard & Settings | Complete | 2026-12-17 |
+| M5. Requirement Workspace | Complete | 2026-12-17 |
+| M6. Audit, Gates & Responsive QA | Complete | 2026-12-17 |

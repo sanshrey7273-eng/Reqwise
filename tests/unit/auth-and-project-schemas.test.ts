@@ -13,6 +13,7 @@ import {
   parseConfirmLinkParams,
 } from "@/lib/supabase/confirm-auth";
 import {
+  mapPasswordUpdateError,
   mapRecoveryError,
   mapSignInError,
   mapSignupOrResendError,
@@ -165,6 +166,25 @@ describe("Phase 7 auth error mapping and deterministic UTC date formatting", () 
     expect(
       mapRecoveryError({ status: 429, message: "Rate limit exceeded" })
     ).toContain("Too many password reset requests");
+
+    expect(
+      mapSignInError({ code: "user_banned", message: "User is banned" })
+    ).toEqual({
+      message: "This account is currently restricted. Please contact support.",
+      needsVerification: false,
+    });
+
+    expect(
+      mapSignupOrResendError({ code: "email_address_invalid" })
+    ).toBe("Please enter a valid email address.");
+
+    expect(
+      mapSignupOrResendError({ code: "signup_disabled" })
+    ).toBe("New account registrations are currently disabled.");
+
+    expect(
+      mapPasswordUpdateError({ code: "same_password" })
+    ).toContain("different from your current one");
   });
 
   it("validates /auth/confirm link parameters and rejects unsafe redirects or invalid types", () => {

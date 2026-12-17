@@ -53,21 +53,21 @@ const PRIORITY_STYLES: Record<
 > = {
   HIGH: {
     heading: "High Priority — Needed Before Scope Lock",
-    badge: "bg-[#311010] text-[#FFDAD6]",
-    shell: "bg-gradient-to-br from-[#170C0D]/90 to-[#0B0909]/92",
-    dot: "bg-[#EF6464]",
+    badge: "bg-[#2A1C24] text-[#F6DDDD]",
+    shell: "bg-gradient-to-br from-[#2A1C24]/90 to-[#0D1B2A]/92",
+    dot: "bg-[#C97B7B]",
   },
   MEDIUM: {
     heading: "Medium Priority — Helps Plan Implementation",
-    badge: "bg-[#2B1F06] text-[#FFE2A3]",
-    shell: "bg-gradient-to-br from-[#17130A]/90 to-[#0B0A08]/92",
-    dot: "bg-[#F5B942]",
+    badge: "bg-[#282520] text-[#F4ECD8]",
+    shell: "bg-gradient-to-br from-[#282520]/90 to-[#0D1B2A]/92",
+    dot: "bg-[#D4B483]",
   },
   LOW: {
     heading: "Low Priority — Helpful Preferences",
-    badge: "bg-[#0A291C] text-[#C9FFE6]",
-    shell: "bg-gradient-to-br from-[#0D1A15]/90 to-[#090D0B]/92",
-    dot: "bg-[#36E6A0]",
+    badge: "bg-[#162829] text-[#E3ECE4]",
+    shell: "bg-gradient-to-br from-[#1B263B]/90 to-[#0D1B2A]/92",
+    dot: "bg-[#778D7A]",
   },
 };
 
@@ -126,16 +126,16 @@ export function ClientQuestions({
 
   return (
     <div className="space-y-3.5">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[24px] bg-[#0B120F]/90 p-4 sm:px-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[24px] bg-[#1B263B]/90 p-4 sm:px-5">
         <div className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1B170B] text-[#F5B942]">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#282520] text-[#D4B483]">
             <MessageCircleQuestion className="h-4 w-4" aria-hidden="true" />
           </span>
           <div>
-            <p className="font-editorial text-sm font-bold text-[#F1F5F2]">
+            <p className="font-editorial text-sm font-bold text-[#F4F1DE]">
               Client Clarification Queue ({questions.length})
             </p>
-            <p className="mt-0.5 text-xs text-[#8E9B94]">
+            <p className="mt-0.5 text-xs text-[#8FA2B6]">
               Copy or refine questions to send directly to your client.
             </p>
           </div>
@@ -178,7 +178,7 @@ export function ClientQuestions({
           maxLength={320}
           onChange={(e) => setManualQuestion(e.target.value)}
           placeholder="Write a custom question for your client..."
-          className="min-w-0 flex-1 rounded-full border-white/[0.08] bg-[#080C0A] px-4 py-2 text-xs"
+          className="min-w-0 flex-1 rounded-full border-[#415A77]/36 bg-[#0D1B2A] px-4 py-2 text-xs"
         />
         <div className="flex items-center gap-2">
           <div className="w-28 shrink-0">
@@ -194,19 +194,19 @@ export function ClientQuestions({
           </div>
           <Button
             type="submit"
-            variant="outline-emerald"
+            variant="outline-accent"
             size="sm"
             disabled={!manualQuestion.trim()}
             className="shrink-0 rounded-full"
           >
-            <Plus className="h-3.5 w-3.5 text-[#36E6A0]" aria-hidden="true" />
+            <Plus className="h-3.5 w-3.5 text-[#D4C4A8]" aria-hidden="true" />
             Add Question
           </Button>
         </div>
       </form>
 
       {questions.length === 0 ? (
-        <p className="rounded-[22px] bg-[#0B100E]/85 p-4 text-xs text-[#9AA69F]">
+        <p className="rounded-[22px] bg-[#1B263B]/85 p-4 text-xs text-[#C4CAD4]">
           No clarification questions needed right now.
         </p>
       ) : (
@@ -230,16 +230,16 @@ export function ClientQuestions({
                       aria-hidden="true"
                       className={cn("h-2 w-2 rounded-full", style.dot)}
                     />
-                    <h3 className="font-editorial text-xs font-bold tracking-normal text-[#F1F5F2]">
+                    <h3 className="font-editorial text-xs font-bold tracking-normal text-[#F4F1DE]">
                       {style.heading}
                     </h3>
                   </div>
-                  <span className="rounded-full bg-[#060908] px-2.5 py-0.5 font-mono text-[10px] text-[#9AA69F]">
+                  <span className="rounded-full bg-[#091420] px-2.5 py-0.5 font-mono text-[10px] text-[#C4CAD4]">
                     {group.length}
                   </span>
                 </div>
 
-                <ul className="divide-y divide-white/[0.06] rounded-[18px] bg-[#070A09]/75">
+                <ul className="divide-y divide-[#415A77]/30 rounded-[18px] bg-[#0D1B2A]/75">
                   {group.map((q, idx) => {
                     const relatedReq = reqMap.get(q.requirementId);
                     const isEditing = editingId === q.id;
@@ -250,7 +250,7 @@ export function ClientQuestions({
                       <li key={q.id} className="p-3.5 transition-colors hover:bg-white/[0.02]">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="font-mono text-[10px] font-semibold text-[#D5C6A1]">
+                            <span className="font-mono text-[10px] font-semibold text-[#D4C4A8]">
                               {qCode}
                             </span>
                             <span
@@ -262,18 +262,18 @@ export function ClientQuestions({
                               {q.priority}
                             </span>
                             {q.source === "manual" ? (
-                              <span className="rounded-full bg-[#2B1F06] px-2 py-0.5 text-[10.5px] text-[#FFE2A3]">
+                              <span className="rounded-full bg-[#282520] px-2 py-0.5 text-[10.5px] text-[#F4ECD8]">
                                 Manual question
                               </span>
                             ) : (
                               relatedReq && (
-                                <span className="rounded-full bg-white/[0.05] px-2 py-0.5 text-[10.5px] text-[#9AA69F]">
+                                <span className="rounded-full bg-white/[0.05] px-2 py-0.5 text-[10.5px] text-[#C4CAD4]">
                                   For: {relatedReq.title}
                                 </span>
                               )
                             )}
                             {q.isEdited && q.source === "ai" && (
-                              <span className="rounded-full bg-white/[0.06] px-2 py-0.5 text-[10.5px] text-[#D5C6A1]">
+                              <span className="rounded-full bg-white/[0.06] px-2 py-0.5 text-[10.5px] text-[#D4C4A8]">
                                 Edited
                               </span>
                             )}
@@ -284,7 +284,7 @@ export function ClientQuestions({
                               type="button"
                               variant={
                                 isSingleCopied
-                                  ? "outline-emerald"
+                                  ? "outline-accent"
                                   : "secondary"
                               }
                               size="compact"
@@ -294,7 +294,7 @@ export function ClientQuestions({
                               {isSingleCopied ? (
                                 <>
                                   <Check
-                                    className="h-3 w-3 text-[#36E6A0]"
+                                    className="h-3 w-3 text-[#D4C4A8]"
                                     aria-hidden="true"
                                   />
                                   Copied
@@ -310,7 +310,7 @@ export function ClientQuestions({
                               type="button"
                               onClick={() => startEdit(q)}
                               aria-label={`Edit question: ${q.question}`}
-                              className="cursor-pointer rounded-full p-1.5 text-[#9AA69F] transition-colors hover:bg-white/[0.08] hover:text-[#F1F5F2]"
+                              className="cursor-pointer rounded-full p-1.5 text-[#C4CAD4] transition-colors hover:bg-white/[0.08] hover:text-[#F4F1DE]"
                             >
                               <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                             </button>
@@ -319,7 +319,7 @@ export function ClientQuestions({
                                 type="button"
                                 onClick={() => onRemoveQuestion(q.id)}
                                 aria-label={`Remove manual question: ${q.question}`}
-                                className="cursor-pointer rounded-full p-1.5 text-[#9AA69F] transition-colors hover:bg-[#311010] hover:text-[#EF6464]"
+                                className="cursor-pointer rounded-full p-1.5 text-[#C4CAD4] transition-colors hover:bg-[#2A1C24] hover:text-[#C97B7B]"
                               >
                                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                               </button>
@@ -359,13 +359,13 @@ export function ClientQuestions({
                             </Button>
                           </div>
                         ) : (
-                          <p className="mt-2 text-[13.5px] font-medium text-[#F1F5F2]">
+                          <p className="mt-2 text-[13.5px] font-medium text-[#F4F1DE]">
                             {q.question}
                           </p>
                         )}
 
-                        <p className="mt-1 text-xs text-[#7D8C84]">
-                          <strong className="font-medium text-[#A4B2AB]">
+                        <p className="mt-1 text-xs text-[#8FA2B6]">
+                          <strong className="font-medium text-[#C4CAD4]">
                             Why this matters:
                           </strong>{" "}
                           {q.reason}
