@@ -67,7 +67,7 @@
 | SUB-01 | Phase 9 | Reference Delivered (`reqwise-Round-2.pdf`) |
 | R3-01 (Planning -> Execution) | Phase 10 -> 11, Integration | Phase 11 Complete (Integrated with Redesigned UI) |
 | R3-02 (Planning -> Execution) | Phase 10 -> 12, 13, Integration | Phases 12 & 13 Complete (Integrated with Redesigned UI) |
-| R3-03 (Planning -> Execution) | Phase 10 -> 14, 15, Integration | Phase 14 Complete (Integrated with Redesigned UI); Phase 15 Markdown/PDF Exports Pending |
+| R3-03 (Planning -> Execution) | Phase 10 -> 14, 15, Integration | Complete (Phases 14 & 15 Verified Locally in `D:\Reqwise-Round3`) |
 | REL-01 .. REL-03 (Unified Release) | Phases 13 -> Integration | Strategy Recorded (`UNIFIED-PRODUCTION-RELEASE-PLAN.md`) |
 
 ---

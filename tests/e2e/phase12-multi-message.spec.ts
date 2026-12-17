@@ -540,10 +540,11 @@ test.describe("Phase 12 Multi-Message Client Thread Workflow", () => {
       ).toBeVisible();
       await expect(page.getByText("Clarified via Answer")).toBeVisible();
 
-      // Export Excel & confirm multi-message + clarification provenance are present in Confirmed Requirements
+      // Export Excel via Export menu & confirm multi-message + clarification provenance are present in Confirmed Requirements
+      await page.getByTestId("workspace-export-menu-button").click();
       const [download] = await Promise.all([
         page.waitForEvent("download"),
-        page.getByRole("button", { name: /Export Excel/i }).click(),
+        page.getByRole("menuitem", { name: /Download Excel/i }).click(),
       ]);
       const downloadPath = await download.path();
       expect(downloadPath).toBeTruthy();
