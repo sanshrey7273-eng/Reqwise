@@ -456,8 +456,17 @@ export function buildGlobalGeminiAttemptRules(): RateLimitRule[] {
   ];
 }
 
-export function buildExportRateLimitRules(actorKey: string): RateLimitRule[] {
+export function buildExportRateLimitRules(
+  actorKey: string,
+  kind: "excel" | "pdf" | "markdown" = "excel"
+): RateLimitRule[] {
   const cfg = getRateLimitConfig();
+  const label =
+    kind === "pdf"
+      ? "PDF export"
+      : kind === "markdown"
+        ? "Markdown export"
+        : "Excel export";
   return [
     {
       scopeKey: `export:m:${actorKey}`,
@@ -465,7 +474,7 @@ export function buildExportRateLimitRules(actorKey: string): RateLimitRule[] {
       maxRequests: cfg.exportRpm,
       windowSeconds: 60,
       errorCode: "RATE_LIMIT_EXCEEDED",
-      message: "Too many Excel export requests. Please wait a minute before retrying.",
+      message: `Too many ${label} requests. Please wait a minute before retrying.`,
     },
     {
       scopeKey: `export:h:${actorKey}`,
@@ -473,7 +482,7 @@ export function buildExportRateLimitRules(actorKey: string): RateLimitRule[] {
       maxRequests: cfg.exportRph,
       windowSeconds: 3600,
       errorCode: "RATE_LIMIT_EXCEEDED",
-      message: "Hourly Excel export limit reached. Please try again later.",
+      message: `Hourly ${label} limit reached. Please try again later.`,
     },
   ];
 }
