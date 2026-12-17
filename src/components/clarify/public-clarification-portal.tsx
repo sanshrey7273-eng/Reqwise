@@ -32,7 +32,7 @@ interface PublicClarificationPortalProps {
 const PRIORITY_BADGES: Record<ClarificationPriority, string> = {
   HIGH: "border-[#EF6464]/40 bg-[#EF6464]/15 text-[#EF6464]",
   MEDIUM: "border-[#F5B942]/40 bg-[#F5B942]/15 text-[#F5B942]",
-  LOW: "border-[#16D364]/40 bg-[#16D364]/15 text-[#16D364]",
+  LOW: "border-[#36E6A0]/40 bg-[#36E6A0]/15 text-[#36E6A0]",
 };
 
 const ANSWER_STATUS_OPTIONS: Array<{
@@ -290,11 +290,11 @@ export function PublicClarificationPortal({
   }
 
   return (
-    <div className="min-h-screen bg-[#080909] text-[#F4F4F5]">
-      <header className="border-b border-[#272B29] bg-[#0E1010]/95">
+    <div className="min-h-screen bg-transparent text-[#F1F5F2]">
+      <header className="border-b border-white/[0.08] bg-[#070B09]/92/95">
         <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
           <ReqwiseLogo href="" size="sm" />
-          <span className="rounded-full border border-[#272B29] bg-[#141616] px-2.5 py-0.5 text-[11px] font-medium text-[#A1A1AA]">
+          <span className="rounded-full border border-white/[0.08] bg-[#0B110E]/88 px-2.5 py-0.5 text-[11px] font-medium text-[#9AA69F]">
             Client Clarification Portal
           </span>
         </div>
@@ -304,17 +304,17 @@ export function PublicClarificationPortal({
         {lookupState.kind === "loading" && (
           <section
             aria-live="polite"
-            className="flex items-center gap-3 rounded-xl border border-[#272B29] bg-[#0E1010] p-6"
+            className="flex items-center gap-3 rounded-xl border border-white/[0.08] bg-[#070B09]/92 p-6"
           >
             <Loader2
-              className="h-5 w-5 animate-spin text-[#16D364]"
+              className="h-5 w-5 animate-spin text-[#36E6A0]"
               aria-hidden="true"
             />
             <div>
-              <h1 className="text-base font-semibold text-[#F4F4F5]">
+              <h1 className="text-base font-semibold text-[#F1F5F2]">
                 Loading Client Clarification
               </h1>
-              <p className="mt-0.5 text-xs text-[#A1A1AA]">
+              <p className="mt-0.5 text-xs text-[#9AA69F]">
                 Verifying your clarification link and preparing questions...
               </p>
             </div>
@@ -324,7 +324,7 @@ export function PublicClarificationPortal({
         {lookupState.kind === "network_error" && (
           <section
             role="alert"
-            className="space-y-3 rounded-xl border border-[#EF6464]/45 bg-[#141616] p-6"
+            className="space-y-3 rounded-xl border border-[#EF6464]/45 bg-[#0B110E]/88 p-6"
           >
             <div className="flex items-start gap-3">
               <AlertCircle
@@ -332,10 +332,10 @@ export function PublicClarificationPortal({
                 aria-hidden="true"
               />
               <div>
-                <h1 className="text-base font-semibold text-[#F4F4F5]">
+                <h1 className="text-base font-semibold text-[#F1F5F2]">
                   Unable to Load Clarification Link
                 </h1>
-                <p className="mt-1 text-xs text-[#A1A1AA]">
+                <p className="mt-1 text-xs text-[#9AA69F]">
                   {lookupState.message}
                 </p>
               </div>
@@ -343,7 +343,7 @@ export function PublicClarificationPortal({
             <button
               type="button"
               onClick={handleRetryLoad}
-              className="min-h-[36px] rounded-lg bg-[#16D364] px-4 py-1.5 text-xs font-semibold text-[#080909] hover:bg-[#12B956]"
+              className="min-h-[36px] rounded-lg bg-[#36E6A0] px-4 py-1.5 text-xs font-semibold text-[#080909] hover:bg-[#25D18C]"
             >
               Retry
             </button>
@@ -353,7 +353,7 @@ export function PublicClarificationPortal({
         {nonActiveData && (
           <section
             role="status"
-            className="space-y-3 rounded-xl border border-[#272B29] bg-[#0E1010] p-6"
+            className="space-y-3 rounded-xl border border-white/[0.08] bg-[#070B09]/92 p-6"
           >
             {nonActiveData.status === "expired" ? (
               <div className="flex items-start gap-3">
@@ -362,10 +362,10 @@ export function PublicClarificationPortal({
                   aria-hidden="true"
                 />
                 <div>
-                  <h1 className="text-base font-semibold text-[#F4F4F5]">
+                  <h1 className="text-base font-semibold text-[#F1F5F2]">
                     Clarification Link Expired
                   </h1>
-                  <p className="mt-1 text-xs text-[#A1A1AA]">
+                  <p className="mt-1 text-xs text-[#9AA69F]">
                     {nonActiveData.error}
                     {nonActiveData.expiresAt
                       ? ` Expired on ${formatUtcDateLabel(nonActiveData.expiresAt)}.`
@@ -381,10 +381,10 @@ export function PublicClarificationPortal({
                   aria-hidden="true"
                 />
                 <div>
-                  <h1 className="text-base font-semibold text-[#F4F4F5]">
+                  <h1 className="text-base font-semibold text-[#F1F5F2]">
                     Clarification Link Unavailable
                   </h1>
-                  <p className="mt-1 text-xs text-[#A1A1AA]">
+                  <p className="mt-1 text-xs text-[#9AA69F]">
                     {nonActiveData.error} Please contact your project owner if
                     you still need to share clarifications.
                   </p>
@@ -393,14 +393,14 @@ export function PublicClarificationPortal({
             ) : nonActiveData.status === "submitted" ? (
               <div className="flex items-start gap-3">
                 <CheckCircle2
-                  className="mt-0.5 h-5 w-5 shrink-0 text-[#16D364]"
+                  className="mt-0.5 h-5 w-5 shrink-0 text-[#36E6A0]"
                   aria-hidden="true"
                 />
                 <div>
-                  <h1 className="text-base font-semibold text-[#F4F4F5]">
+                  <h1 className="text-base font-semibold text-[#F1F5F2]">
                     Clarification Responses Already Submitted
                   </h1>
-                  <p className="mt-1 text-xs text-[#A1A1AA]">
+                  <p className="mt-1 text-xs text-[#9AA69F]">
                     {nonActiveData.error} Previously submitted answers are
                     locked and hidden for privacy.
                   </p>
@@ -413,7 +413,7 @@ export function PublicClarificationPortal({
                   aria-hidden="true"
                 />
                 <div>
-                  <h1 className="text-base font-semibold text-[#F4F4F5]">
+                  <h1 className="text-base font-semibold text-[#F1F5F2]">
                     {nonActiveData.code === "RATE_LIMIT_EXCEEDED"
                       ? "Too Many Requests"
                       : nonActiveData.code === "SERVICE_UNAVAILABLE" ||
@@ -421,7 +421,7 @@ export function PublicClarificationPortal({
                         ? "Clarification Service Temporarily Unavailable"
                         : "Invalid or Unavailable Clarification Link"}
                   </h1>
-                  <p className="mt-1 text-xs text-[#A1A1AA]">
+                  <p className="mt-1 text-xs text-[#9AA69F]">
                     {nonActiveData.error}
                   </p>
                 </div>
@@ -434,20 +434,20 @@ export function PublicClarificationPortal({
           <section
             role="status"
             aria-live="polite"
-            className="space-y-3 rounded-xl border border-[#16D364]/45 bg-[#075C32]/20 p-6"
+            className="space-y-3 rounded-xl border border-[#36E6A0]/45 bg-[#10221A]/20 p-6"
           >
             <div className="flex items-start gap-3">
               <CheckCircle2
-                className="mt-0.5 h-5 w-5 shrink-0 text-[#16D364]"
+                className="mt-0.5 h-5 w-5 shrink-0 text-[#36E6A0]"
                 aria-hidden="true"
               />
               <div>
-                <h1 className="text-base font-semibold text-[#F4F4F5]">
+                <h1 className="text-base font-semibold text-[#F1F5F2]">
                   Clarification Responses Submitted
                 </h1>
-                <p className="mt-1 text-xs text-[#A1A1AA]">
+                <p className="mt-1 text-xs text-[#9AA69F]">
                   Thank you. We recorded{" "}
-                  <strong className="text-[#F4F4F5]">
+                  <strong className="text-[#F1F5F2]">
                     {submittedConfirmation.answerCount}
                   </strong>{" "}
                   response(s) on{" "}
@@ -461,47 +461,47 @@ export function PublicClarificationPortal({
 
         {activeSession && validation && !submittedConfirmation && (
           <>
-            <section className="space-y-3 rounded-xl border border-[#272B29] bg-[#0E1010] p-5">
+            <section className="space-y-3 rounded-xl border border-white/[0.08] bg-[#070B09]/92 p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="text-xs font-medium uppercase tracking-wide text-[#16D364]">
+                  <p className="text-xs font-medium uppercase tracking-wide text-[#36E6A0]">
                     Client Clarification
                   </p>
-                  <h1 className="mt-1 text-xl font-semibold text-[#F4F4F5]">
+                  <h1 className="mt-1 text-xl font-semibold text-[#F1F5F2]">
                     {activeSession.projectTitle}
                   </h1>
                   {activeSession.clientLabel && (
-                    <p className="mt-1 text-xs text-[#A1A1AA]">
-                      Session: <span className="text-[#F4F4F5]">{activeSession.clientLabel}</span>
+                    <p className="mt-1 text-xs text-[#9AA69F]">
+                      Session: <span className="text-[#F1F5F2]">{activeSession.clientLabel}</span>
                     </p>
                   )}
                 </div>
 
-                <span className="rounded-md border border-[#272B29] bg-[#141616] px-2.5 py-1 text-[11px] text-[#A1A1AA]">
+                <span className="rounded-md border border-white/[0.08] bg-[#0B110E]/88 px-2.5 py-1 text-[11px] text-[#9AA69F]">
                   Expires {formatUtcDateLabel(activeSession.expiresAt)}
                 </span>
               </div>
 
-              <p className="text-xs leading-relaxed text-[#A1A1AA]">
+              <p className="text-xs leading-relaxed text-[#9AA69F]">
                 Please review each clarification question below and choose{" "}
-                <strong className="text-[#F4F4F5]">Answered</strong>,{" "}
-                <strong className="text-[#F4F4F5]">Needs Discussion</strong>, or{" "}
-                <strong className="text-[#F4F4F5]">Not Applicable</strong>. No
+                <strong className="text-[#F1F5F2]">Answered</strong>,{" "}
+                <strong className="text-[#F1F5F2]">Needs Discussion</strong>, or{" "}
+                <strong className="text-[#F1F5F2]">Not Applicable</strong>. No
                 account is required. Your wording is preserved verbatim without
                 storing drafts in browser storage.
               </p>
 
               <div
                 aria-live="polite"
-                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#272B29] bg-[#141616] px-3.5 py-2.5 text-xs"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/[0.08] bg-[#0B110E]/88 px-3.5 py-2.5 text-xs"
               >
-                <span className="font-medium text-[#F4F4F5]">
+                <span className="font-medium text-[#F1F5F2]">
                   Progress: {validation.progress.addressedCount} of{" "}
                   {validation.progress.totalCount} questions addressed
                 </span>
-                <span className="text-[#A1A1AA]">
+                <span className="text-[#9AA69F]">
                   Required completed:{" "}
-                  <strong className="text-[#16D364]">
+                  <strong className="text-[#36E6A0]">
                     {validation.progress.addressedRequiredCount}/
                     {validation.progress.requiredCount}
                   </strong>
@@ -526,15 +526,15 @@ export function PublicClarificationPortal({
                   return (
                     <li
                       key={question.id}
-                      className={`space-y-3 rounded-xl border bg-[#0E1010] p-4 sm:p-5 ${
+                      className={`space-y-3 rounded-xl border bg-[#070B09]/92 p-4 sm:p-5 ${
                         fieldError
                           ? "border-[#EF6464]/70"
-                          : "border-[#272B29]"
+                          : "border-white/[0.08]"
                       }`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-xs font-semibold text-[#A1A1AA]">
+                          <span className="text-xs font-semibold text-[#9AA69F]">
                             Question {index + 1} of{" "}
                             {activeSession.questions.length}
                           </span>
@@ -548,20 +548,20 @@ export function PublicClarificationPortal({
                         <span
                           className={`rounded-md border px-2 py-0.5 text-[11px] font-medium ${
                             question.isRequired
-                              ? "border-[#16D364]/35 bg-[#075C32]/25 text-[#16D364]"
-                              : "border-[#272B29] bg-[#141616] text-[#A1A1AA]"
+                              ? "border-[#36E6A0]/35 bg-[#10221A]/25 text-[#36E6A0]"
+                              : "border-white/[0.08] bg-[#0B110E]/88 text-[#9AA69F]"
                           }`}
                         >
                           {question.isRequired ? "Required" : "Optional"}
                         </span>
                       </div>
 
-                      <h2 className="text-sm font-medium leading-relaxed text-[#F4F4F5] break-words">
+                      <h2 className="text-sm font-medium leading-relaxed text-[#F1F5F2] break-words">
                         {question.questionText}
                       </h2>
 
                       <fieldset className="space-y-1.5">
-                        <legend className="text-xs font-medium text-[#A1A1AA]">
+                        <legend className="text-xs font-medium text-[#9AA69F]">
                           Response Status
                         </legend>
                         <div className="grid gap-2 sm:grid-cols-3">
@@ -572,8 +572,8 @@ export function PublicClarificationPortal({
                                 key={opt.value}
                                 className={`flex cursor-pointer items-start gap-2 rounded-lg border px-3 py-2 text-xs transition-colors ${
                                   selected
-                                    ? "border-[#16D364] bg-[#075C32]/25 text-[#F4F4F5]"
-                                    : "border-[#272B29] bg-[#141616] text-[#A1A1AA] hover:text-[#F4F4F5]"
+                                    ? "border-[#36E6A0] bg-[#10221A]/25 text-[#F1F5F2]"
+                                    : "border-white/[0.08] bg-[#0B110E]/88 text-[#9AA69F] hover:text-[#F1F5F2]"
                                 }`}
                               >
                                 <input
@@ -584,13 +584,13 @@ export function PublicClarificationPortal({
                                   onChange={() =>
                                     handleStatusChange(question.id, opt.value)
                                   }
-                                  className="mt-0.5 h-3.5 w-3.5 accent-[#16D364]"
+                                  className="mt-0.5 h-3.5 w-3.5 accent-[#36E6A0]"
                                 />
                                 <span>
                                   <span className="block font-medium">
                                     {opt.label}
                                   </span>
-                                  <span className="mt-0.5 block text-[11px] text-[#71717A]">
+                                  <span className="mt-0.5 block text-[11px] text-[#7D8C84]">
                                     {opt.helper}
                                   </span>
                                 </span>
@@ -604,7 +604,7 @@ export function PublicClarificationPortal({
                         <div className="flex items-center justify-between gap-2">
                           <label
                             htmlFor={textareaId}
-                            className="text-xs font-medium text-[#A1A1AA]"
+                            className="text-xs font-medium text-[#9AA69F]"
                           >
                             {draft.answerStatus === "needs_discussion"
                               ? "Discussion Notes (Optional)"
@@ -616,7 +616,7 @@ export function PublicClarificationPortal({
                             className={`text-[11px] ${
                               answerLength > MAX_CLARIFICATION_ANSWER_CHARS
                                 ? "text-[#EF6464]"
-                                : "text-[#71717A]"
+                                : "text-[#7D8C84]"
                             }`}
                           >
                             {answerLength}/{MAX_CLARIFICATION_ANSWER_CHARS}
@@ -639,7 +639,7 @@ export function PublicClarificationPortal({
                                 ? "Optional note explaining why this isn't needed..."
                                 : "Type your clear answer for the project team..."
                           }
-                          className="w-full rounded-lg border border-[#272B29] bg-[#141616] px-3 py-2 text-xs text-[#F4F4F5] placeholder:text-[#71717A] focus:border-[#16D364] focus:outline-none"
+                          className="w-full rounded-lg border border-white/[0.08] bg-[#0B110E]/88 px-3 py-2 text-xs text-[#F1F5F2] placeholder:text-[#7D8C84] focus:border-[#36E6A0] focus:outline-none"
                         />
 
                         {fieldError && (
@@ -670,7 +670,7 @@ export function PublicClarificationPortal({
                   }
                   className={`flex items-start gap-2 rounded-xl border p-3.5 text-xs ${
                     !submitError && validation.valid && !validation.formError
-                      ? "border-[#16D364]/45 bg-[#075C32]/20 text-[#F4F4F5]"
+                      ? "border-[#36E6A0]/45 bg-[#10221A]/20 text-[#F1F5F2]"
                       : "border-[#EF6464]/45 bg-[#EF6464]/10 text-[#EF6464]"
                   }`}
                 >
@@ -684,12 +684,12 @@ export function PublicClarificationPortal({
                 </div>
               )}
 
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#272B29] bg-[#0E1010] p-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-[#070B09]/92 p-4">
                 <button
                   type="button"
                   onClick={handleCheckDrafts}
                   disabled={isSubmitting}
-                  className="min-h-[38px] rounded-lg border border-[#272B29] bg-[#141616] px-4 py-2 text-xs font-semibold text-[#A1A1AA] hover:text-[#F4F4F5] disabled:opacity-50"
+                  className="min-h-[38px] rounded-lg border border-white/[0.08] bg-[#0B110E]/88 px-4 py-2 text-xs font-semibold text-[#9AA69F] hover:text-[#F1F5F2] disabled:opacity-50"
                 >
                   Validate Responses
                 </button>
@@ -697,7 +697,7 @@ export function PublicClarificationPortal({
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="inline-flex min-h-[38px] items-center gap-2 rounded-lg bg-[#16D364] px-5 py-2 text-xs font-semibold text-[#080909] transition-colors hover:bg-[#12B956] disabled:opacity-60"
+                  className="inline-flex min-h-[38px] items-center gap-2 rounded-lg bg-[#36E6A0] px-5 py-2 text-xs font-semibold text-[#080909] transition-colors hover:bg-[#25D18C] disabled:opacity-60"
                 >
                   {isSubmitting ? (
                     <>

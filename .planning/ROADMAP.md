@@ -48,6 +48,17 @@ Reqwise is built strictly phase-by-phase from foundation through verified AI ana
 | 12. Multi-Message Client Thread Support | Complete | 2026-12-16 |
 | 13. Advanced Evidence & Contradiction Detection | Complete (13.1–13.6 Verified) | 2026-12-16 |
 | 14. Explainable Project Readiness Score | Complete (14.1–14.7 Verified) | 2026-12-16 |
+| UI/UX + Round 3 Integration | Complete (`integration/round3-ui-functionality`) | 2026-12-17 |
 | 15. Client-Ready Markdown & PDF Export | Not started | - |
-| 16. Complete Functional Integration | Not started | - |
-| 17. Testing, Accuracy, Security & Regression | Not started | - |
+| 16. Complete Functional Integration | Completed inside UI/UX Integration | 2026-12-17 |
+| 17. Testing, Accuracy, Security & Regression | Complete (Automated + 6-Viewport Live Check) | 2026-12-17 |
+
+---
+
+## Milestone 2–4: Teammate UI Redesign, Elevation & Dark Emerald Polish (`origin/main`)
+
+| Visual Milestone | Status | Completed |
+|------------------|--------|-----------|
+| Milestone 2 (Stitch Foundation R1–R2) | Complete | 2026-12-14 |
+| Milestone 3 (Elevation Phases E1–E6) | Complete | 2026-12-14 |
+| Milestone 4 (Dark Emerald, `Changa One`/`Libre Baskerville`, Workspace Editor, `/hackathon` Showcase & 600ms Navigation Loader) | Complete (`origin/main` @ `005d545`) | 2026-12-16 |

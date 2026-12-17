@@ -1,6 +1,7 @@
 "use client";
 
 import type { EvidenceSegment } from "@/lib/workspace/evidence-segments";
+import { cn } from "@/lib/utils";
 
 interface EvidenceHighlightProps {
   segment: EvidenceSegment;
@@ -37,34 +38,45 @@ export function EvidenceHighlight({
   const conflictRole = segment.primaryConflictRole;
 
   let styleClass = "";
-  if (hasConflict && (segment.isSelectedConflict || !hasReq || conflictRole === "earlier" || conflictRole === "later")) {
+  if (
+    hasConflict &&
+    (segment.isSelectedConflict ||
+      !hasReq ||
+      conflictRole === "earlier" ||
+      conflictRole === "later")
+  ) {
     if (segment.isSelectedConflict) {
       styleClass =
         conflictRole === "later"
-          ? "bg-[#FB7185]/35 text-white border-b-2 border-[#FB7185] ring-1 ring-[#FB7185]/70 font-semibold"
-          : "bg-[#F59E0B]/35 text-white border-b-2 border-[#F59E0B] ring-1 ring-[#F59E0B]/70 font-semibold";
+          ? "bg-[#FB7185]/35 text-[#F1F5F2] border-b-2 border-[#FB7185] ring-1 ring-[#FB7185]/70 font-semibold rounded-[3px]"
+          : "bg-[#F59E0B]/35 text-[#F1F5F2] border-b-2 border-[#F59E0B] ring-1 ring-[#F59E0B]/70 font-semibold rounded-[3px]";
     } else if (hasReq) {
       styleClass = isConfirmed
-        ? "bg-[#16D364]/20 text-[#F4F4F5] border-b-2 border-dashed border-[#EF6464] hover:bg-[#EF6464]/25"
-        : "bg-[#F5B942]/20 text-[#F4F4F5] border-b-2 border-dashed border-[#EF6464] hover:bg-[#EF6464]/25";
+        ? "bg-[#36E6A0]/18 text-[#F1F5F2] border-b-2 border-dashed border-[#EF6464] hover:bg-[#EF6464]/25 rounded-[2px]"
+        : "bg-[#F5B942]/18 text-[#F1F5F2] border-b-2 border-dashed border-[#EF6464] hover:bg-[#EF6464]/25 rounded-[2px]";
     } else {
       styleClass =
         conflictRole === "later"
-          ? "bg-[#FB7185]/20 text-[#F4F4F5] border-b-2 border-[#FB7185] hover:bg-[#FB7185]/30"
-          : "bg-[#F59E0B]/20 text-[#F4F4F5] border-b-2 border-[#F59E0B] hover:bg-[#F59E0B]/30";
+          ? "bg-[#FB7185]/20 text-[#F1F5F2] border-b-2 border-[#FB7185] hover:bg-[#FB7185]/30 rounded-[2px]"
+          : "bg-[#F59E0B]/20 text-[#F1F5F2] border-b-2 border-[#F59E0B] hover:bg-[#F59E0B]/30 rounded-[2px]";
     }
   } else {
     styleClass = isConfirmed
       ? segment.isSelected
-        ? "bg-[#16D364]/45 text-white border-b-2 border-[#F4F4F5] font-semibold"
-        : "bg-[#16D364]/20 text-[#F4F4F5] border-b-2 border-[#16D364] hover:bg-[#16D364]/30"
+        ? "bg-[#36E6A0]/32 text-[#F1F5F2] border-b-2 border-[#F1F5F2] font-semibold ring-1 ring-[#36E6A0]/60 rounded-[3px]"
+        : "bg-[#36E6A0]/16 text-[#F1F5F2] border-b-2 border-[#36E6A0] hover:bg-[#36E6A0]/26 rounded-[2px]"
       : segment.isSelected
-        ? "bg-[#F5B942]/45 text-white border-b-2 border-[#F4F4F5] font-semibold"
-        : "bg-[#F5B942]/20 text-[#F4F4F5] border-b-2 border-[#F5B942] hover:bg-[#F5B942]/30";
+        ? "bg-[#F5B942]/36 text-[#F1F5F2] border-b-2 border-[#F1F5F2] font-semibold ring-1 ring-[#F5B942]/60 rounded-[3px]"
+        : "bg-[#F5B942]/18 text-[#F1F5F2] border-b-2 border-[#F5B942] hover:bg-[#F5B942]/28 rounded-[2px]";
   }
 
   const handleClick = () => {
-    if (hasConflict && onSelectConflict && targetConflictId && (segment.isSelectedConflict || !hasReq)) {
+    if (
+      hasConflict &&
+      onSelectConflict &&
+      targetConflictId &&
+      (segment.isSelectedConflict || !hasReq)
+    ) {
       onSelectConflict(targetConflictId);
       return;
     }
@@ -110,7 +122,10 @@ export function EvidenceHighlight({
         segment.isSelected || segment.isSelectedConflict ? "true" : "false"
       }
       title={tooltip}
-      className={`inline cursor-pointer rounded-xs px-0.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16D364] ${styleClass}`}
+      className={cn(
+        "evidence-mark inline cursor-pointer px-0.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#36E6A0]",
+        styleClass
+      )}
     >
       {segment.text}
     </button>

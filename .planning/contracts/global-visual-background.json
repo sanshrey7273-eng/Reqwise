@@ -1,0 +1,64 @@
+{
+  "phase": "Global-Background-Integration",
+  "title": "Global Visual Background Integration",
+  "mode": "implement",
+  "objective": "Integrate public/images/reqwise-background.jpg as a single global fixed background layer with a dark emerald-tinted atmospheric overlay across all Reqwise routes, and synchronize surface opacities, borders, and backdrop blur across navigation, cards, auth forms, dashboard, settings, and workspace panels.",
+  "risk": "low",
+  "budget": "balanced",
+  "planning_policy": {
+    "planning": "compact",
+    "context_depth": "dependency",
+    "verification_depth": "impact",
+    "delegation": "none",
+    "reason_codes": ["global-background-layer", "surface-synchronization", "no-backend-changes"]
+  },
+  "allowed_write_scope": [
+    ".planning/DECISIONS.md",
+    ".planning/STATE.md",
+    ".planning/contracts/global-visual-background.json",
+    "public/images/reqwise-background.jpg",
+    "src/app/globals.css",
+    "src/app/layout.tsx",
+    "src/app/page.tsx",
+    "src/app/how-to-use/page.tsx",
+    "src/app/privacy/page.tsx",
+    "src/app/dashboard/page.tsx",
+    "src/app/settings/page.tsx",
+    "src/app/workspace/",
+    "src/components/layout/",
+    "src/components/ui/",
+    "src/components/landing/",
+    "src/components/how-to-use/",
+    "src/components/auth/",
+    "src/components/dashboard/",
+    "src/components/settings/",
+    "src/components/workspace/"
+  ],
+  "prohibited_write_scope": [
+    "package.json",
+    "package-lock.json",
+    "next.config.ts",
+    "src/proxy.ts",
+    "src/app/api/",
+    "src/app/auth/",
+    "src/lib/",
+    "src/types/",
+    "supabase/",
+    "tests/"
+  ],
+  "acceptance_criteria": [
+    "public/images/reqwise-background.jpg is present and serves locally under strict CSP (no external image URLs).",
+    "One reusable GlobalBackground component in src/app/layout.tsx renders the background photograph and dark emerald-tinted overlay behind all 11 routes.",
+    "The photograph remains subtly recognizable through the dark emerald overlay without washing out dark UI identity or sacrificing text contrast.",
+    "All navigation bars, sidebars, cards, forms, dialogs, dashboard panels, and workspace panels use synchronized translucent dark surfaces (0.84-0.94 opacity) and subtle borders (rgba(255,255,255,0.08)).",
+    "All existing functionality, evidence offsets, ARIA attributes, Playwright selectors, and backend/API/auth behavior remain intact.",
+    "typecheck, lint, unit tests, production build, Playwright E2E, and multi-route desktop/mobile browser screenshot inspection all pass with zero console/CSP errors."
+  ],
+  "validators": [
+    "npm run typecheck",
+    "npm run lint",
+    "npm run test",
+    "npm run build",
+    "npm run test:e2e"
+  ]
+}

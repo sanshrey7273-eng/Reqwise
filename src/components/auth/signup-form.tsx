@@ -2,7 +2,11 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2 } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
+import { dispatchNavigationStart } from "@/components/layout/navigation-loader";
+import { Alert } from "@/components/ui/alert";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { mapSignupOrResendError } from "@/lib/supabase/auth-errors";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 
@@ -69,6 +73,7 @@ export function SignupForm() {
       }
 
       if (data.session) {
+        dispatchNavigationStart();
         // Full navigation syncs auth cookies cleanly across the proxy boundary.
         // eslint-disable-next-line @next/next/no-location-assign-relative-destination
         window.location.assign("/dashboard");
@@ -117,65 +122,35 @@ export function SignupForm() {
   if (verificationEmailSent) {
     return (
       <div className="space-y-4">
-        <div
-          role="status"
-          className="flex items-start gap-2.5 rounded-lg border border-[#16D364]/40 bg-[#075C32]/25 p-4 text-xs text-[#F4F4F5]"
+        <Alert
+          variant="success"
+          title="Check your email to confirm your account"
         >
-          <CheckCircle2
-            className="mt-0.5 h-4 w-4 shrink-0 text-[#16D364]"
-            aria-hidden="true"
-          />
-          <div className="space-y-1">
-            <p className="font-semibold text-[#16D364]">
-              Check your email to confirm your account
-            </p>
-            <p className="leading-relaxed text-[#A1A1AA]">
-              We sent a verification link to{" "}
-              <strong className="text-[#F4F4F5]">{verificationEmailSent}</strong>.
-              Open the latest link in your inbox to activate your account and
-              access your dashboard.
-            </p>
-          </div>
-        </div>
-
-        {resendMessage && (
-          <div
-            role="status"
-            className="rounded-lg border border-[#16D364]/30 bg-[#141616] px-3.5 py-2.5 text-xs text-[#16D364]"
-          >
-            {resendMessage}
-          </div>
-        )}
-
-        {resendError && (
-          <div
-            role="alert"
-            className="flex items-start gap-2 rounded-lg border border-[#EF6464]/40 bg-[#EF6464]/10 p-3 text-xs text-[#F4F4F5]"
-          >
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#EF6464]" aria-hidden="true" />
-            <span>{resendError}</span>
-          </div>
-        )}
-
-        <button
+          We sent a verification link to{" "}
+          <strong className="text-[#F1F5F2]">{verificationEmailSent}</strong>.
+          Open the link in your inbox to activate your account and access your
+          dashboard.
+        </Alert>
+        {resendMessage && <Alert variant="success">{resendMessage}</Alert>}
+        {resendError && <Alert variant="error">{resendError}</Alert>}
+        <Button
           type="button"
+          variant="outline-emerald"
+          size="md"
+          isLoading={isResending}
+          loadingText="Sending..."
           onClick={() => void handleResendConfirmation()}
-          disabled={isResending}
-          className="flex min-h-[40px] w-full items-center justify-center gap-2 rounded-lg border border-[#16D364]/40 bg-[#075C32]/30 px-4 py-2 text-xs font-semibold text-[#F4F4F5] transition-colors hover:bg-[#075C32]/50 disabled:opacity-60"
+          className="w-full"
         >
-          {isResending ? (
-            <>
-              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-              Sending confirmation email...
-            </>
-          ) : (
-            "Resend Confirmation Email"
-          )}
-        </button>
-
+          Resend Confirmation Email
+        </Button>
         <Link
           href="/login"
-          className="flex min-h-[40px] w-full items-center justify-center rounded-lg border border-[#272B29] bg-[#141616] px-4 py-2 text-xs font-medium text-[#F4F4F5] hover:border-[#16D364]/50"
+          className={buttonVariants({
+            variant: "secondary",
+            size: "md",
+            className: "w-full",
+          })}
         >
           Return to Sign In
         </Link>
@@ -184,25 +159,17 @@ export function SignupForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-      {errorMessage && (
-        <div
-          role="alert"
-          className="flex items-start gap-2 rounded-lg border border-[#EF6464]/40 bg-[#EF6464]/10 p-3 text-xs text-[#F4F4F5]"
-        >
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#EF6464]" aria-hidden="true" />
-          <span>{errorMessage}</span>
-        </div>
-      )}
+    <form onSubmit={handleSubmit} className="space-y-2.5" noValidate>
+      {errorMessage && <Alert variant="error">{errorMessage}</Alert>}
 
       <div>
         <label
           htmlFor="signup-name"
-          className="block text-xs font-medium text-[#A1A1AA]"
+          className="block text-xs font-medium text-[#9AA69F]"
         >
           Full Name
         </label>
-        <input
+        <Input
           id="signup-name"
           type="text"
           autoComplete="name"
@@ -212,18 +179,18 @@ export function SignupForm() {
           disabled={isLoading}
           onChange={(e) => setFullName(e.target.value)}
           placeholder="Your full name"
-          className="mt-1.5 w-full rounded-lg border border-[#272B29] bg-[#141616] px-3.5 py-2 text-sm text-[#F4F4F5] placeholder:text-[#71717A] focus:border-[#16D364] focus:outline-none disabled:opacity-50"
+          className="mt-1 h-10"
         />
       </div>
 
       <div>
         <label
           htmlFor="signup-email"
-          className="block text-xs font-medium text-[#A1A1AA]"
+          className="block text-xs font-medium text-[#9AA69F]"
         >
           Email Address
         </label>
-        <input
+        <Input
           id="signup-email"
           type="email"
           autoComplete="email"
@@ -232,19 +199,19 @@ export function SignupForm() {
           disabled={isLoading}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="you@example.com"
-          className="mt-1.5 w-full rounded-lg border border-[#272B29] bg-[#141616] px-3.5 py-2 text-sm text-[#F4F4F5] placeholder:text-[#71717A] focus:border-[#16D364] focus:outline-none disabled:opacity-50"
+          className="mt-1 h-10"
         />
       </div>
 
       <div>
         <label
           htmlFor="signup-password"
-          className="block text-xs font-medium text-[#A1A1AA]"
+          className="block text-xs font-medium text-[#9AA69F]"
         >
-          Password <span className="text-[#71717A]">(min. 8 characters)</span>
+          Password <span className="text-[#6E7B74]">(min. 8 characters)</span>
         </label>
-        <div className="relative mt-1.5">
-          <input
+        <div className="relative mt-1">
+          <Input
             id="signup-password"
             type={showPassword ? "text" : "password"}
             autoComplete="new-password"
@@ -253,13 +220,13 @@ export function SignupForm() {
             disabled={isLoading}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Create a password"
-            className="w-full rounded-lg border border-[#272B29] bg-[#141616] py-2 pr-10 pl-3.5 text-sm text-[#F4F4F5] placeholder:text-[#71717A] focus:border-[#16D364] focus:outline-none disabled:opacity-50"
+            className="h-10 pr-10"
           />
           <button
             type="button"
             onClick={() => setShowPassword((prev) => !prev)}
             aria-label={showPassword ? "Hide password" : "Show password"}
-            className="absolute inset-y-0 right-0 flex items-center px-3 text-[#A1A1AA] hover:text-[#F4F4F5]"
+            className="absolute inset-y-0 right-0 flex items-center px-3 text-[#9AA69F] transition-colors hover:text-[#F1F5F2]"
           >
             {showPassword ? (
               <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -273,11 +240,11 @@ export function SignupForm() {
       <div>
         <label
           htmlFor="signup-confirm"
-          className="block text-xs font-medium text-[#A1A1AA]"
+          className="block text-xs font-medium text-[#9AA69F]"
         >
           Confirm Password
         </label>
-        <input
+        <Input
           id="signup-confirm"
           type={showPassword ? "text" : "password"}
           autoComplete="new-password"
@@ -286,28 +253,24 @@ export function SignupForm() {
           disabled={isLoading}
           onChange={(e) => setConfirmPassword(e.target.value)}
           placeholder="Re-enter your password"
-          className="mt-1.5 w-full rounded-lg border border-[#272B29] bg-[#141616] px-3.5 py-2 text-sm text-[#F4F4F5] placeholder:text-[#71717A] focus:border-[#16D364] focus:outline-none disabled:opacity-50"
+          className="mt-1 h-10"
         />
       </div>
 
-      <button
+      <Button
         type="submit"
-        disabled={isLoading}
-        className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-lg bg-[#16D364] px-4 py-2 text-sm font-semibold text-[#080909] transition-colors hover:bg-[#12B956] disabled:opacity-60"
+        variant="primary"
+        size="lg"
+        isLoading={isLoading}
+        loadingText="Creating account..."
+        className="w-full"
       >
-        {isLoading ? (
-          <>
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            Creating account...
-          </>
-        ) : (
-          "Create Account"
-        )}
-      </button>
+        Create Account
+      </Button>
 
-      <p className="border-t border-[#272B29] pt-4 text-center text-xs text-[#A1A1AA]">
+      <p className="border-t border-white/[0.085] pt-3 text-center text-xs text-[#9AA69F]">
         Already have an account?{" "}
-        <Link href="/login" className="font-medium text-[#16D364] hover:underline">
+        <Link href="/login" className="font-medium text-[#36E6A0] hover:underline">
           Sign in
         </Link>
       </p>

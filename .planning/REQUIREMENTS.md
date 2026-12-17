@@ -64,8 +64,16 @@
 | QA-01 | Phase 6 | Complete |
 | DEP-01 | Phase 7 | Partial (Deployed `9d5451f`; Recovery Inbox Test Pending) |
 | DOC-01 | Phase 8 | Pending |
-| SUB-01 | Phase 9 | Reference Delivered |
-| R3-01 (Planning -> Execution) | Phase 10 -> 11, 16, 17 | Phase 11 Complete (Integration & Regression in 16–17) |
-| R3-02 (Planning -> Execution) | Phase 10 -> 12, 13, 16, 17 | Phases 12 & 13 Complete (Integration & Regression in 16–17) |
-| R3-03 (Planning -> Execution) | Phase 10 -> 14, 15, 16, 17 | Phase 14 Complete; Phase 15 Markdown/PDF Exports Pending |
-| REL-01 .. REL-03 (Unified Release) | Phases 13 -> 16, 17 | Strategy Recorded (`UNIFIED-PRODUCTION-RELEASE-PLAN.md`) |
+| SUB-01 | Phase 9 | Reference Delivered (`reqwise-Round-2.pdf`) |
+| R3-01 (Planning -> Execution) | Phase 10 -> 11, Integration | Phase 11 Complete (Integrated with Redesigned UI) |
+| R3-02 (Planning -> Execution) | Phase 10 -> 12, 13, Integration | Phases 12 & 13 Complete (Integrated with Redesigned UI) |
+| R3-03 (Planning -> Execution) | Phase 10 -> 14, 15, Integration | Phase 14 Complete (Integrated with Redesigned UI); Phase 15 Markdown/PDF Exports Pending |
+| REL-01 .. REL-03 (Unified Release) | Phases 13 -> Integration | Strategy Recorded (`UNIFIED-PRODUCTION-RELEASE-PLAN.md`) |
+
+---
+
+## Milestone 2 & 3: Reqwise UI Redesign & Elevation (from `origin/main`)
+
+**Source of Truth:** Teammate UI/UX redesign (`origin/main` `005d545`).
+
+- [x] **REDESIGN-01..07 & ELEV-01..06 (Integrated on `integration/round3-ui-functionality`):** Midnight Obsidian / Deep Forest / Electric Jade / Muted Champagne tokens in [globals.css](src/app/globals.css), `Changa One` / `Libre Baskerville` / `Inter` / `JetBrains Mono` fonts, shared `AppShell`, `GlobalBackground`, `CustomDropdown`, `SourceSidebarInsights`, `/hackathon`, redesigned public & auth routes, and Round 3 workspace components adapted into the unified design system.

@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { Loader2, LogOut } from "lucide-react";
+import { dispatchNavigationStart } from "@/components/layout/navigation-loader";
+import { buttonVariants } from "@/components/ui/button";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 
 interface LogoutButtonProps {
@@ -16,6 +18,7 @@ export function LogoutButton({ className }: LogoutButtonProps) {
     try {
       const supabase = createBrowserSupabaseClient();
       await supabase.auth.signOut();
+      dispatchNavigationStart();
       // Full navigation clears client Activity cache and syncs auth cookies across proxy boundary.
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.assign("/login");
@@ -31,7 +34,11 @@ export function LogoutButton({ className }: LogoutButtonProps) {
       disabled={isSigningOut}
       className={
         className ??
-        "inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-[#272B29] bg-[#141616] px-3.5 py-1.5 text-xs font-medium text-[#A1A1AA] transition-colors hover:border-[#EF6464]/50 hover:text-[#F4F4F5] disabled:opacity-50"
+        buttonVariants({
+          variant: "outline",
+          size: "sm",
+          className: "hover:border-[#EF6464]/50",
+        })
       }
     >
       {isSigningOut ? (

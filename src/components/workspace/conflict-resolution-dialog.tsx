@@ -148,27 +148,27 @@ export function ConflictResolutionDialog({
       role="dialog"
       aria-modal="true"
       aria-labelledby="conflict-resolution-dialog-title"
-      className="rounded-xl border border-[#16D364]/50 bg-[#0E1010] p-4 shadow-xl sm:p-5"
+      className="rounded-xl border border-[#36E6A0]/50 bg-[#070B09]/92 p-4 shadow-xl sm:p-5"
     >
-      <div className="flex items-start justify-between gap-3 border-b border-[#272B29] pb-3">
+      <div className="flex items-start justify-between gap-3 border-b border-white/[0.08] pb-3">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-[#16D364]">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-[#36E6A0]">
             Human Review Required
           </p>
           <h3
             id="conflict-resolution-dialog-title"
-            className="mt-0.5 text-sm font-semibold text-[#F4F4F5] sm:text-base"
+            className="mt-0.5 text-sm font-semibold text-[#F1F5F2] sm:text-base"
           >
             {heading}
           </h3>
-          <p className="mt-0.5 text-xs text-[#A1A1AA]">{conflict.title}</p>
+          <p className="mt-0.5 text-xs text-[#9AA69F]">{conflict.title}</p>
         </div>
         <button
           type="button"
           onClick={onCancel}
           disabled={isSubmitting}
           aria-label="Cancel conflict resolution"
-          className="rounded-lg border border-[#272B29] bg-[#141616] p-1.5 text-[#A1A1AA] hover:text-white disabled:opacity-50"
+          className="rounded-lg border border-white/[0.08] bg-[#0B110E]/88 p-1.5 text-[#9AA69F] hover:text-white disabled:opacity-50"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -206,7 +206,7 @@ export function ConflictResolutionDialog({
                       onSwitchAction("accept_revised");
                     }
                   }}
-                  className="rounded border border-sky-300/45 bg-[#0E1010] px-2.5 py-1 text-[11px] font-semibold text-sky-200 hover:bg-sky-400/20"
+                  className="rounded border border-sky-300/45 bg-[#070B09]/92 px-2.5 py-1 text-[11px] font-semibold text-sky-200 hover:bg-sky-400/20"
                 >
                   {isCustom
                     ? "Insert Approved Answer"
@@ -214,10 +214,10 @@ export function ConflictResolutionDialog({
                 </button>
               )}
             </div>
-            <p className="text-[11px] text-[#A1A1AA]">
+            <p className="text-[11px] text-[#9AA69F]">
               Question: {primaryClarification.questionText}
             </p>
-            <p className="break-words text-xs font-medium text-[#F4F4F5]">
+            <p className="break-words text-xs font-medium text-[#F1F5F2]">
               &ldquo;{primaryClarification.answerText}&rdquo;
             </p>
           </div>
@@ -235,7 +235,7 @@ export function ConflictResolutionDialog({
                 <p className="font-semibold">
                   Contradicts Approved Client Clarification
                 </p>
-                <p className="mt-0.5 text-[11px] text-[#F4F4F5]">
+                <p className="mt-0.5 text-[11px] text-[#F1F5F2]">
                   {clarificationContradictionWarning}
                 </p>
               </div>
@@ -257,7 +257,7 @@ export function ConflictResolutionDialog({
 
         {isAskClient ? (
           <div className="space-y-3">
-            <p className="text-[#A1A1AA]">
+            <p className="text-[#9AA69F]">
               Review or adjust the contextual question below before adding it to
               Client Questions. The conflict will stay open until the client responds
               and you approve the final resolution.
@@ -265,7 +265,7 @@ export function ConflictResolutionDialog({
             <div>
               <label
                 htmlFor="conflict-ask-question"
-                className="block text-[11px] font-medium text-[#F4F4F5]"
+                className="block text-[11px] font-medium text-[#F1F5F2]"
               >
                 Clarification Question
               </label>
@@ -275,13 +275,13 @@ export function ConflictResolutionDialog({
                 maxLength={320}
                 value={questionDraft}
                 onChange={(e) => setQuestionDraft(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-[#272B29] bg-[#141616] p-2.5 text-xs text-[#F4F4F5] focus:border-[#16D364] focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-white/[0.08] bg-[#0B110E]/88 p-2.5 text-xs text-[#F1F5F2] focus:border-[#36E6A0] focus:outline-none"
               />
             </div>
             <div>
               <label
                 htmlFor="conflict-ask-priority"
-                className="block text-[11px] font-medium text-[#F4F4F5]"
+                className="block text-[11px] font-medium text-[#F1F5F2]"
               >
                 Priority
               </label>
@@ -291,7 +291,7 @@ export function ConflictResolutionDialog({
                 onChange={(e) =>
                   setQuestionPriority(e.target.value as ClarificationPriority)
                 }
-                className="mt-1 rounded-lg border border-[#272B29] bg-[#141616] px-3 py-1.5 text-xs text-[#F4F4F5]"
+                className="mt-1 rounded-lg border border-white/[0.08] bg-[#0B110E]/88 px-3 py-1.5 text-xs text-[#F1F5F2]"
               >
                 <option value="HIGH">HIGH</option>
                 <option value="MEDIUM">MEDIUM</option>
@@ -305,9 +305,9 @@ export function ConflictResolutionDialog({
               <div>
                 <label
                   htmlFor="custom-resolution-input"
-                  className="flex items-center gap-1.5 text-[11px] font-medium text-[#F4F4F5]"
+                  className="flex items-center gap-1.5 text-[11px] font-medium text-[#F1F5F2]"
                 >
-                  <UserCheck className="h-3.5 w-3.5 text-[#16D364]" aria-hidden="true" />
+                  <UserCheck className="h-3.5 w-3.5 text-[#36E6A0]" aria-hidden="true" />
                   {isAcceptRevised
                     ? "Agreed Requirement (Pre-filled from Approved Client Clarification)"
                     : "Final Agreed Requirement (Recorded as Human-Provided Decision)"}
@@ -319,7 +319,7 @@ export function ConflictResolutionDialog({
                   placeholder="e.g., Agreed ₹40,000 fixed budget across 6 pages delivered by 18 December 2026."
                   value={customText}
                   onChange={(e) => setCustomText(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-[#272B29] bg-[#141616] p-2.5 text-xs text-[#F4F4F5] focus:border-[#16D364] focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-white/[0.08] bg-[#0B110E]/88 p-2.5 text-xs text-[#F1F5F2] focus:border-[#36E6A0] focus:outline-none"
                 />
               </div>
             )}
@@ -327,7 +327,7 @@ export function ConflictResolutionDialog({
             <div>
               <label
                 htmlFor="conflict-resolution-reason"
-                className="block text-[11px] font-medium text-[#F4F4F5]"
+                className="block text-[11px] font-medium text-[#F1F5F2]"
               >
                 {isDismiss
                   ? "Dismissal Reason (Required)"
@@ -344,7 +344,7 @@ export function ConflictResolutionDialog({
                 }
                 value={reasonText}
                 onChange={(e) => setReasonText(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-[#272B29] bg-[#141616] px-3 py-2 text-xs text-[#F4F4F5] focus:border-[#16D364] focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-white/[0.08] bg-[#0B110E]/88 px-3 py-2 text-xs text-[#F1F5F2] focus:border-[#36E6A0] focus:outline-none"
               />
             </div>
 
@@ -352,10 +352,10 @@ export function ConflictResolutionDialog({
             {preview && (
               <div
                 data-testid="resolution-preview-box"
-                className="space-y-3 rounded-lg border border-[#272B29] bg-[#141616] p-3.5"
+                className="space-y-3 rounded-lg border border-white/[0.08] bg-[#0B110E]/88 p-3.5"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-semibold text-[#F4F4F5]">
+                  <span className="font-semibold text-[#F1F5F2]">
                     Before &amp; After Impact Preview
                   </span>
                   {preview.proposedIsHumanProvided && (
@@ -366,11 +366,11 @@ export function ConflictResolutionDialog({
                 </div>
 
                 <div className="grid gap-2 sm:grid-cols-2">
-                  <div className="rounded border border-[#272B29] bg-[#0E1010] p-2.5">
-                    <p className="text-[10px] font-semibold uppercase text-[#A1A1AA]">
+                  <div className="rounded border border-white/[0.08] bg-[#070B09]/92 p-2.5">
+                    <p className="text-[10px] font-semibold uppercase text-[#9AA69F]">
                       Before (Existing / Conflicting)
                     </p>
-                    <ul className="mt-1 list-disc space-y-1 pl-4 text-[#A1A1AA]">
+                    <ul className="mt-1 list-disc space-y-1 pl-4 text-[#9AA69F]">
                       {preview.existingRequirementsSummary.map((item) => (
                         <li key={item} className="break-words">
                           {item}
@@ -379,11 +379,11 @@ export function ConflictResolutionDialog({
                     </ul>
                   </div>
 
-                  <div className="rounded border border-[#16D364]/35 bg-[#075C32]/15 p-2.5">
-                    <p className="text-[10px] font-semibold uppercase text-[#16D364]">
+                  <div className="rounded border border-[#36E6A0]/35 bg-[#10221A]/15 p-2.5">
+                    <p className="text-[10px] font-semibold uppercase text-[#36E6A0]">
                       After (Proposed Final Requirement)
                     </p>
-                    <p className="mt-1 break-words font-medium text-[#F4F4F5]">
+                    <p className="mt-1 break-words font-medium text-[#F1F5F2]">
                       {preview.proposedFinalRequirementText}
                     </p>
                   </div>
@@ -391,26 +391,26 @@ export function ConflictResolutionDialog({
 
                 {preview.briefChanges.length > 0 && (
                   <div className="space-y-1">
-                    <p className="text-[11px] font-semibold text-[#F4F4F5]">
+                    <p className="text-[11px] font-semibold text-[#F1F5F2]">
                       Affected Project Brief Fields
                     </p>
                     <ul className="space-y-1.5">
                       {preview.briefChanges.map((change) => (
                         <li
                           key={change.field}
-                          className="rounded border border-[#272B29] bg-[#0E1010] p-2 text-[11px]"
+                          className="rounded border border-white/[0.08] bg-[#070B09]/92 p-2 text-[11px]"
                         >
-                          <span className="font-semibold text-[#16D364]">
+                          <span className="font-semibold text-[#36E6A0]">
                             {change.label}:
                           </span>{" "}
-                          <span className="text-[#71717A] line-through">
+                          <span className="text-[#7D8C84] line-through">
                             {change.before}
                           </span>{" "}
                           <ArrowRight
-                            className="mx-1 inline h-3 w-3 text-[#A1A1AA]"
+                            className="mx-1 inline h-3 w-3 text-[#9AA69F]"
                             aria-hidden="true"
                           />{" "}
-                          <span className="text-[#F4F4F5]">{change.after}</span>
+                          <span className="text-[#F1F5F2]">{change.after}</span>
                         </li>
                       ))}
                     </ul>
@@ -419,13 +419,13 @@ export function ConflictResolutionDialog({
 
                 {preview.deliverableChanges.length > 0 && (
                   <div className="space-y-1">
-                    <p className="text-[11px] font-semibold text-[#F4F4F5]">
+                    <p className="text-[11px] font-semibold text-[#F1F5F2]">
                       Affected Deliverables
                     </p>
-                    <ul className="list-disc space-y-0.5 pl-4 text-[11px] text-[#A1A1AA]">
+                    <ul className="list-disc space-y-0.5 pl-4 text-[11px] text-[#9AA69F]">
                       {preview.deliverableChanges.map((d, i) => (
                         <li key={`${d.title}-${i}`}>
-                          <span className="capitalize text-[#F4F4F5]">
+                          <span className="capitalize text-[#F1F5F2]">
                             {d.action}:
                           </span>{" "}
                           {d.afterTitle ? `${d.title} -> ${d.afterTitle}` : d.title}
@@ -437,10 +437,10 @@ export function ConflictResolutionDialog({
 
                 {preview.questionChanges.length > 0 && (
                   <div className="space-y-1">
-                    <p className="text-[11px] font-semibold text-[#F4F4F5]">
+                    <p className="text-[11px] font-semibold text-[#F1F5F2]">
                       Affected Clarification Questions
                     </p>
-                    <ul className="list-disc space-y-0.5 pl-4 text-[11px] text-[#A1A1AA]">
+                    <ul className="list-disc space-y-0.5 pl-4 text-[11px] text-[#9AA69F]">
                       {preview.questionChanges.map((q) => (
                         <li key={q.question}>
                           Remove resolved question: &ldquo;{q.question}&rdquo;
@@ -454,12 +454,12 @@ export function ConflictResolutionDialog({
           </>
         )}
 
-        <div className="flex flex-wrap justify-end gap-2 border-t border-[#272B29] pt-3">
+        <div className="flex flex-wrap justify-end gap-2 border-t border-white/[0.08] pt-3">
           <button
             type="button"
             onClick={onCancel}
             disabled={isSubmitting}
-            className="min-h-[36px] rounded-lg border border-[#272B29] bg-[#141616] px-4 py-1.5 text-xs font-medium text-[#A1A1AA] hover:text-white disabled:opacity-50"
+            className="min-h-[36px] rounded-lg border border-white/[0.08] bg-[#0B110E]/88 px-4 py-1.5 text-xs font-medium text-[#9AA69F] hover:text-white disabled:opacity-50"
           >
             Cancel
           </button>
@@ -467,7 +467,7 @@ export function ConflictResolutionDialog({
             type="button"
             onClick={() => void handleConfirm()}
             disabled={isSubmitting}
-            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#16D364] px-4 py-1.5 text-xs font-semibold text-[#080909] hover:bg-[#12B956] disabled:opacity-50"
+            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#36E6A0] px-4 py-1.5 text-xs font-semibold text-[#080909] hover:bg-[#25D18C] disabled:opacity-50"
           >
             {isSubmitting ? (
               <>

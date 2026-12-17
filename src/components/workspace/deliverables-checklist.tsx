@@ -1,7 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, Pencil, Plus, Trash2, X } from "lucide-react";
+import {
+  Check,
+  CheckSquare,
+  Copy,
+  Pencil,
+  Plus,
+  Trash2,
+  X,
+} from "lucide-react";
+import { motion, MotionConfig } from "motion/react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 import type { Requirement } from "@/types/analysis";
 import type { WorkspaceDeliverable } from "@/types/workspace";
 
@@ -33,6 +45,10 @@ export function DeliverablesChecklist({
   const [editingTitle, setEditingTitle] = useState("");
 
   const completedCount = deliverables.filter((d) => d.isCompleted).length;
+  const pct =
+    deliverables.length > 0
+      ? Math.round((completedCount / deliverables.length) * 100)
+      : 0;
   const isCopied = copiedKey === "checklist";
 
   const reqMap = new Map(requirements.map((r) => [r.id, r]));
@@ -59,181 +75,230 @@ export function DeliverablesChecklist({
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#272B29] bg-[#141616] px-3.5 py-2.5">
-        <div>
-          <p className="text-xs font-semibold text-[#F4F4F5]">
-            {completedCount} of {deliverables.length} deliverables completed
-          </p>
-          <p className="text-[11px] text-[#71717A]">
-            Checklist completion tracks work progress independently from
-            requirement confirmation.
-          </p>
+    <MotionConfig reducedMotion="user">
+      <div className="space-y-3.5">
+        <div className="rounded-[24px] bg-[#0B120F]/90 p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#10221A] text-[#36E6A0]">
+                <CheckSquare className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="font-editorial text-sm font-bold text-[#F1F5F2]">
+                    {completedCount} of {deliverables.length} deliverables
+                    completed
+                  </p>
+                  <span className="rounded-full bg-[#10221A] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#36E6A0]">
+                    {pct}% DONE
+                  </span>
+                </div>
+                <p className="mt-0.5 text-xs text-[#8E9B94]">
+                  Check off tasks cleanly without changing requirement status.
+                </p>
+              </div>
+            </div>
+
+            <Button
+              type="button"
+              variant="primary"
+              size="compact"
+              onClick={onCopyChecklist}
+              className="rounded-full"
+            >
+              {isCopied ? (
+                <>
+                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                  Copied Checklist
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                  Copy Checklist
+                </>
+              )}
+            </Button>
+          </div>
+
+          <div
+            aria-hidden="true"
+            className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[#060908]"
+          >
+            <motion.div
+              initial={false}
+              animate={{ width: `${pct}%` }}
+              transition={{ duration: 0.25 }}
+              className="h-full rounded-full bg-gradient-to-r from-[#36E6A0] to-[#D5C6A1]"
+            />
+          </div>
         </div>
 
-        <button
-          type="button"
-          onClick={onCopyChecklist}
-          className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg bg-[#16D364] px-3 py-1.5 text-xs font-semibold text-[#080909] transition-colors hover:bg-[#12B956]"
-        >
-          {isCopied ? (
-            <>
-              <Check className="h-3.5 w-3.5" aria-hidden="true" />
-              Copied Checklist
-            </>
-          ) : (
-            <>
-              <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-              Copy Checklist
-            </>
-          )}
-        </button>
-      </div>
+        {/* Inline Pill Task Bar */}
+        <form onSubmit={handleAddSubmit} className="flex gap-2">
+          <label htmlFor="new-deliverable-input" className="sr-only">
+            Add manual deliverable item
+          </label>
+          <Input
+            id="new-deliverable-input"
+            type="text"
+            value={newItemTitle}
+            maxLength={200}
+            onChange={(e) => setNewItemTitle(e.target.value)}
+            placeholder="Add a custom deliverable task..."
+            className="min-w-0 flex-1 rounded-full border-white/[0.08] bg-[#080C0A] px-4 py-2 text-xs"
+          />
+          <Button
+            type="submit"
+            variant="outline-emerald"
+            size="sm"
+            disabled={!newItemTitle.trim()}
+            className="shrink-0 rounded-full"
+          >
+            <Plus className="h-3.5 w-3.5 text-[#36E6A0]" aria-hidden="true" />
+            Add Item
+          </Button>
+        </form>
 
-      <form onSubmit={handleAddSubmit} className="flex gap-2">
-        <label htmlFor="new-deliverable-input" className="sr-only">
-          Add manual deliverable item
-        </label>
-        <input
-          id="new-deliverable-input"
-          type="text"
-          value={newItemTitle}
-          maxLength={200}
-          onChange={(e) => setNewItemTitle(e.target.value)}
-          placeholder="Add a manual deliverable item..."
-          className="min-w-0 flex-1 rounded-lg border border-[#272B29] bg-[#141616] px-3 py-2 text-xs text-[#F4F4F5] placeholder:text-[#71717A] focus:border-[#16D364] focus:outline-none"
-        />
-        <button
-          type="submit"
-          disabled={!newItemTitle.trim()}
-          className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-lg border border-[#16D364]/50 bg-[#075C32]/40 px-3.5 py-2 text-xs font-medium text-[#F4F4F5] transition-colors hover:bg-[#075C32]/70 disabled:opacity-40"
-        >
-          <Plus className="h-3.5 w-3.5 text-[#16D364]" aria-hidden="true" />
-          Add Item
-        </button>
-      </form>
+        {deliverables.length === 0 ? (
+          <p className="rounded-[22px] bg-[#0B100E]/85 p-4 text-xs text-[#9AA69F]">
+            No confirmed deliverables came from this message. Add custom items
+            above whenever needed.
+          </p>
+        ) : (
+          /* Clean Single Frosted List with Hairline Dividers (No individual rectangular card clutter) */
+          <ul className="divide-y divide-white/[0.06] overflow-hidden rounded-[24px] bg-[#0B100E]/90">
+            {deliverables.map((item, idx) => {
+              const sourceReq =
+                item.source === "ai"
+                  ? reqMap.get(item.requirementId)
+                  : undefined;
+              const isEditing = editingId === item.id;
+              const code = `DEL-${String(idx + 1).padStart(2, "0")}`;
 
-      {deliverables.length === 0 ? (
-        <p className="rounded-lg border border-[#272B29] bg-[#141616] p-4 text-xs text-[#A1A1AA]">
-          No confirmed deliverables were generated from this request. You can
-          add manual checklist items above.
-        </p>
-      ) : (
-        <ul className="space-y-2.5">
-          {deliverables.map((item) => {
-            const sourceReq =
-              item.source === "ai" ? reqMap.get(item.requirementId) : undefined;
-            const isEditing = editingId === item.id;
-
-            return (
-              <li
-                key={item.id}
-                className="rounded-xl border border-[#272B29] bg-[#141616] p-3"
-              >
-                {isEditing ? (
-                  <div className="flex flex-wrap items-center gap-2">
-                    <input
-                      type="text"
-                      value={editingTitle}
-                      maxLength={200}
-                      onChange={(e) => setEditingTitle(e.target.value)}
-                      aria-label="Edit deliverable title"
-                      className="min-w-0 flex-1 rounded-lg border border-[#16D364] bg-[#0E1010] px-2.5 py-1.5 text-xs text-[#F4F4F5] focus:outline-none"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => saveEdit(item.id)}
-                      className="inline-flex items-center gap-1 rounded-md bg-[#16D364] px-2.5 py-1 text-xs font-semibold text-[#080909]"
-                    >
-                      Save
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setEditingId(null)}
-                      aria-label="Cancel edit"
-                      className="inline-flex items-center rounded-md border border-[#272B29] px-2 py-1 text-xs text-[#A1A1AA] hover:text-[#F4F4F5]"
-                    >
-                      <X className="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
-                  </div>
-                ) : (
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex min-w-0 flex-1 items-start gap-2.5">
-                      <input
-                        id={`deliv-check-${item.id}`}
-                        type="checkbox"
-                        checked={item.isCompleted}
-                        onChange={() => onToggleItem(item.id)}
-                        className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-[#272B29] accent-[#16D364]"
+              return (
+                <li
+                  key={item.id}
+                  className={cn(
+                    "px-4 py-3.5 transition-colors duration-150",
+                    item.isCompleted
+                      ? "bg-[#091410]/70"
+                      : "hover:bg-white/[0.025]"
+                  )}
+                >
+                  {isEditing ? (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Input
+                        type="text"
+                        surface="surface"
+                        value={editingTitle}
+                        maxLength={200}
+                        onChange={(e) => setEditingTitle(e.target.value)}
+                        aria-label="Edit deliverable title"
+                        className="min-w-0 flex-1 rounded-full py-1.5 text-xs"
                       />
-                      <div className="min-w-0 space-y-1">
-                        <label
-                          htmlFor={`deliv-check-${item.id}`}
-                          className={`block cursor-pointer text-xs font-medium break-words ${
-                            item.isCompleted
-                              ? "text-[#71717A] line-through"
-                              : "text-[#F4F4F5]"
-                          }`}
-                        >
-                          {item.title}
-                        </label>
-                        <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                          {item.source === "manual" ? (
-                            <span className="rounded border border-[#F5B942]/40 bg-[#F5B942]/10 px-1.5 py-0.5 text-[#F5B942]">
-                              Manual item (no source evidence)
+                      <Button
+                        type="button"
+                        variant="primary"
+                        size="compact"
+                        onClick={() => saveEdit(item.id)}
+                        className="rounded-full"
+                      >
+                        Save
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="compact"
+                        onClick={() => setEditingId(null)}
+                        aria-label="Cancel edit"
+                        className="rounded-full"
+                      >
+                        <X className="h-3.5 w-3.5" aria-hidden="true" />
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex min-w-0 flex-1 items-start gap-3">
+                        <input
+                          id={`deliv-check-${item.id}`}
+                          type="checkbox"
+                          checked={item.isCompleted}
+                          onChange={() => onToggleItem(item.id)}
+                          className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-white/25 accent-[#36E6A0]"
+                        />
+                        <div className="min-w-0 space-y-1">
+                          <label
+                            htmlFor={`deliv-check-${item.id}`}
+                            className={cn(
+                              "block cursor-pointer text-[13.5px] font-medium break-words transition-colors",
+                              item.isCompleted
+                                ? "text-[#6E7B74] line-through"
+                                : "text-[#F1F5F2]"
+                            )}
+                          >
+                            {item.title}
+                          </label>
+                          <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                            <span className="font-mono text-[10px] text-[#8E9B94]">
+                              {code}
                             </span>
-                          ) : (
-                            <>
-                              <span className="rounded border border-[#16D364]/40 bg-[#16D364]/10 px-1.5 py-0.5 text-[#16D364]">
-                                Source-backed
+                            {item.source === "manual" ? (
+                              <span className="rounded-full bg-[#2B1F06] px-2 py-0.5 text-[#FFE2A3]">
+                                Manual item (no source evidence)
                               </span>
-                              {item.isEdited && (
-                                <span className="rounded border border-[#272B29] bg-[#0E1010] px-1.5 py-0.5 text-[#A1A1AA]">
-                                  Edited
+                            ) : (
+                              <>
+                                <span className="rounded-full bg-[#0A291C] px-2 py-0.5 text-[#C9FFE6]">
+                                  Source-backed
                                 </span>
-                              )}
-                              {sourceReq && (
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    onSelectRequirement(sourceReq.id)
-                                  }
-                                  className="text-[#A1A1AA] underline decoration-[#272B29] underline-offset-2 hover:text-[#16D364]"
-                                >
-                                  Source: {sourceReq.title}
-                                </button>
-                              )}
-                            </>
-                          )}
+                                {item.isEdited && (
+                                  <span className="rounded-full bg-white/[0.06] px-2 py-0.5 text-[#D5C6A1]">
+                                    Edited
+                                  </span>
+                                )}
+                                {sourceReq && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      onSelectRequirement(sourceReq.id)
+                                    }
+                                    className="cursor-pointer text-[#9AA69F] underline decoration-white/20 underline-offset-2 transition-colors hover:text-[#36E6A0]"
+                                  >
+                                    From: {sourceReq.title}
+                                  </button>
+                                )}
+                              </>
+                            )}
+                          </div>
                         </div>
                       </div>
-                    </div>
 
-                    <div className="flex shrink-0 items-center gap-1">
-                      <button
-                        type="button"
-                        onClick={() => startEdit(item)}
-                        aria-label={`Edit ${item.title}`}
-                        className="rounded-md p-1.5 text-[#A1A1AA] transition-colors hover:bg-[#1B1E1C] hover:text-[#F4F4F5]"
-                      >
-                        <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onRemoveItem(item.id)}
-                        aria-label={`Remove ${item.title}`}
-                        className="rounded-md p-1.5 text-[#A1A1AA] transition-colors hover:bg-[#EF6464]/15 hover:text-[#EF6464]"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                      </button>
+                      <div className="flex shrink-0 items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => startEdit(item)}
+                          aria-label={`Edit ${item.title}`}
+                          className="cursor-pointer rounded-full p-1.5 text-[#9AA69F] transition-colors hover:bg-white/[0.08] hover:text-[#F1F5F2]"
+                        >
+                          <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onRemoveItem(item.id)}
+                          aria-label={`Remove ${item.title}`}
+                          className="cursor-pointer rounded-full p-1.5 text-[#9AA69F] transition-colors hover:bg-[#311010] hover:text-[#EF6464]"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+    </MotionConfig>
   );
 }

@@ -1,0 +1,48 @@
+{
+  "phase": "E6",
+  "title": "Error Boundaries, Accessibility, Reduced Motion & Full Cross-Viewport Verification",
+  "mode": "implement",
+  "objective": "Add bespoke not-found.tsx and error.tsx boundaries matching the Midnight Obsidian / Electric Jade / Muted Champagne design language, update GSD documentation to mark E1-E6 complete upon verification, run all automated checks (typecheck, lint, vitest, next build, playwright test), inspect desktop, tablet, and mobile browser screenshots, and confirm zero visual or functional regressions.",
+  "risk": "low",
+  "budget": "balanced",
+  "planning_policy": {
+    "planning": "compact",
+    "context_depth": "dependency",
+    "verification_depth": "impact",
+    "delegation": "none",
+    "reason_codes": ["error-boundaries", "full-regression-suite", "visual-browser-qa"]
+  },
+  "allowed_write_scope": [
+    ".planning/ROADMAP.md",
+    ".planning/REQUIREMENTS.md",
+    ".planning/STATE.md",
+    ".planning/contracts/",
+    "src/app/not-found.tsx",
+    "src/app/error.tsx"
+  ],
+  "prohibited_write_scope": [
+    "package.json",
+    "package-lock.json",
+    "next.config.ts",
+    "src/proxy.ts",
+    "src/app/api/",
+    "src/app/auth/",
+    "src/lib/",
+    "src/types/",
+    "supabase/",
+    "tests/"
+  ],
+  "acceptance_criteria": [
+    "src/app/not-found.tsx and src/app/error.tsx render cohesive Midnight Obsidian cards over GlobalBackground with clear navigation actions.",
+    "Zero prohibited backend/security/AI/test/package files modified.",
+    "npm run typecheck, npm run lint, npm run test, npm run build, and npm run test:e2e all pass after the final edit.",
+    "Live Chromium inspection across 320px, 375px, 768px, 1024px, and 1440px passes with zero horizontal overflow, zero console/page/CSP errors, and visually inspected screenshots confirm contrast, scroll sections, buttons, typography, and background visibility."
+  ],
+  "validators": [
+    "npm run typecheck",
+    "npm run lint",
+    "npm run test",
+    "npm run build",
+    "npm run test:e2e"
+  ]
+}

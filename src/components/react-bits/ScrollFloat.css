@@ -1,0 +1,35 @@
+@layer components {
+  .scroll-float {
+    margin-top: 0;
+    overflow: visible;
+  }
+
+  .scroll-float--open {
+    overflow: visible;
+  }
+
+  .scroll-float-text {
+    display: block;
+  }
+
+  .scroll-float-word {
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  .scroll-float-char {
+    display: inline-block;
+  }
+
+  .scroll-float-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+}

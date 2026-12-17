@@ -2,7 +2,11 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import { dispatchNavigationStart } from "@/components/layout/navigation-loader";
+import { Alert } from "@/components/ui/alert";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 
 export function ResetPasswordForm() {
@@ -65,6 +69,7 @@ export function ResetPasswordForm() {
 
       setSuccess(true);
       setTimeout(() => {
+        dispatchNavigationStart();
         // Full navigation syncs updated session cleanly across the proxy boundary.
         // eslint-disable-next-line @next/next/no-location-assign-relative-destination
         window.location.assign("/dashboard");
@@ -78,8 +83,8 @@ export function ResetPasswordForm() {
 
   if (checkingSession) {
     return (
-      <div className="flex items-center gap-2 text-xs text-[#A1A1AA]">
-        <Loader2 className="h-4 w-4 animate-spin text-[#16D364]" aria-hidden="true" />
+      <div className="flex items-center gap-2 text-xs text-[#9AA69F]">
+        <Loader2 className="h-4 w-4 animate-spin text-[#36E6A0]" aria-hidden="true" />
         Verifying recovery session...
       </div>
     );
@@ -88,19 +93,17 @@ export function ResetPasswordForm() {
   if (!hasValidSession) {
     return (
       <div className="space-y-4">
-        <div
-          role="alert"
-          className="flex items-start gap-2 rounded-lg border border-[#EF6464]/40 bg-[#EF6464]/10 p-3.5 text-xs text-[#F4F4F5]"
-        >
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#EF6464]" aria-hidden="true" />
-          <span>
-            No active recovery session found. Please request a fresh password
-            reset link from the forgot-password page.
-          </span>
-        </div>
+        <Alert variant="error">
+          No active recovery session found. Please request a fresh password
+          reset link from the forgot-password page.
+        </Alert>
         <Link
           href="/forgot-password"
-          className="flex min-h-[40px] w-full items-center justify-center rounded-lg bg-[#16D364] px-4 py-2 text-xs font-semibold text-[#080909]"
+          className={buttonVariants({
+            variant: "primary",
+            size: "md",
+            className: "w-full",
+          })}
         >
           Request New Reset Link
         </Link>
@@ -110,36 +113,24 @@ export function ResetPasswordForm() {
 
   if (success) {
     return (
-      <div
-        role="status"
-        className="flex items-start gap-2.5 rounded-lg border border-[#16D364]/40 bg-[#075C32]/25 p-4 text-xs text-[#F4F4F5]"
-      >
-        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#16D364]" aria-hidden="true" />
-        <span>Password updated successfully. Redirecting to your dashboard...</span>
-      </div>
+      <Alert variant="success">
+        Password updated successfully. Redirecting to your dashboard...
+      </Alert>
     );
   }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-      {errorMessage && (
-        <div
-          role="alert"
-          className="flex items-start gap-2 rounded-lg border border-[#EF6464]/40 bg-[#EF6464]/10 p-3 text-xs text-[#F4F4F5]"
-        >
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#EF6464]" aria-hidden="true" />
-          <span>{errorMessage}</span>
-        </div>
-      )}
+      {errorMessage && <Alert variant="error">{errorMessage}</Alert>}
 
       <div>
         <label
           htmlFor="reset-password"
-          className="block text-xs font-medium text-[#A1A1AA]"
+          className="block text-xs font-medium text-[#9AA69F]"
         >
-          New Password <span className="text-[#71717A]">(min. 8 characters)</span>
+          New Password <span className="text-[#6E7B74]">(min. 8 characters)</span>
         </label>
-        <input
+        <Input
           id="reset-password"
           type="password"
           autoComplete="new-password"
@@ -147,18 +138,18 @@ export function ResetPasswordForm() {
           value={password}
           disabled={isLoading}
           onChange={(e) => setPassword(e.target.value)}
-          className="mt-1.5 w-full rounded-lg border border-[#272B29] bg-[#141616] px-3.5 py-2 text-sm text-[#F4F4F5] focus:border-[#16D364] focus:outline-none disabled:opacity-50"
+          className="mt-2"
         />
       </div>
 
       <div>
         <label
           htmlFor="reset-confirm"
-          className="block text-xs font-medium text-[#A1A1AA]"
+          className="block text-xs font-medium text-[#9AA69F]"
         >
           Confirm New Password
         </label>
-        <input
+        <Input
           id="reset-confirm"
           type="password"
           autoComplete="new-password"
@@ -166,24 +157,20 @@ export function ResetPasswordForm() {
           value={confirmPassword}
           disabled={isLoading}
           onChange={(e) => setConfirmPassword(e.target.value)}
-          className="mt-1.5 w-full rounded-lg border border-[#272B29] bg-[#141616] px-3.5 py-2 text-sm text-[#F4F4F5] focus:border-[#16D364] focus:outline-none disabled:opacity-50"
+          className="mt-2"
         />
       </div>
 
-      <button
+      <Button
         type="submit"
-        disabled={isLoading}
-        className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-lg bg-[#16D364] px-4 py-2 text-sm font-semibold text-[#080909] transition-colors hover:bg-[#12B956] disabled:opacity-60"
+        variant="primary"
+        size="lg"
+        isLoading={isLoading}
+        loadingText="Updating password..."
+        className="w-full"
       >
-        {isLoading ? (
-          <>
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            Updating password...
-          </>
-        ) : (
-          "Update Password"
-        )}
-      </button>
+        Update Password
+      </Button>
     </form>
   );
 }

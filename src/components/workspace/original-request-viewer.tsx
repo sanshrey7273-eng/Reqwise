@@ -2,11 +2,11 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  AlertCircle,
   Check,
   ChevronDown,
   ChevronUp,
   Copy,
+  FileSearch,
   Loader2,
   Mail,
   MessageSquare,
@@ -14,8 +14,17 @@ import {
   RotateCcw,
   Sparkles,
 } from "lucide-react";
+import { motion, MotionConfig } from "motion/react";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Input, Textarea } from "@/components/ui/input";
+import {
+  CustomDropdown,
+  type DropdownOption,
+} from "@/components/workspace/custom-dropdown";
 import { EvidenceHighlight } from "@/components/workspace/evidence-highlight";
 import { formatUtcDateLabel } from "@/lib/formatters/date";
+import { cn } from "@/lib/utils";
 import {
   DEFAULT_MAX_REQUEST_CHARS,
   MAX_MESSAGE_LABEL_CHARS,
@@ -81,6 +90,14 @@ const SOURCE_TYPE_LABEL: Record<ClientMessageSourceType, string> = {
   other: "Other Message",
 };
 
+const FOLLOWUP_SOURCE_OPTIONS: DropdownOption<
+  "follow_up_email" | "client_chat" | "other"
+>[] = [
+  { value: "follow_up_email", label: "Follow-up Email" },
+  { value: "client_chat", label: "Client Chat" },
+  { value: "other", label: "Other Client Message" },
+];
+
 function buildRequirementsForMessage(
   msg: ClientMessageItem,
   allRequirements: Requirement[]
@@ -110,7 +127,6 @@ function buildRequirementsForMessage(
       continue;
     }
 
-    // Legacy single-message fallback: associate only with Message 1
     if (msg.sequenceNumber === 1 && req.provenanceType !== "client_message") {
       mapped.push(req);
     }
@@ -382,449 +398,505 @@ export function OriginalRequestViewer({
   }
 
   const isCopied = copiedKey === "original";
+  const citedCount = requirements.filter((r) => Boolean(r.evidenceQuote)).length;
 
   return (
-    <section
-      aria-label="Untouched original client request"
-      className="flex flex-col rounded-xl border border-[#272B29] bg-[#0E1010] p-4 sm:p-5"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#272B29] pb-3">
-        <div>
-          <h2 className="text-sm font-semibold text-[#F4F4F5] sm:text-base">
-            {isMultiMessage
-              ? `Client Conversation Thread (${threadMessages.length})`
-              : "Original Client Request"}
-          </h2>
-          <p className="text-xs text-[#71717A]">
-            {isMultiMessage
-              ? "Immutable ordered client messages with per-message character offsets"
-              : "Untouched source wording with verified character offsets"}
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={onCopyOriginal}
-          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#272B29] bg-[#141616] px-3 py-1.5 text-xs font-medium text-[#F4F4F5] transition-colors hover:border-[#16D364]/60 hover:bg-[#1B1E1C]"
-        >
-          {isCopied ? (
-            <>
-              <Check className="h-3.5 w-3.5 text-[#16D364]" aria-hidden="true" />
-              {isMultiMessage ? "Copied Original" : "Copied Request"}
-            </>
-          ) : (
-            <>
-              <Copy className="h-3.5 w-3.5 text-[#A1A1AA]" aria-hidden="true" />
-              Copy Original Request
-            </>
-          )}
-        </button>
-      </div>
-
-      {/* Evidence Legend */}
-      <div
-        aria-label="Evidence highlight legend"
-        className="mt-3 flex flex-wrap items-center gap-3 text-xs text-[#A1A1AA]"
+    <MotionConfig reducedMotion="user">
+      <section
+        aria-label="Untouched original client request"
+        className="relative flex flex-col rounded-[26px] border border-white/[0.08] bg-[#090E0C]/88 p-5 shadow-[0_20px_50px_-26px_rgba(0,0,0,0.88)] backdrop-blur-xl"
       >
-        <span className="inline-flex items-center gap-1.5">
-          <span
-            aria-hidden="true"
-            className="inline-block h-2.5 w-2.5 rounded-xs border-b-2 border-[#16D364] bg-[#16D364]/30"
-          />
-          Confirmed evidence
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span
-            aria-hidden="true"
-            className="inline-block h-2.5 w-2.5 rounded-xs border-b-2 border-[#F5B942] bg-[#F5B942]/30"
-          />
-          Unclear phrase
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span
-            aria-hidden="true"
-            className="inline-block h-2.5 w-2.5 rounded-xs border-b-2 border-[#F4F4F5] bg-[#16D364]/50"
-          />
-          Selected phrase
-        </span>
-        {contradictions.length > 0 && (
-          <>
-            <span className="inline-flex items-center gap-1.5">
-              <span
-                aria-hidden="true"
-                className="inline-block h-2.5 w-2.5 rounded-xs border-b-2 border-[#F59E0B] bg-[#F59E0B]/30"
-              />
-              Conflict Side A
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
+          <div className="flex items-center gap-2">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#10221A] text-[#36E6A0]">
+              <FileSearch className="h-3.5 w-3.5" aria-hidden="true" />
             </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span
-                aria-hidden="true"
-                className="inline-block h-2.5 w-2.5 rounded-xs border-b-2 border-[#FB7185] bg-[#FB7185]/30"
-              />
-              Conflict Side B
-            </span>
-          </>
-        )}
-      </div>
+            <div>
+              <h2 className="font-editorial text-base font-bold text-[#F1F5F2]">
+                {isMultiMessage
+                  ? `Client Conversation Thread (${threadMessages.length})`
+                  : "Original Client Request"}
+              </h2>
+              <p className="text-[11px] text-[#84928B]">
+                {isMultiMessage
+                  ? `${citedCount} cited quotes · ${totalThreadChars.toLocaleString("en-US")} thread chars`
+                  : `${citedCount} cited quotes · ${originalRequest.length.toLocaleString("en-US")} chars`}
+              </p>
+            </div>
+          </div>
 
-      {/* Pending reanalysis / error banners for persisted follow-up messages */}
-      {threadErrorMessage && (
-        <div
-          role="alert"
-          className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#EF6464]/45 bg-[#EF6464]/10 p-3 text-xs text-[#EF6464]"
-        >
-          <span className="flex items-start gap-1.5">
-            <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-            <span>{threadErrorMessage}</span>
-          </span>
-          {onReanalyzeThread && (
-            <button
-              type="button"
-              onClick={() => void onReanalyzeThread()}
-              disabled={isReanalyzingThread}
-              className="inline-flex min-h-[28px] items-center gap-1 rounded border border-[#EF6464]/50 bg-[#141616] px-2.5 py-1 text-[11px] font-semibold text-[#F4F4F5] disabled:opacity-50"
-            >
-              <RotateCcw className="h-3 w-3" aria-hidden="true" />
-              Retry Re-analysis
-            </button>
-          )}
-        </div>
-      )}
-
-      {threadNoticeMessage && !threadErrorMessage && (
-        <div
-          role="status"
-          className="mt-3 rounded-lg border border-[#16D364]/40 bg-[#075C32]/20 px-3 py-2 text-xs text-[#16D364]"
-        >
-          {threadNoticeMessage}
-        </div>
-      )}
-
-      {hasPendingMessages && onReanalyzeThread && !threadErrorMessage && (
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#F5B942]/45 bg-[#F5B942]/10 p-3 text-xs text-[#F5B942]">
-          <span>
-            New follow-up message saved. Re-analyse thread to extract updated
-            requirements.
-          </span>
-          <button
+          <Button
             type="button"
-            onClick={() => void onReanalyzeThread()}
-            disabled={isReanalyzingThread}
-            className="inline-flex min-h-[30px] items-center gap-1.5 rounded-md bg-[#F5B942] px-3 py-1 text-[11px] font-semibold text-[#080909] disabled:opacity-50"
+            variant={isCopied ? "outline-emerald" : "secondary"}
+            size="compact"
+            onClick={onCopyOriginal}
+            className="rounded-full"
           >
-            {isReanalyzingThread ? (
+            {isCopied ? (
               <>
-                <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
-                Re-analysing...
+                <Check
+                  className="h-3.5 w-3.5 text-[#36E6A0]"
+                  aria-hidden="true"
+                />
+                {isMultiMessage ? "Copied Original" : "Copied Request"}
               </>
             ) : (
               <>
-                <Sparkles className="h-3 w-3" aria-hidden="true" />
-                Re-analyse Thread
+                <Copy
+                  className="h-3.5 w-3.5 text-[#9AA69F]"
+                  aria-hidden="true"
+                />
+                Copy Original Request
               </>
             )}
-          </button>
+          </Button>
         </div>
-      )}
 
-      {/* Untouched source text — Single-message OR Interactive Multi-Message Thread */}
-      {!isMultiMessage ? (
-        <div className="mt-3 max-h-[420px] overflow-y-auto rounded-lg border border-[#272B29] bg-[#141616] p-4 font-sans text-sm leading-7 break-words whitespace-pre-wrap text-[#F4F4F5]">
-          {perMessageSegments[0]?.segments.map((segment) => (
-            <EvidenceHighlight
-              key={`${segment.start}-${segment.end}`}
-              segment={segment}
-              onSelectRequirement={onSelectRequirement}
-              onSelectConflict={onSelectConflict}
-              registerSegmentRef={makeRegisterSegmentRef(
-                perMessageSegments[0]!.msg.id
-              )}
-              registerConflictSegmentRef={makeRegisterConflictRef(
-                perMessageSegments[0]!.msg.id
-              )}
+        {/* Inline Legend Pills */}
+        <div
+          aria-label="Evidence highlight legend"
+          className="flex flex-wrap items-center gap-1.5 pb-3 text-[11px] text-[#9AA69F]"
+        >
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#10221A]/85 px-2.5 py-0.5 text-[#C9FFE6]">
+            <span
+              aria-hidden="true"
+              className="inline-block h-1.5 w-1.5 rounded-full bg-[#36E6A0]"
             />
-          ))}
-        </div>
-      ) : (
-        <div
-          data-testid="message-thread-viewer"
-          className="mt-3 max-h-[540px] space-y-2.5 overflow-y-auto pr-0.5"
-        >
-          {perMessageSegments.map(({ msg, segments }) => {
-            const expanded = isMessageExpanded(msg.id);
-            const isTargetMsg =
-              (Boolean(selectedRequirementId) && activeTargetMessageId === msg.id) ||
-              conflictMessageIds.has(msg.id);
-
-            return (
-              <div
-                key={msg.id}
-                data-testid={`thread-message-${msg.sequenceNumber}`}
-                className={`rounded-lg border transition-colors ${
-                  isTargetMsg
-                    ? "border-[#16D364]/70 bg-[#141616]"
-                    : "border-[#272B29] bg-[#141616]"
-                }`}
-              >
-                <button
-                  type="button"
-                  aria-expanded={expanded}
-                  onClick={() => toggleMessageExpanded(msg.id)}
-                  className="flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left"
-                >
-                  <div className="flex min-w-0 flex-wrap items-center gap-2">
-                    <span className="rounded bg-[#0E1010] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[#16D364]">
-                      #{msg.sequenceNumber}
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#F4F4F5]">
-                      {msg.sourceType === "follow_up_email" ? (
-                        <Mail
-                          className="h-3.5 w-3.5 text-[#16D364]"
-                          aria-hidden="true"
-                        />
-                      ) : (
-                        <MessageSquare
-                          className="h-3.5 w-3.5 text-[#16D364]"
-                          aria-hidden="true"
-                        />
-                      )}
-                      {msg.label}
-                    </span>
-                    <span className="rounded border border-[#272B29] bg-[#0E1010] px-1.5 py-0.5 text-[10px] text-[#A1A1AA]">
-                      {SOURCE_TYPE_LABEL[msg.sourceType]}
-                    </span>
-                    {msg.analysisStatus === "pending_analysis" && (
-                      <span className="rounded border border-[#F5B942]/40 bg-[#F5B942]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#F5B942]">
-                        Pending Analysis
-                      </span>
-                    )}
-                    {msg.createdAt && (
-                      <span className="text-[10px] text-[#71717A]">
-                        {formatUtcDateLabel(msg.createdAt)}
-                      </span>
-                    )}
-                  </div>
-                  {expanded ? (
-                    <ChevronUp
-                      className="h-4 w-4 shrink-0 text-[#A1A1AA]"
-                      aria-hidden="true"
-                    />
-                  ) : (
-                    <ChevronDown
-                      className="h-4 w-4 shrink-0 text-[#A1A1AA]"
-                      aria-hidden="true"
-                    />
-                  )}
-                </button>
-
-                {expanded && (
-                  <div className="border-t border-[#272B29] px-3.5 py-3 font-sans text-sm leading-7 break-words whitespace-pre-wrap text-[#F4F4F5]">
-                    {segments.map((segment) => (
-                      <EvidenceHighlight
-                        key={`${msg.id}-${segment.start}-${segment.end}`}
-                        segment={segment}
-                        onSelectRequirement={onSelectRequirement}
-                        onSelectConflict={onSelectConflict}
-                        registerSegmentRef={makeRegisterSegmentRef(msg.id)}
-                        registerConflictSegmentRef={makeRegisterConflictRef(msg.id)}
-                      />
-                    ))}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Selected Evidence summary */}
-      {selectedRequirement && (
-        <div
-          aria-live="polite"
-          className="mt-3 rounded-lg border border-[#272B29] bg-[#141616] px-3 py-2 text-xs text-[#A1A1AA]"
-        >
-          <span className="font-medium text-[#F4F4F5]">Selected:</span>{" "}
-          {selectedRequirement.title}
-          {selectedEvidenceTarget?.evidenceStart !== undefined &&
-          selectedEvidenceTarget.evidenceEnd !== undefined ? (
-            <span className="ml-2 font-mono text-[#71717A]">
-              [
-              {threadMessages.find((m) => m.id === activeTargetMessageId)
-                ?.label ?? "Source"}{" "}
-              chars {selectedEvidenceTarget.evidenceStart}–
-              {selectedEvidenceTarget.evidenceEnd}]
-            </span>
-          ) : selectedRequirement.evidenceStart !== null &&
-            selectedRequirement.evidenceEnd !== null ? (
-            <span className="ml-2 font-mono text-[#71717A]">
-              [
-              {isMultiMessage
-                ? `${threadMessages.find((m) => m.id === activeTargetMessageId)?.label ?? "Source"} `
-                : ""}
-              chars {selectedRequirement.evidenceStart}–
-              {selectedRequirement.evidenceEnd}]
-            </span>
-          ) : selectedRequirement.provenanceType === "clarification_answer" ? (
-            <span className="ml-2 text-sky-300">
-              (Verified via approved client clarification answer)
-            </span>
-          ) : (
-            <span className="ml-2 text-[#EF6464]">
-              (Not specified in the original request)
-            </span>
+            Confirmed evidence
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#241B07]/85 px-2.5 py-0.5 text-[#FFE2A3]">
+            <span
+              aria-hidden="true"
+              className="inline-block h-1.5 w-1.5 rounded-full bg-[#F5B942]"
+            />
+            Unclear phrase
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.08] px-2.5 py-0.5 text-[#F1F5F2]">
+            <span
+              aria-hidden="true"
+              className="inline-block h-1.5 w-1.5 rounded-full bg-[#F1F5F2]"
+            />
+            Selected phrase
+          </span>
+          {contradictions.length > 0 && (
+            <>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#291B07]/90 px-2.5 py-0.5 text-[#FDE68A]">
+                <span
+                  aria-hidden="true"
+                  className="inline-block h-1.5 w-1.5 rounded-full bg-[#F59E0B]"
+                />
+                Conflict Side A
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#2D1219]/90 px-2.5 py-0.5 text-[#FECDD3]">
+                <span
+                  aria-hidden="true"
+                  className="inline-block h-1.5 w-1.5 rounded-full bg-[#FB7185]"
+                />
+                Conflict Side B
+              </span>
+            </>
           )}
         </div>
-      )}
 
-      {/* Saved Project Follow-Up Composer */}
-      {canAppendFollowUp && onAppendFollowUp && (
-        <div className="mt-3 border-t border-[#272B29] pt-3">
-          {!isComposerOpen ? (
-            <button
-              type="button"
-              onClick={() => {
-                setDraftError(null);
-                setDraftLabel(`Follow-up Message ${threadMessages.length}`);
-                setIsComposerOpen(true);
-              }}
-              disabled={
-                isAppendingFollowUp ||
-                isReanalyzingThread ||
-                threadMessages.length >= MAX_MESSAGES_PER_THREAD
-              }
-              className="inline-flex min-h-[34px] w-full items-center justify-center gap-1.5 rounded-lg border border-[#16D364]/45 bg-[#075C32]/25 px-3 py-1.5 text-xs font-semibold text-[#F4F4F5] hover:bg-[#075C32]/50 disabled:opacity-45"
-            >
-              <MessageSquarePlus
-                className="h-3.5 w-3.5 text-[#16D364]"
-                aria-hidden="true"
-              />
-              Add Follow-Up Message to Saved Project
-            </button>
-          ) : (
-            <form
-              onSubmit={(e) => void handleComposerSubmit(e)}
-              className="space-y-3 rounded-lg border border-[#272B29] bg-[#141616] p-3"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="text-xs font-semibold text-[#F4F4F5]">
-                  Append Follow-Up Client Message (#{threadMessages.length + 1})
-                </h3>
-                <span className="text-[11px] text-[#71717A]">
-                  {totalThreadChars.toLocaleString("en-US")}/
-                  {MAX_TOTAL_THREAD_CHARS.toLocaleString("en-US")} thread chars
-                </span>
-              </div>
-
-              <div className="grid gap-2 sm:grid-cols-2">
-                <div>
-                  <label
-                    htmlFor="saved-followup-source"
-                    className="block text-[11px] text-[#A1A1AA]"
-                  >
-                    Source Type
-                  </label>
-                  <select
-                    id="saved-followup-source"
-                    value={draftSourceType}
-                    onChange={(e) =>
-                      setDraftSourceType(
-                        e.target.value as
-                          | "follow_up_email"
-                          | "client_chat"
-                          | "other"
-                      )
-                    }
-                    className="mt-1 w-full rounded-lg border border-[#272B29] bg-[#0E1010] px-2.5 py-1.5 text-xs text-[#F4F4F5]"
-                  >
-                    <option value="follow_up_email">Follow-up Email</option>
-                    <option value="client_chat">Client Chat</option>
-                    <option value="other">Other Client Message</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="saved-followup-label"
-                    className="block text-[11px] text-[#A1A1AA]"
-                  >
-                    Message Label
-                  </label>
-                  <input
-                    id="saved-followup-label"
-                    type="text"
-                    value={draftLabel}
-                    maxLength={MAX_MESSAGE_LABEL_CHARS}
-                    onChange={(e) => setDraftLabel(e.target.value)}
-                    placeholder="e.g., Follow-up Email #2"
-                    className="mt-1 w-full rounded-lg border border-[#272B29] bg-[#0E1010] px-2.5 py-1.5 text-xs text-[#F4F4F5]"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <label
-                    htmlFor="saved-followup-body"
-                    className="block text-[11px] text-[#A1A1AA]"
-                  >
-                    Follow-Up Message Text
-                  </label>
-                  <span className="font-mono text-[11px] text-[#71717A]">
-                    {draftBody.length}/{DEFAULT_MAX_REQUEST_CHARS}
-                  </span>
-                </div>
-                <textarea
-                  id="saved-followup-body"
-                  rows={3}
-                  value={draftBody}
-                  onChange={(e) => setDraftBody(e.target.value)}
-                  placeholder="Paste the exact follow-up email or chat message received from the client..."
-                  className="mt-1 w-full rounded-lg border border-[#272B29] bg-[#0E1010] px-3 py-2 text-xs text-[#F4F4F5] placeholder:text-[#71717A] focus:border-[#16D364] focus:outline-none"
-                />
-              </div>
-
-              {draftError && (
-                <p role="alert" className="text-xs text-[#EF6464]">
-                  {draftError}
-                </p>
-              )}
-
-              <div className="flex flex-wrap justify-end gap-2">
-                <button
+        {/* Pending reanalysis / error banners for saved follow-up messages */}
+        {threadErrorMessage && (
+          <Alert
+            variant="error"
+            className="mb-3 rounded-2xl"
+            action={
+              onReanalyzeThread ? (
+                <Button
                   type="button"
-                  onClick={() => setIsComposerOpen(false)}
-                  disabled={isAppendingFollowUp || isReanalyzingThread}
-                  className="min-h-[32px] rounded-lg border border-[#272B29] bg-[#0E1010] px-3 py-1 text-xs text-[#A1A1AA] hover:text-[#F4F4F5]"
+                  variant="destructive"
+                  size="compact"
+                  onClick={() => void onReanalyzeThread()}
+                  disabled={isReanalyzingThread}
+                  className="rounded-full"
                 >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={isAppendingFollowUp || isReanalyzingThread}
-                  className="inline-flex min-h-[32px] items-center gap-1.5 rounded-lg bg-[#16D364] px-3.5 py-1 text-xs font-semibold text-[#080909] hover:bg-[#12B956] disabled:opacity-50"
+                  <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                  Retry Re-analysis
+                </Button>
+              ) : undefined
+            }
+          >
+            {threadErrorMessage}
+          </Alert>
+        )}
+
+        {threadNoticeMessage && !threadErrorMessage && (
+          <div
+            role="status"
+            className="mb-3 rounded-2xl border border-[#36E6A0]/35 bg-[#10221A]/80 px-3.5 py-2 text-xs text-[#C9FFE6]"
+          >
+            {threadNoticeMessage}
+          </div>
+        )}
+
+        {hasPendingMessages && onReanalyzeThread && !threadErrorMessage && (
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#F5B942]/40 bg-[#241B07]/85 p-3 text-xs text-[#FFE2A3]">
+            <span>
+              New follow-up message saved. Re-analyse thread to extract updated
+              requirements.
+            </span>
+            <Button
+              type="button"
+              variant="primary"
+              size="compact"
+              onClick={() => void onReanalyzeThread()}
+              disabled={isReanalyzingThread}
+              className="rounded-full"
+            >
+              {isReanalyzingThread ? (
+                <>
+                  <Loader2
+                    className="h-3 w-3 animate-spin"
+                    aria-hidden="true"
+                  />
+                  Re-analysing...
+                </>
+              ) : (
+                <>
+                  <Sparkles className="h-3 w-3" aria-hidden="true" />
+                  Re-analyse Thread
+                </>
+              )}
+            </Button>
+          </div>
+        )}
+
+        {/* Untouched source text — Single-message OR Interactive Multi-Message Thread */}
+        {!isMultiMessage ? (
+          <div className="max-h-[340px] overflow-y-auto rounded-[20px] bg-[#050807]/95 p-4 font-sans text-[14.5px] leading-[1.85] break-words whitespace-pre-wrap text-[#F1F5F2]">
+            {perMessageSegments[0]?.segments.map((segment) => (
+              <EvidenceHighlight
+                key={`${segment.start}-${segment.end}`}
+                segment={segment}
+                onSelectRequirement={onSelectRequirement}
+                onSelectConflict={onSelectConflict}
+                registerSegmentRef={makeRegisterSegmentRef(
+                  perMessageSegments[0]!.msg.id
+                )}
+                registerConflictSegmentRef={makeRegisterConflictRef(
+                  perMessageSegments[0]!.msg.id
+                )}
+              />
+            ))}
+          </div>
+        ) : (
+          <div
+            data-testid="message-thread-viewer"
+            className="max-h-[460px] space-y-2.5 overflow-y-auto pr-0.5"
+          >
+            {perMessageSegments.map(({ msg, segments }) => {
+              const expanded = isMessageExpanded(msg.id);
+              const isTargetMsg =
+                (Boolean(selectedRequirementId) &&
+                  activeTargetMessageId === msg.id) ||
+                conflictMessageIds.has(msg.id);
+
+              return (
+                <div
+                  key={msg.id}
+                  data-testid={`thread-message-${msg.sequenceNumber}`}
+                  className={cn(
+                    "rounded-[20px] border bg-[#050807]/95 transition-colors",
+                    isTargetMsg
+                      ? "border-[#36E6A0]/65 ring-1 ring-[#36E6A0]/30"
+                      : "border-white/[0.08]"
+                  )}
                 >
-                  {isAppendingFollowUp || isReanalyzingThread ? (
-                    <>
-                      <Loader2
-                        className="h-3.5 w-3.5 animate-spin"
+                  <button
+                    type="button"
+                    aria-expanded={expanded}
+                    onClick={() => toggleMessageExpanded(msg.id)}
+                    className="flex w-full cursor-pointer items-center justify-between gap-2 px-3.5 py-2.5 text-left"
+                  >
+                    <div className="flex min-w-0 flex-wrap items-center gap-2">
+                      <span className="rounded-full bg-[#10221A] px-2 py-0.5 font-mono text-[10.5px] font-semibold text-[#36E6A0]">
+                        #{msg.sequenceNumber}
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#F1F5F2]">
+                        {msg.sourceType === "follow_up_email" ? (
+                          <Mail
+                            className="h-3.5 w-3.5 text-[#36E6A0]"
+                            aria-hidden="true"
+                          />
+                        ) : (
+                          <MessageSquare
+                            className="h-3.5 w-3.5 text-[#36E6A0]"
+                            aria-hidden="true"
+                          />
+                        )}
+                        {msg.label}
+                      </span>
+                      <span className="rounded-full bg-white/[0.05] px-2 py-0.5 text-[10px] text-[#9AA69F]">
+                        {SOURCE_TYPE_LABEL[msg.sourceType]}
+                      </span>
+                      {msg.analysisStatus === "pending_analysis" && (
+                        <span className="rounded-full border border-[#F5B942]/40 bg-[#2B1F06] px-2 py-0.5 text-[10px] font-semibold text-[#FFE2A3]">
+                          Pending Analysis
+                        </span>
+                      )}
+                      {msg.createdAt && (
+                        <span className="font-mono text-[10px] text-[#7D8C84]">
+                          {formatUtcDateLabel(msg.createdAt)}
+                        </span>
+                      )}
+                    </div>
+                    {expanded ? (
+                      <ChevronUp
+                        className="h-4 w-4 shrink-0 text-[#9AA69F]"
                         aria-hidden="true"
                       />
-                      {isAppendingFollowUp
-                        ? "Saving Message..."
-                        : "Re-analysing Thread..."}
-                    </>
-                  ) : (
-                    <>
-                      <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                      Save &amp; Re-analyse Thread
-                    </>
+                    ) : (
+                      <ChevronDown
+                        className="h-4 w-4 shrink-0 text-[#9AA69F]"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </button>
+
+                  {expanded && (
+                    <div className="border-t border-white/[0.07] px-3.5 py-3 font-sans text-[14px] leading-[1.8] break-words whitespace-pre-wrap text-[#F1F5F2]">
+                      {segments.map((segment) => (
+                        <EvidenceHighlight
+                          key={`${msg.id}-${segment.start}-${segment.end}`}
+                          segment={segment}
+                          onSelectRequirement={onSelectRequirement}
+                          onSelectConflict={onSelectConflict}
+                          registerSegmentRef={makeRegisterSegmentRef(msg.id)}
+                          registerConflictSegmentRef={makeRegisterConflictRef(
+                            msg.id
+                          )}
+                        />
+                      ))}
+                    </div>
                   )}
-                </button>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Live Traceability Inspector Footer */}
+        {selectedRequirement ? (
+          <motion.div
+            key={selectedRequirement.id}
+            initial={{ opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.16 }}
+            aria-live="polite"
+            className={cn(
+              "mt-3.5 rounded-[20px] p-3.5 text-xs",
+              selectedRequirement.status === "confirmed"
+                ? "bg-[#0D1E16]/95"
+                : selectedRequirement.status === "unclear"
+                  ? "bg-[#1C1609]/95"
+                  : "bg-[#1C0E0F]/95"
+            )}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="font-medium text-[#F1F5F2]">
+                Selected: <span>{selectedRequirement.title}</span>
               </div>
-            </form>
-          )}
-        </div>
-      )}
-    </section>
+              {selectedEvidenceTarget?.evidenceStart !== undefined &&
+              selectedEvidenceTarget.evidenceEnd !== undefined ? (
+                <span className="rounded-full bg-[#060908] px-2.5 py-0.5 font-mono text-[10.5px] text-[#D5C6A1]">
+                  [
+                  {threadMessages.find((m) => m.id === activeTargetMessageId)
+                    ?.label ?? "Source"}{" "}
+                  chars {selectedEvidenceTarget.evidenceStart}–
+                  {selectedEvidenceTarget.evidenceEnd}]
+                </span>
+              ) : selectedRequirement.evidenceStart !== null &&
+                selectedRequirement.evidenceEnd !== null ? (
+                <span className="rounded-full bg-[#060908] px-2.5 py-0.5 font-mono text-[10.5px] text-[#D5C6A1]">
+                  [
+                  {isMultiMessage
+                    ? `${threadMessages.find((m) => m.id === activeTargetMessageId)?.label ?? "Source"} `
+                    : ""}
+                  chars {selectedRequirement.evidenceStart}–
+                  {selectedRequirement.evidenceEnd}]
+                </span>
+              ) : selectedRequirement.provenanceType ===
+                "clarification_answer" ? (
+                <span className="rounded-full bg-[#0B1E2A] px-2.5 py-0.5 font-mono text-[10.5px] text-sky-300">
+                  (Verified via approved client clarification answer)
+                </span>
+              ) : (
+                <span className="font-mono text-[10.5px] text-[#EF6464]">
+                  (Not specified in the original request)
+                </span>
+              )}
+            </div>
+            <p className="mt-1.5 text-[11.5px] leading-relaxed text-[#A4B2AB]">
+              {selectedRequirement.explanation}
+            </p>
+          </motion.div>
+        ) : (
+          <div className="mt-3.5 flex items-center gap-2 rounded-full bg-white/[0.03] px-3.5 py-2 text-[11.5px] text-[#7D8C84]">
+            <Sparkles
+              className="h-3.5 w-3.5 shrink-0 text-[#36E6A0]"
+              aria-hidden="true"
+            />
+            <span>
+              Click any highlighted phrase above or a requirement quote to
+              inspect its exact span.
+            </span>
+          </div>
+        )}
+
+        {/* Saved Project Follow-Up Composer */}
+        {canAppendFollowUp && onAppendFollowUp && (
+          <div className="mt-3.5 border-t border-white/[0.07] pt-3.5">
+            {!isComposerOpen ? (
+              <Button
+                type="button"
+                variant="outline-emerald"
+                size="sm"
+                onClick={() => {
+                  setDraftError(null);
+                  setDraftLabel(`Follow-up Message ${threadMessages.length}`);
+                  setIsComposerOpen(true);
+                }}
+                disabled={
+                  isAppendingFollowUp ||
+                  isReanalyzingThread ||
+                  threadMessages.length >= MAX_MESSAGES_PER_THREAD
+                }
+                className="w-full justify-center rounded-full"
+              >
+                <MessageSquarePlus
+                  className="h-3.5 w-3.5 text-[#36E6A0]"
+                  aria-hidden="true"
+                />
+                Add Follow-Up Message to Saved Project
+              </Button>
+            ) : (
+              <form
+                onSubmit={(e) => void handleComposerSubmit(e)}
+                className="space-y-3 rounded-[22px] border border-white/[0.08] bg-[#060908]/95 p-3.5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-xs font-semibold text-[#F1F5F2]">
+                    Append Follow-Up Client Message (#
+                    {threadMessages.length + 1})
+                  </h3>
+                  <span className="font-mono text-[11px] text-[#7D8C84]">
+                    {totalThreadChars.toLocaleString("en-US")}/
+                    {MAX_TOTAL_THREAD_CHARS.toLocaleString("en-US")} thread
+                    chars
+                  </span>
+                </div>
+
+                <div className="grid gap-2.5 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="saved-followup-source"
+                      className="mb-1 block text-[11px] text-[#9AA69F]"
+                    >
+                      Source Type
+                    </label>
+                    <CustomDropdown<
+                      "follow_up_email" | "client_chat" | "other"
+                    >
+                      id="saved-followup-source"
+                      options={FOLLOWUP_SOURCE_OPTIONS}
+                      value={draftSourceType}
+                      onChange={(val) => setDraftSourceType(val)}
+                      nativeSelectLabel="Source Type"
+                      size="sm"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="saved-followup-label"
+                      className="mb-1 block text-[11px] text-[#9AA69F]"
+                    >
+                      Message Label
+                    </label>
+                    <Input
+                      id="saved-followup-label"
+                      type="text"
+                      value={draftLabel}
+                      maxLength={MAX_MESSAGE_LABEL_CHARS}
+                      onChange={(e) => setDraftLabel(e.target.value)}
+                      placeholder="e.g., Follow-up Email #2"
+                      className="h-8 rounded-full border-white/[0.08] bg-[#0B110E] px-3 text-xs"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <label
+                      htmlFor="saved-followup-body"
+                      className="block text-[11px] text-[#9AA69F]"
+                    >
+                      Follow-Up Message Text
+                    </label>
+                    <span className="font-mono text-[11px] text-[#7D8C84]">
+                      {draftBody.length}/{DEFAULT_MAX_REQUEST_CHARS}
+                    </span>
+                  </div>
+                  <Textarea
+                    id="saved-followup-body"
+                    rows={3}
+                    value={draftBody}
+                    onChange={(e) => setDraftBody(e.target.value)}
+                    placeholder="Paste the exact follow-up email or chat message received from the client..."
+                    className="mt-1 rounded-2xl border-white/[0.08] bg-[#0B110E] px-3.5 py-2 text-xs leading-relaxed"
+                  />
+                </div>
+
+                {draftError && (
+                  <p role="alert" className="text-xs text-[#EF6464]">
+                    {draftError}
+                  </p>
+                )}
+
+                <div className="flex flex-wrap justify-end gap-2">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="compact"
+                    onClick={() => setIsComposerOpen(false)}
+                    disabled={isAppendingFollowUp || isReanalyzingThread}
+                    className="rounded-full"
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    size="compact"
+                    disabled={isAppendingFollowUp || isReanalyzingThread}
+                    className="rounded-full"
+                  >
+                    {isAppendingFollowUp || isReanalyzingThread ? (
+                      <>
+                        <Loader2
+                          className="h-3.5 w-3.5 animate-spin"
+                          aria-hidden="true"
+                        />
+                        {isAppendingFollowUp
+                          ? "Saving Message..."
+                          : "Re-analysing Thread..."}
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                        Save &amp; Re-analyse Thread
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </form>
+            )}
+          </div>
+        )}
+      </section>
+    </MotionConfig>
   );
 }

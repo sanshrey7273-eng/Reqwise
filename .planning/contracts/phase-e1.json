@@ -1,0 +1,53 @@
+{
+  "phase": "E1",
+  "title": "Brand Identity, Typography, Palette, 6-Layer Depth, Button & Motion Foundation",
+  "mode": "implement",
+  "objective": "Establish Reqwise's elevated Midnight Obsidian, Deep Forest, Electric Jade, Graphite, and Muted Champagne design identity with Space Grotesk + Manrope + Inter + JetBrains Mono typography, 6-layer ambient background depth, magnetic/animated Button system, Motion primitives with scroll parallax, and animated ReqwiseLogo.",
+  "risk": "low",
+  "budget": "balanced",
+  "planning_policy": {
+    "planning": "compact",
+    "context_depth": "dependency",
+    "verification_depth": "impact",
+    "delegation": "none",
+    "reason_codes": ["design-foundation", "shared-ui-primitives", "no-backend-changes"]
+  },
+  "allowed_write_scope": [
+    ".planning/ROADMAP.md",
+    ".planning/REQUIREMENTS.md",
+    ".planning/DECISIONS.md",
+    ".planning/STATE.md",
+    ".planning/contracts/",
+    "src/app/layout.tsx",
+    "src/app/globals.css",
+    "src/components/layout/global-background.tsx",
+    "src/components/layout/app-shell.tsx",
+    "src/components/brand/reqwise-logo.tsx",
+    "src/components/ui/"
+  ],
+  "prohibited_write_scope": [
+    "package.json",
+    "package-lock.json",
+    "next.config.ts",
+    "src/proxy.ts",
+    "src/app/api/",
+    "src/app/auth/",
+    "src/lib/",
+    "src/types/",
+    "supabase/",
+    "tests/"
+  ],
+  "acceptance_criteria": [
+    "Space Grotesk, Manrope, Inter, and JetBrains Mono are loaded cleanly in src/app/layout.tsx and mapped in globals.css.",
+    "Semantic color palette uses Midnight Obsidian (#090B0A), Deep Forest (#10221A), Electric Jade (#36E6A0), Graphite (#202622), Muted Champagne (#D5C6A1), Soft White (#F1F5F2), and Secondary Grey (#9AA69F) alongside semantic Confirmed/Unclear/Missing tokens.",
+    "GlobalBackground renders 6-layer visual depth including local laptop workspace photograph, dark overlay, and subtle scroll-safe ambient glow layer without touching CSP.",
+    "Button component implements primary, secondary, outline, ghost, destructive, icon, and compact variants with smooth hover, arrow motion, press feedback, and desktop-only subtle magnetic hover option.",
+    "Motion primitives provide reusable scroll parallax, sticky header helpers, staggered reveals, animated tabs, and prefers-reduced-motion compliance.",
+    "npm run typecheck, npm run lint, and npm run test pass with zero errors after all E1 edits."
+  ],
+  "validators": [
+    "npm run typecheck",
+    "npm run lint",
+    "npm run test"
+  ]
+}

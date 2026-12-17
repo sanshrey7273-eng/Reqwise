@@ -344,7 +344,9 @@ test.describe("Phase 13.3 Interactive Evidence & Conflict UI (Mocked API)", () =
     await page.getByRole("button", { name: /View Conflict: Conflicting online payments/i }).click();
 
     // Switched to Conflicts tab & highlighted conflict card
-    await expect(page.getByRole("tab", { name: /Conflicts \(4\)/i })).toHaveAttribute(
+    await expect(
+      page.getByRole("tab", { name: /Conflicts\s*\(?4\)?/i })
+    ).toHaveAttribute(
       "aria-selected",
       "true"
     );
@@ -393,11 +395,13 @@ test.describe("Phase 13.3 Interactive Evidence & Conflict UI (Mocked API)", () =
     await expect(page.getByTestId("open-conflicts-count")).toHaveText("3");
     await page.getByRole("button", { name: "Open Client Questions" }).click();
     await expect(
-      page.getByText("Is the budget ₹50,000 or capped at ₹30,000?")
+      page
+        .locator("#tabpanel-questions")
+        .getByText("Is the budget ₹50,000 or capped at ₹30,000?")
     ).toBeVisible();
 
     // Return to Conflicts and test dismissal reason validation & confirmation
-    await page.getByRole("tab", { name: /Conflicts \(3\)/i }).click();
+    await page.getByRole("tab", { name: /Conflicts\s*\(?3\)?/i }).click();
     await page
       .getByTestId("conflict-card-deadline")
       .getByRole("button", { name: "Dismiss Conflict" })

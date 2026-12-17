@@ -103,12 +103,12 @@ function getStatusMeta(status: WorkspaceContradictionItem["resolutionStatus"]): 
     case "resolved":
       return {
         label: "Resolved",
-        className: "border-[#16D364]/45 bg-[#16D364]/15 text-[#16D364]",
+        className: "border-[#36E6A0]/45 bg-[#36E6A0]/15 text-[#36E6A0]",
       };
     case "dismissed":
       return {
         label: "Dismissed",
-        className: "border-[#71717A]/45 bg-[#272B29] text-[#A1A1AA]",
+        className: "border-[#7D8C84]/45 bg-[#272B29] text-[#9AA69F]",
       };
     case "superseded":
       return {
@@ -228,8 +228,8 @@ export function ConflictsPanel({
 
   if (isLoading) {
     return (
-      <div className="flex items-center gap-2 rounded-xl border border-[#272B29] bg-[#141616] p-6 text-xs text-[#A1A1AA]">
-        <Loader2 className="h-4 w-4 animate-spin text-[#16D364]" aria-hidden="true" />
+      <div className="flex items-center gap-2 rounded-xl border border-white/[0.08] bg-[#0B110E]/88 p-6 text-xs text-[#9AA69F]">
+        <Loader2 className="h-4 w-4 animate-spin text-[#36E6A0]" aria-hidden="true" />
         Checking client statements for contradictions...
       </div>
     );
@@ -249,7 +249,7 @@ export function ConflictsPanel({
       {conflictDetectionStatus === "partial" && (
         <div
           role="status"
-          className="rounded-lg border border-[#F5B942]/45 bg-[#F5B942]/10 p-3 text-xs text-[#F4F4F5]"
+          className="rounded-lg border border-[#F5B942]/45 bg-[#F5B942]/10 p-3 text-xs text-[#F1F5F2]"
         >
           <span className="font-semibold text-[#F5B942]">
             Partial conflict scan:
@@ -274,8 +274,8 @@ export function ConflictsPanel({
               aria-pressed={active}
               className={`min-h-[34px] rounded-lg border px-3 py-1 text-xs font-medium transition-colors ${
                 active
-                  ? "border-[#16D364] bg-[#075C32]/50 text-[#F4F4F5]"
-                  : "border-[#272B29] bg-[#141616] text-[#A1A1AA] hover:text-[#F4F4F5]"
+                  ? "border-[#36E6A0] bg-[#10221A]/50 text-[#F1F5F2]"
+                  : "border-white/[0.08] bg-[#0B110E]/88 text-[#9AA69F] hover:text-[#F1F5F2]"
               }`}
             >
               {btn.label}
@@ -285,8 +285,8 @@ export function ConflictsPanel({
       </div>
 
       {contradictions.length === 0 ? (
-        <div className="rounded-xl border border-[#272B29] bg-[#141616] p-5 text-xs text-[#A1A1AA]">
-          <div className="flex items-center gap-2 font-semibold text-[#16D364]">
+        <div className="rounded-xl border border-white/[0.08] bg-[#0B110E]/88 p-5 text-xs text-[#9AA69F]">
+          <div className="flex items-center gap-2 font-semibold text-[#36E6A0]">
             <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
             {conflictDetectionStatus === "partial"
               ? "No rule-based conflicts detected (partial scan)"
@@ -299,7 +299,7 @@ export function ConflictsPanel({
           </p>
         </div>
       ) : visibleConflicts.length === 0 ? (
-        <p className="rounded-lg border border-[#272B29] bg-[#141616] p-4 text-xs text-[#A1A1AA]">
+        <p className="rounded-lg border border-white/[0.08] bg-[#0B110E]/88 p-4 text-xs text-[#9AA69F]">
           No conflicts match the selected filter.
         </p>
       ) : (
@@ -329,8 +329,8 @@ export function ConflictsPanel({
                   isSelected
                     ? "border-[#FB7185] bg-[#1B1416]"
                     : isOpen
-                      ? "border-[#272B29] bg-[#141616]"
-                      : "border-[#272B29] bg-[#0E1010]"
+                      ? "border-white/[0.08] bg-[#0B110E]/88"
+                      : "border-white/[0.08] bg-[#070B09]/92"
                 }`}
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
@@ -342,7 +342,7 @@ export function ConflictsPanel({
                         <sev.Icon className="h-3 w-3 shrink-0" aria-hidden="true" />
                         {sev.label}
                       </span>
-                      <span className="rounded-md border border-[#272B29] bg-[#0E1010] px-2 py-0.5 text-[11px] text-[#A1A1AA]">
+                      <span className="rounded-md border border-white/[0.08] bg-[#070B09]/92 px-2 py-0.5 text-[11px] text-[#9AA69F]">
                         {formatSubtypeLabel(conflict)}
                       </span>
                       <span
@@ -350,13 +350,13 @@ export function ConflictsPanel({
                       >
                         {statusMeta.label}
                       </span>
-                      <span className="inline-flex items-center gap-1 rounded-md border border-[#272B29] bg-[#0E1010] px-2 py-0.5 text-[10px] text-[#71717A]">
+                      <span className="inline-flex items-center gap-1 rounded-md border border-white/[0.08] bg-[#070B09]/92 px-2 py-0.5 text-[10px] text-[#7D8C84]">
                         <Sparkles className="h-2.5 w-2.5" aria-hidden="true" />
                         {formatDetectionMethodLabel(conflict.detectionMethod)}
                       </span>
                     </div>
 
-                    <h3 className="text-sm font-semibold text-[#F4F4F5] break-words">
+                    <h3 className="text-sm font-semibold text-[#F1F5F2] break-words">
                       {conflict.title}
                     </h3>
                   </div>
@@ -365,7 +365,7 @@ export function ConflictsPanel({
                 {/* Statement A & Statement B Evidence Cards */}
                 <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
                   {statementA && (
-                    <div className="flex flex-col justify-between rounded-lg border border-[#F59E0B]/35 bg-[#0E1010] p-3">
+                    <div className="flex flex-col justify-between rounded-lg border border-[#F59E0B]/35 bg-[#070B09]/92 p-3">
                       <div className="space-y-1.5">
                         <div className="flex flex-wrap items-center justify-between gap-1.5">
                           <span className="inline-flex items-center rounded border border-[#F59E0B]/40 bg-[#F59E0B]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#F59E0B]">
@@ -378,12 +378,12 @@ export function ConflictsPanel({
                           </span>
                           {typeof statementA.evidenceStart === "number" &&
                             typeof statementA.evidenceEnd === "number" && (
-                              <span className="font-mono text-[10px] text-[#71717A]">
+                              <span className="font-mono text-[10px] text-[#7D8C84]">
                                 {statementA.evidenceStart}–{statementA.evidenceEnd}
                               </span>
                             )}
                         </div>
-                        <p className="text-xs leading-relaxed break-words text-[#F4F4F5]">
+                        <p className="text-xs leading-relaxed break-words text-[#F1F5F2]">
                           &ldquo;{statementA.evidenceQuote}&rdquo;
                         </p>
                       </div>
@@ -393,7 +393,7 @@ export function ConflictsPanel({
                           onClick={() =>
                             onHighlightConflictSide(conflict.id, statementA)
                           }
-                          className="mt-2 inline-flex min-h-[30px] items-center gap-1 self-start rounded border border-[#F59E0B]/40 bg-[#141616] px-2 py-1 text-[11px] font-medium text-[#F59E0B] hover:bg-[#F59E0B]/15"
+                          className="mt-2 inline-flex min-h-[30px] items-center gap-1 self-start rounded border border-[#F59E0B]/40 bg-[#0B110E]/88 px-2 py-1 text-[11px] font-medium text-[#F59E0B] hover:bg-[#F59E0B]/15"
                         >
                           <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
                           Highlight Statement A
@@ -403,7 +403,7 @@ export function ConflictsPanel({
                   )}
 
                   {statementB && (
-                    <div className="flex flex-col justify-between rounded-lg border border-[#FB7185]/35 bg-[#0E1010] p-3">
+                    <div className="flex flex-col justify-between rounded-lg border border-[#FB7185]/35 bg-[#070B09]/92 p-3">
                       <div className="space-y-1.5">
                         <div className="flex flex-wrap items-center justify-between gap-1.5">
                           <span className="inline-flex items-center rounded border border-[#FB7185]/40 bg-[#FB7185]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#FB7185]">
@@ -416,12 +416,12 @@ export function ConflictsPanel({
                           </span>
                           {typeof statementB.evidenceStart === "number" &&
                             typeof statementB.evidenceEnd === "number" && (
-                              <span className="font-mono text-[10px] text-[#71717A]">
+                              <span className="font-mono text-[10px] text-[#7D8C84]">
                                 {statementB.evidenceStart}–{statementB.evidenceEnd}
                               </span>
                             )}
                         </div>
-                        <p className="text-xs leading-relaxed break-words text-[#F4F4F5]">
+                        <p className="text-xs leading-relaxed break-words text-[#F1F5F2]">
                           &ldquo;{statementB.evidenceQuote}&rdquo;
                         </p>
                       </div>
@@ -431,7 +431,7 @@ export function ConflictsPanel({
                           onClick={() =>
                             onHighlightConflictSide(conflict.id, statementB)
                           }
-                          className="mt-2 inline-flex min-h-[30px] items-center gap-1 self-start rounded border border-[#FB7185]/40 bg-[#141616] px-2 py-1 text-[11px] font-medium text-[#FB7185] hover:bg-[#FB7185]/15"
+                          className="mt-2 inline-flex min-h-[30px] items-center gap-1 self-start rounded border border-[#FB7185]/40 bg-[#0B110E]/88 px-2 py-1 text-[11px] font-medium text-[#FB7185] hover:bg-[#FB7185]/15"
                         >
                           <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
                           Highlight Statement B
@@ -442,21 +442,21 @@ export function ConflictsPanel({
                 </div>
 
                 {/* Plain-English Conflict Explanation & Impact */}
-                <div className="mt-3 space-y-1.5 text-xs leading-relaxed text-[#A1A1AA]">
+                <div className="mt-3 space-y-1.5 text-xs leading-relaxed text-[#9AA69F]">
                   <p className="break-words">
-                    <strong className="font-medium text-[#F4F4F5]">
+                    <strong className="font-medium text-[#F1F5F2]">
                       Why they conflict:
                     </strong>{" "}
                     {conflict.explanation}
                   </p>
                   <p className="break-words">
-                    <strong className="font-medium text-[#F4F4F5]">
+                    <strong className="font-medium text-[#F1F5F2]">
                       Potential impact:
                     </strong>{" "}
                     {conflict.impactSummary}
                   </p>
-                  <p className="break-words text-[11px] text-[#71717A]">
-                    <strong className="font-medium text-[#A1A1AA]">
+                  <p className="break-words text-[11px] text-[#7D8C84]">
+                    <strong className="font-medium text-[#9AA69F]">
                       Priority note:
                     </strong>{" "}
                     {conflict.severityReason}
@@ -464,23 +464,23 @@ export function ConflictsPanel({
                 </div>
 
                 {/* Suggested Client Question */}
-                <div className="mt-3 rounded-lg border border-[#272B29] bg-[#0E1010] p-2.5 text-xs">
-                  <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#16D364]">
+                <div className="mt-3 rounded-lg border border-white/[0.08] bg-[#070B09]/92 p-2.5 text-xs">
+                  <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#36E6A0]">
                     <MessageCircleQuestion
                       className="h-3.5 w-3.5 shrink-0"
                       aria-hidden="true"
                     />
                     Suggested Client Question
                   </div>
-                  <p className="mt-1 break-words text-[#F4F4F5]">
+                  <p className="mt-1 break-words text-[#F1F5F2]">
                     {conflict.suggestedQuestion}
                   </p>
                 </div>
 
                 {/* Supporting merged evidence spans preserved during semantic deduplication */}
                 {supportingEvidence.length > 0 && (
-                  <div className="mt-2.5 flex flex-wrap items-center gap-2 rounded-lg border border-[#272B29] bg-[#0E1010] px-3 py-2 text-[11px] text-[#A1A1AA]">
-                    <span className="font-medium text-[#F4F4F5]">
+                  <div className="mt-2.5 flex flex-wrap items-center gap-2 rounded-lg border border-white/[0.08] bg-[#070B09]/92 px-3 py-2 text-[11px] text-[#9AA69F]">
+                    <span className="font-medium text-[#F1F5F2]">
                       Additional verified mentions ({supportingEvidence.length}):
                     </span>
                     {supportingEvidence.map((sup, idx) => (
@@ -489,9 +489,9 @@ export function ConflictsPanel({
                         type="button"
                         onClick={() => onHighlightConflictSide(conflict.id, sup)}
                         disabled={sup.sourceType !== "client_message"}
-                        className="inline-flex items-center gap-1 rounded border border-[#272B29] bg-[#141616] px-2 py-0.5 text-[11px] text-[#A1A1AA] hover:border-[#16D364]/45 hover:text-[#F4F4F5]"
+                        className="inline-flex items-center gap-1 rounded border border-white/[0.08] bg-[#0B110E]/88 px-2 py-0.5 text-[11px] text-[#9AA69F] hover:border-[#36E6A0]/45 hover:text-[#F1F5F2]"
                       >
-                        <MapPin className="h-2.5 w-2.5 text-[#16D364]" aria-hidden="true" />
+                        <MapPin className="h-2.5 w-2.5 text-[#36E6A0]" aria-hidden="true" />
                         &ldquo;{sup.evidenceQuote.slice(0, 60)}
                         {sup.evidenceQuote.length > 60 ? "…" : ""}&rdquo;
                       </button>
@@ -542,7 +542,7 @@ export function ConflictsPanel({
                         </button>
                       )}
                     </div>
-                    <p className="break-words text-[#F4F4F5]">
+                    <p className="break-words text-[#F1F5F2]">
                       &ldquo;{approvedAnswers[0]!.answerText}&rdquo;
                     </p>
                   </div>
@@ -550,11 +550,11 @@ export function ConflictsPanel({
 
                 {/* Actions (Open) OR Resolution History (Resolved / Dismissed / Superseded) */}
                 {isOpen && onStartResolution ? (
-                  <div className="mt-3 flex flex-wrap gap-2 border-t border-[#272B29] pt-3">
+                  <div className="mt-3 flex flex-wrap gap-2 border-t border-white/[0.08] pt-3">
                     <button
                       type="button"
                       onClick={() => onStartResolution(conflict, "accept_earlier")}
-                      className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[#16D364]/45 bg-[#075C32]/30 px-2.5 py-1.5 text-xs font-medium text-[#16D364] transition-colors hover:bg-[#075C32]/50"
+                      className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[#36E6A0]/45 bg-[#10221A]/30 px-2.5 py-1.5 text-xs font-medium text-[#36E6A0] transition-colors hover:bg-[#10221A]/50"
                     >
                       <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       Accept Original (A)
@@ -562,7 +562,7 @@ export function ConflictsPanel({
                     <button
                       type="button"
                       onClick={() => onStartResolution(conflict, "accept_later")}
-                      className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[#16D364]/45 bg-[#075C32]/30 px-2.5 py-1.5 text-xs font-medium text-[#16D364] transition-colors hover:bg-[#075C32]/50"
+                      className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[#36E6A0]/45 bg-[#10221A]/30 px-2.5 py-1.5 text-xs font-medium text-[#36E6A0] transition-colors hover:bg-[#10221A]/50"
                     >
                       <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       Accept Updated (B)
@@ -570,9 +570,9 @@ export function ConflictsPanel({
                     <button
                       type="button"
                       onClick={() => onStartResolution(conflict, "manual_clarified")}
-                      className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[#272B29] bg-[#0E1010] px-2.5 py-1.5 text-xs font-medium text-[#F4F4F5] transition-colors hover:border-[#16D364]/60"
+                      className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-white/[0.08] bg-[#070B09]/92 px-2.5 py-1.5 text-xs font-medium text-[#F1F5F2] transition-colors hover:border-[#36E6A0]/60"
                     >
-                      <UserCheck className="h-3.5 w-3.5 shrink-0 text-[#16D364]" aria-hidden="true" />
+                      <UserCheck className="h-3.5 w-3.5 shrink-0 text-[#36E6A0]" aria-hidden="true" />
                       Enter Custom Resolution
                     </button>
                     <button
@@ -593,39 +593,39 @@ export function ConflictsPanel({
                       onClick={() =>
                         onStartResolution(conflict, "dismiss_false_positive")
                       }
-                      className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[#272B29] bg-[#0E1010] px-2.5 py-1.5 text-xs font-medium text-[#A1A1AA] transition-colors hover:border-[#EF6464]/50 hover:text-[#EF6464]"
+                      className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-white/[0.08] bg-[#070B09]/92 px-2.5 py-1.5 text-xs font-medium text-[#9AA69F] transition-colors hover:border-[#EF6464]/50 hover:text-[#EF6464]"
                     >
                       <XCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       Dismiss Conflict
                     </button>
                   </div>
                 ) : (
-                  <div className="mt-3 rounded-lg border border-[#272B29] bg-[#141616] p-3 text-xs">
+                  <div className="mt-3 rounded-lg border border-white/[0.08] bg-[#0B110E]/88 p-3 text-xs">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 font-semibold text-[#F4F4F5]">
-                        <History className="h-3.5 w-3.5 text-[#16D364]" aria-hidden="true" />
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-[#F1F5F2]">
+                        <History className="h-3.5 w-3.5 text-[#36E6A0]" aria-hidden="true" />
                         {formatActionLabel(conflict.resolutionAction)}
                       </span>
                       {conflict.resolvedAt && (
-                        <span className="text-[11px] text-[#71717A]">
+                        <span className="text-[11px] text-[#7D8C84]">
                           Recorded {formatUtcDateLabel(conflict.resolvedAt)}
                         </span>
                       )}
                     </div>
                     {conflict.resolutionExplanation && (
-                      <p className="mt-1 break-words text-[#A1A1AA]">
-                        <strong className="text-[#F4F4F5]">Decision note:</strong>{" "}
+                      <p className="mt-1 break-words text-[#9AA69F]">
+                        <strong className="text-[#F1F5F2]">Decision note:</strong>{" "}
                         {conflict.resolutionExplanation}
                       </p>
                     )}
                     {typeof conflict.resolutionValue?.finalRequirementText ===
                       "string" && (
-                      <p className="mt-1 break-words text-[#16D364]">
+                      <p className="mt-1 break-words text-[#36E6A0]">
                         <strong>Agreed requirement:</strong>{" "}
                         {conflict.resolutionValue.finalRequirementText}
                       </p>
                     )}
-                    <div className="mt-2 flex items-center gap-2 text-[11px] text-[#71717A]">
+                    <div className="mt-2 flex items-center gap-2 text-[11px] text-[#7D8C84]">
                       <AlertOctagon className="h-3 w-3 shrink-0" aria-hidden="true" />
                       <span>
                         Original Statement A &amp; Statement B remain preserved above.
