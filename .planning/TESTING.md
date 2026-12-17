@@ -401,3 +401,65 @@ No requirement or phase is marked complete without observed command output run a
   - `npm run test`: **27/27 test files PASSED, 193/193 tests PASSED (`9.13s`)**, including all 10 semantic & layout regression tests (`tests/unit/phase15-semantic-consistency.test.ts`).
   - `npm run build` (`next build`): PASS (**25 static/partial pages / 35 total routes**).
   - `npx playwright test --workers=1` (`task-6918` after 4 repeated runs within 1 hour): `20 passed, 2 failed strictly due to live distributed HTTP 429 RATE_LIMIT_EXCEEDED (REQWISE_RATE_EXPORT_RPH=20/hr exhausted on localhost), 3 intentionally skipped` (note: prior identical code for MD/Excel passed `22/22 + 3 skipped` cleanly in `task-6636` before the hourly bucket filled).
+
+
+### Phase 15.1 Final Polish Verification (2026-12-17, Against Production Build)
+- **Automated Static, Unit & Benchmark Verification (Post-Final-Edit in `D:\Reqwise-Round3`):**
+  - `npx next typegen`: PASS.
+  - `npx eslint src tests`: PASS (`0` errors, `0` warnings).
+  - `npm run typecheck` (`tsc --noEmit`): PASS (`0` errors).
+  - `npx vitest run --maxWorkers=1`: **30/30 test files PASSED, 205/205 tests PASSED (`47.89s`)**, including:
+    - Exact 6-answer + exact follow-up regression test in `tests/unit/phase15-1-regression.test.ts` (zero MD/PDF/Excel duplicates, balanced non-truncated `sourceLabel`, partial page-count acceptance criteria pending wording, preserved `2026`/`2027` years, preserved `Contact page enquiry form` deliverable, and 1 Design Preferences entry).
+    - 30-case benchmark clarification: **per-scenario** `TP=9, TN=21, FP=0, FN=0` (`total=30`); **per-conflict** `TP=12, FP=0, FN=0` across the 9 conflict scenarios (`zeroConflictScenarios=21`, `P=1.0, R=1.0, F1=1.0`, `0` evidence/domain-leak/artifact failures).
+  - `npm run build` (`next build`, Next.js `16.5.1` Turbopack): PASS (`33` App Router routes + `/_not-found` + Proxy Middleware).
+  - **Playwright Chromium E2E (`npx playwright test --workers=1` against `npm run start -- --port 3000`):** **25 passed, 3 env-gated skips (`57.8s`)**, zero timeouts (`phase11-public-clarify` `1.5s`/`765ms`, `phase4-ui` `646ms`–`5.1s`, `phase15-1-regression` `3.6s`).
+  - `npm audit --omit=dev`: `8` pre-existing transitive `exceljs@4.4.0` advisories (`6` moderate, `2` high).
+- **Exact 6-Answer + Follow-Up 5-Stage Samples (`D:\Reqwise-Exports\Phase15.1-Consulting-Samples\`):**
+  - Stage 1 (`24/100 Not Ready`, `1C/3U/5M/0D`, `excelActiveTab: 3`, `pdfBytes: 45,559`)
+  - Stage 2 (`69/100 Review Required`, `11C/0U/1M/0D`, exact 6 answers clarified leaving only unprovided `Primary business goal` missing, 1 Design Preferences bullet in Excel, `excelActiveTab: 1`, `pdfBytes: 49,027`)
+  - Stage 3 (`58/100 Needs Clarification`, `7C/0U/1M/4D`, complete `Approved Client Clarification (Timeline Milestones)` & `(Pages & Scope)` labels, independent acceptance criteria preserved with `[Pending resolution of "Conflicting pages count requirement": "All six pages must work correctly on desktop, tablet and mobile."]`, `excelActiveTab: 1`, `pdfBytes: 53,605`)
+  - Stage 4 (`59/100 Needs Clarification`, `8C/0U/1M/3D`, 4-page custom resolution confirmed, `Contact page enquiry form` deliverable preserved separately, `excelActiveTab: 1`, `pdfBytes: 54,377`)
+  - Stage 5 (`69/100 Review Required`, `11C/0U/1M/0D`, `2` distinct exclusions, zero duplicate table sentences or Excel Design Preferences, full `January 5, 2027`, `December 28, 2026`, `January 25, 2027` + 5-day testing preserved, `excelActiveTab: 1`, `pdfBytes: 52,372`, `xlsxBytes: 15,358`)
+- **Live Postgres (`dtbgdgsjlynuqvofelzv`) & HTTP Export Verification (`verify_real_db_e2e.mjs` against `next start`):**
+  - Verified `PRE_COUNTS === POST_COUNTS` (`profiles=4, projects=6, requirements=54, requirement_contradictions=8, clarification_sessions=9`), `rehydratedResolutionLength: 247`, `liveMdStatus: 200`, `livePdfBytes: 48,548`, `liveXlsxBytes: 14,936`, `guestNoticeHiddenForAuthUser: true`, `mobileOverflow: false`.
+
+### Phase 15.1 Final Fix & Closure Verification (2026-12-17, Post-Final-Edit)
+- **Fixes Applied Across Parity, Priority & Question Quality:**
+  - `src/lib/formatters/question-prioritizer.ts`: Exported `buildFallbackQuestion`, added `"project_type"` to `HIGH_CATEGORIES`, added contextual questions for usability/performance/security/budget/features/scope/project_type/constraints (eliminating generic `"Could you clarify what you expect for '...'?"`), and prevented `HIGH`-inferred blockers from dropping below `"HIGH"` during prioritization.
+  - `src/lib/readiness/blocker-detector.ts`: Filtered generic stopwords in `findMatchingQuestion`, reused `buildFallbackQuestion` for missing suggestions, and enforced `severity === "critical" => priority === "HIGH"`.
+  - `src/lib/workspace/clarification-sync.ts`: Added `{ field: "objective", category: "objective", label: "Objective" }` to `stringSyncPairs` using `formatDistinctRequirementEntry` so approved business goal clarifications replace stale `"To be confirmed"` `brief.objective`.
+  - `src/lib/export/build-export-document.ts`: Aligned `openDecisions` priorities via `inferQuestionPriority(req)` and stripped `[MISSING]`/`[UNCLEAR]`/`[DISPUTED]`/`[OPEN]` prefixes before deduplicating against `clientQuestions` and unresolved requirements.
+  - `src/lib/export/excel-workbook.ts`: Aligned Sheet 2 (`Project Overview`) sections and `readiness` with `buildExportDocument`, synced Sheet 4 `reqMap`/`extraUnresolved` to `reconciledExcel.requirements`, and replaced fallback `"MEDIUM"`/`"Could you clarify what you need for..."` rows with `inferQuestionPriority` + `buildFallbackQuestion`.
+  - `src/lib/formatters/export-text.ts`: Rendered `["None"]` instead of `["To be confirmed"]` for empty `openDecisions` in `formatBriefForCopy`.
+- **Verification Results (Run After Final Edit in `D:\Reqwise-Round3`):**
+  - `npx next typegen`: PASS.
+  - `npx eslint src tests`: PASS (`0` errors, `0` warnings).
+  - `npm run typecheck` (`tsc --noEmit`): PASS (`0` errors).
+  - `npx vitest run --maxWorkers=1`: **30/30 test files PASSED, 207/207 tests PASSED (`21.64s`)**, including 2 new Phase 15.1 closure regression tests in `tests/unit/phase15-1-regression.test.ts`.
+  - `npm run build`: PASS (`25` static/partial pages / `33` routes + `/_not-found` + Proxy Middleware).
+  - `npx playwright test --workers=1` (against `npm run start -- --port 3000`): **25 passed, 3 env-gated skips (`57.0s`)** (`phase11-clarification-links` line 187, `phase11-full-workflow` line 122, and `phase12-multi-message` line 291 skipped without `PLAYWRIGHT_TEST_EMAIL`/`PLAYWRIGHT_TEST_PASSWORD`).
+
+### Phase 15.1 Final Manual QA Bug Fixes (2026-12-18, Post-Final-Edit)
+- **Fixes Applied Based on Live Project `"Business Website Redesign - Final QA"`:**
+  - `src/lib/formatters/brief-generator.ts`, `src/lib/verification/requirement-validator.ts`, `src/lib/formatters/question-prioritizer.ts`: Deduplicated identical `"modern and clean website"` design sentences, routed pure usability (`"user-friendly"`) into `constraints` with navigation/accessibility/responsiveness questions (never brand colours), and consolidated overlapping visual aesthetic questions into one shared visual style question.
+  - `src/lib/ai/analyze.ts`, `src/lib/verification/requirement-validator.ts`: Skipped re-validating echoed approved clarification requirements against `threadMessages` so thread re-analysis preserves clarification evidence without false `"Rejected unverified requirement"` warnings.
+  - `src/lib/supabase/projects.ts` (`computeManualEditedBriefFields`): Prevented auto-synced `projectOverview`, approved `brief_field` clarification proposals, empty/cleared `openDecisions`, and resolved contradiction updates from being falsely flagged as user-edited (`editedBriefFields`).
+  - `src/lib/ai/clarify-reclassify.ts`, `src/lib/workspace/clarification-sync.ts`, `src/lib/workspace/project-state-reconciler.ts`, `src/lib/workspace/conflict-resolution.ts`: Enforced quantitative detail retention (`five days reserved for final testing`, `30-day post-launch support`, `within 3 seconds on standard broadband`), withheld active open conflicts from `confirmedScope`/`functionalRequirements`/`timeline` while rendering `[CONFLICT PENDING]` in `openDecisions`, prevented `"aligned and verified"` claims during open conflicts, added shared `syncResolvedPageCountAcrossAcceptance` updating `"All six pages"` -> `"four approved pages"` across brief/requirements/Copy All/PDF/Markdown/Excel while keeping historical `evidenceQuote`s intact, and surfaced confirmed functional clauses (contact enquiry form) in `functionalRequirements` instead of `"To be confirmed"`.
+  - `src/lib/formatters/checklist-generator.ts`, `src/lib/export/build-export-document.ts`, `src/lib/export/excel-workbook.ts`, `src/components/workspace/export-preview.tsx`: Added `normalizeAndConsolidateDeliverables` across analysis, hydration, conflict resolution, exports, and Sheet 5 while preserving distinct accessibility and functional deliverables; compacted `ExportPreviewModal` layout padding and gaps.
+- **Verification Results (Run After Final Edit in `D:\Reqwise-Round3`):**
+  - `npx eslint src tests`: PASS (`0` errors, `0` warnings).
+  - `npm run typecheck` (`tsc --noEmit`): PASS (`0` errors).
+  - `npx vitest run --maxWorkers=1`: **30/30 test files PASSED, 209/209 tests PASSED (`26.33s`)**, including the new 9-answer lifecycle (`27 -> 27 -> 36 -> 100 -> 59 -> 59 -> 100`) & `computeManualEditedBriefFields` regression tests in `tests/unit/phase15-1-regression.test.ts`.
+  - `npm run build`: PASS (`25` static/partial pages / `33` App Router routes + `/_not-found` + Proxy Middleware).
+  - `npx playwright test --workers=1` (against `npm run start -- --port 3000`): **25 passed, 3 env-gated skips (`56.0s`)**.
+  - HTTP `GET http://localhost:3000`: HTTP `200`.
+
+### Phase 15.1 Final Closure Patch (2026-12-18, Post-Final-Edit)
+- **Three Targeted Closure Fixes:**
+  - `src/lib/workspace/clarification-sync.ts` & `src/lib/formatters/export-text.ts`: Populated confirmed functional clauses (e.g. `"Contact enquiry form with business email delivery"`) cleanly even when `functionalRequirements` was stored as `[]` or placeholder `["To be confirmed"]`, eliminating stale `"To be confirmed"` in Copy All Output while suppressing false `[Edited by user]` badges on repaired empty/placeholder arrays.
+  - `src/lib/supabase/projects.ts` (`computeManualEditedBriefFields`): Ignored empty (`[]`) or placeholder array sections (`isPlaceholderOrStaleLine` / `"none"`) so automatically cleared/synchronized `functionalRequirements` are never marked manually edited.
+  - `src/lib/workspace/clarification-sync.ts` (`preserveExactWithinThresholdSemantics`), `src/lib/workspace/project-state-reconciler.ts`, `src/lib/ai/prompts.ts`, & `src/lib/ai/clarify-reclassify.ts`: Preserved inclusive `"within N"` performance bounds (`"within 3 seconds"` never rewritten as `"under 3 seconds"`) across prompts, requirements, and reconciled `acceptanceCriteria`.
+- **Verification Results (Post-Final-Edit in `D:\Reqwise-Round3`):**
+  - `npx eslint src tests`: PASS (`0` errors, `0` warnings).
+  - `npm run typecheck` (`tsc --noEmit`): PASS (`0` errors).
+  - `npx vitest run` (8 affected test files: `phase15-1-regression.test.ts`, `phase15-semantic-consistency.test.ts`, `export-semantic-sync.test.ts`, `phase13-persistence-export.test.ts`, `conflict-resolution.test.ts`, `multi-message-thread.test.ts`, `verification-and-formatters.test.ts`, `readiness-engine.test.ts`): **8/8 test files PASSED, 72/72 tests PASSED (`12.47s`)**.
