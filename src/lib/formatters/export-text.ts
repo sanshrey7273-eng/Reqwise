@@ -1,6 +1,8 @@
 import { calculateProjectReadiness } from "@/lib/readiness/readiness-calculator";
+import { synchronizeApprovedClarifications } from "@/lib/workspace/clarification-sync";
 import type { AnalysisResult, ProjectBrief } from "@/types/analysis";
 import type {
+  ApprovedClarificationContext,
   BriefFieldKey,
   WorkspaceDeliverable,
   WorkspaceQuestion,
@@ -133,6 +135,7 @@ export function formatCompleteAnalysisForCopy(params: {
   editedBriefFields: BriefFieldKey[];
   deliverables: WorkspaceDeliverable[];
   questions: WorkspaceQuestion[];
+  approvedClarifications?: ApprovedClarificationContext[];
   pendingSubmittedSessionsCount?: number;
 }): string {
   const {
@@ -141,20 +144,35 @@ export function formatCompleteAnalysisForCopy(params: {
     editedBriefFields,
     deliverables,
     questions,
+    approvedClarifications = [],
     pendingSubmittedSessionsCount = 0,
   } = params;
   const { confirmed, unclear, missing } = result.summaryCounts;
   const openConflicts = (result.contradictions ?? []).filter(
     (c) => c.resolutionStatus === "open"
   );
+  const disputedIds = new Set<string>();
+  for (const c of openConflicts) {
+    if (c.affectedSourceRequirementId) disputedIds.add(c.affectedSourceRequirementId);
+    if (c.affectedRequirementId) disputedIds.add(c.affectedRequirementId);
+  }
+  const synced = synchronizeApprovedClarifications({
+    requirements: result.requirements,
+    brief,
+    editedBriefFields,
+    questions,
+    approvedClarifications,
+    disputedIds,
+  });
   const readiness = calculateProjectReadiness({
     projectTitle: result.projectTitle,
     originalRequest: result.originalRequest,
     requirements: result.requirements,
     contradictions: result.contradictions ?? [],
-    brief,
-    questions,
+    brief: synced.brief,
+    questions: synced.filteredQuestions,
     messages: result.messages,
+    approvedClarifications,
     conflictDetectionStatus: result.conflictDetectionStatus,
     analysisWarnings: result.analysisWarnings,
     pendingSubmittedSessionsCount,
@@ -169,6 +187,7 @@ export function formatCompleteAnalysisForCopy(params: {
     `Score: ${readiness.score} / 100 (${readiness.status})`,
     `Breakdown: ${readiness.counts.confirmed} Confirmed | ${readiness.counts.unclear} Unclear | ${readiness.counts.missing} Missing | ${readiness.counts.disputed} Disputed (Total ${readiness.counts.total})`,
     `Critical Blockers: ${readiness.criticalBlockerCount} | Open Conflicts: ${readiness.openConflictCount}`,
+    `Evaluated Categories: ${readiness.categories.filter((c) => c.isApplicable).length} applicable (unreferenced optional areas marked Not Applicable do not penalize score)`,
     ...readiness.calculationSteps.map((step) => `- ${step}`),
     ...(readiness.blockers.length > 0
       ? [
@@ -196,11 +215,11 @@ export function formatCompleteAnalysisForCopy(params: {
     "ORIGINAL CLIENT REQUEST (UNTOUCHED):",
     result.originalRequest,
     "",
-    formatBriefForCopy(result.projectTitle, brief, editedBriefFields),
+    formatBriefForCopy(result.projectTitle, synced.brief, editedBriefFields),
     "",
     formatChecklistForCopy(result.projectTitle, deliverables),
     "",
-    formatQuestionsForCopy(result.projectTitle, questions),
+    formatQuestionsForCopy(result.projectTitle, synced.filteredQuestions),
   ];
 
   if (result.contradictions && result.contradictions.length > 0) {

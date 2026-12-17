@@ -35,6 +35,14 @@ export type ExportSourceLabel =
   | "Reviewed Decision"
   | "Manual Addition";
 
+export type ExportSourceDetailLabel =
+  | "Original Client Request"
+  | "Follow-Up Client Message"
+  | "Approved Client Response"
+  | "Team-Edited Requirement"
+  | "Manual Addition"
+  | "Human-Resolved Conflict";
+
 export interface ExportRequirementEntry {
   serial: number;
   title: string;
@@ -44,6 +52,7 @@ export interface ExportRequirementEntry {
   status: "confirmed" | "unclear" | "missing" | "disputed";
   verificationStatus: VerificationStatus;
   sourceLabel: ExportSourceLabel;
+  sourceDetailLabel?: ExportSourceDetailLabel;
   explanation: string;
   isManuallyEdited: boolean;
   provenanceType: RequirementProvenanceType;
@@ -105,10 +114,13 @@ export interface ExportReviewedConflictDecisionEntry {
 
 export interface ExportTimelineBudgetSummary {
   timeline: string;
+  timelineConfirmed: boolean;
   timelineEdited: boolean;
   timelineHasConflict: boolean;
   budget: string;
+  budgetConfirmed: boolean;
   budgetHasConflict: boolean;
+  budgetConstraints: string[];
   scheduleConstraints: string[];
 }
 
@@ -119,6 +131,10 @@ export interface ExportDocument {
   exportDateIso: string;
   exportDateDisplay: string;
   reviewStatusLabel: string;
+  reviewCompletenessLabel: string;
+  analysisStateLabel?: string;
+  readinessTransparencyNote?: string;
+  pendingOptionalAreas?: string[];
   isDraft: boolean;
   isSavedProject: boolean;
   scopeRevisionLabel: string;
@@ -130,6 +146,8 @@ export interface ExportDocument {
   readiness: ReadinessReport;
   readinessSummaryText: string;
   categoryBreakdown: ReadinessCategoryItem[];
+  applicableCategoryBreakdown: ReadinessCategoryItem[];
+  notApplicableCategoryCount: number;
   criticalBlockers: ReadinessBlocker[];
   recommendedActions: ReadinessRecommendation[];
 
@@ -141,7 +159,9 @@ export interface ExportDocument {
   functionalRequirements: string[];
   designAndTechnicalRequirements: string[];
   technicalConstraints: string[];
+  operationalConstraints: string[];
   explicitExclusions: string[];
+  disputedBriefNotes: string[];
   timelineAndBudget: ExportTimelineBudgetSummary;
 
   responsibilitiesRows: ExportResponsibilityRow[];
@@ -149,6 +169,7 @@ export interface ExportDocument {
   contentOwnershipEdited: boolean;
 
   deliverables: ExportDeliverableEntry[];
+  disputedDeliverables: ExportDeliverableEntry[];
   acceptanceCriteria: string;
   acceptanceCriteriaConfirmed: boolean;
   acceptanceCriteriaEdited: boolean;

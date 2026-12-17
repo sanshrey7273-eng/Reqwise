@@ -2,6 +2,7 @@ import "server-only";
 
 import ExcelJS from "exceljs";
 import { calculateProjectReadiness } from "@/lib/readiness/readiness-calculator";
+import { synchronizeApprovedClarifications } from "@/lib/workspace/clarification-sync";
 import type { ExcelExportPayload } from "@/lib/validation/export-schema";
 import type { ClarificationPriority } from "@/types/analysis";
 import type { BriefFieldKey } from "@/types/workspace";
@@ -423,13 +424,23 @@ export async function buildClarificationWorkbook(
     }
   }
 
+  const syncedClarifications = synchronizeApprovedClarifications({
+    requirements: payload.requirements,
+    brief: payload.brief,
+    editedBriefFields: payload.editedBriefFields,
+    questions: payload.questions,
+    approvedClarifications: payload.approvedClarifications,
+    disputedIds: openConflictReqIds,
+  });
+
   const readiness = calculateProjectReadiness({
     projectTitle: payload.projectTitle,
     originalRequest: payload.originalRequest,
     requirements: payload.requirements,
     contradictions: contradictions,
-    brief: payload.brief,
-    questions: payload.questions,
+    brief: syncedClarifications.brief,
+    questions: syncedClarifications.filteredQuestions,
+    approvedClarifications: payload.approvedClarifications,
     conflictDetectionStatus: payload.conflictDetectionStatus,
     analysisWarnings: payload.analysisWarnings,
     pendingSubmittedSessionsCount: payload.pendingSubmittedSessionsCount,
@@ -444,6 +455,21 @@ export async function buildClarificationWorkbook(
       `${readiness.score} / 100 (${readiness.status}) — ${readiness.counts.confirmed} Confirmed, ${readiness.counts.unclear} Unclear, ${readiness.counts.missing} Missing, ${readiness.counts.disputed} Disputed | Open Conflicts: ${readiness.openConflictCount} | Critical Blockers: ${readiness.criticalBlockerCount}`,
     ],
   ];
+
+  const appliedExcelCaps = readiness.activeCaps.filter((c) => c.applied);
+  if (appliedExcelCaps.length > 0) {
+    overviewEntries.push([
+      "Applied Safety Caps",
+      appliedExcelCaps
+        .map((c) => `• ${c.code} (max ${c.maxScore}/100): ${c.reason}`)
+        .join("\n"),
+    ]);
+  }
+  const applicableExcelCats = readiness.categories.filter((c) => c.isApplicable).length;
+  overviewEntries.push([
+    "Readiness Evaluation Scope",
+    `Evaluates ${readiness.counts.total} extracted requirement(s) across ${applicableExcelCats} applicable category area(s). Unreferenced optional brief areas marked Not Applicable do not penalize the score until explicit mandatory obligations are added.`,
+  ]);
 
   if (readiness.blockers.length > 0) {
     overviewEntries.push([
@@ -470,7 +496,7 @@ export async function buildClarificationWorkbook(
   }
 
   for (const section of BRIEF_SECTIONS) {
-    const rawVal = payload.brief[section.key];
+    const rawVal = syncedClarifications.brief[section.key];
     const formatted = Array.isArray(rawVal)
       ? rawVal.length > 0
         ? rawVal.map((line) => `• ${line}`).join("\n")
@@ -593,8 +619,10 @@ export async function buildClarificationWorkbook(
               })
               .join("\n")
           : req.provenanceType === "clarification_answer" && req.evidenceQuote
-            ? `[Clarification Answer] "${req.evidenceQuote}"`
-            : (req.evidenceQuote ?? "");
+            ? `[Approved Client Response] "${req.evidenceQuote}"`
+            : req.provenanceType === "human_edit" && req.evidenceQuote
+              ? `[Team-Edited Requirement] "${req.evidenceQuote}"`
+              : (req.evidenceQuote ?? "");
       const sEvidence = sanitizeSpreadsheetText(rawEvidenceDisplay);
       const sReqId = sanitizeSpreadsheetText(req.id);
       const sCategory = sanitizeSpreadsheetText(req.category);
@@ -673,7 +701,7 @@ export async function buildClarificationWorkbook(
   }
 
   const reqMap = new Map(payload.requirements.map((r) => [r.id, r]));
-  const sortedQuestions = [...payload.questions].sort(
+  const sortedQuestions = [...syncedClarifications.filteredQuestions].sort(
     (a, b) => PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority]
   );
 

@@ -94,6 +94,7 @@ export function calculateProjectReadiness(
     requirements,
     contradictions,
     questions,
+    approvedClarifications: input?.approvedClarifications,
     brief: input?.brief ?? null,
     pendingSubmittedSessionsCount: pendingClientResponsesCount,
     analysisCompleteness,
