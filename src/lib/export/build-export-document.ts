@@ -1,10 +1,17 @@
 import { formatUtcDateLabel } from "@/lib/formatters/date";
-import { sanitizeExportText } from "@/lib/export/export-privacy";
-import { calculateProjectReadiness } from "@/lib/readiness/readiness-calculator";
 import {
+  formatDistinctRequirementLine,
+  sanitizeExportText,
+} from "@/lib/export/export-privacy";
+import { inferQuestionPriority } from "@/lib/formatters/question-prioritizer";
+import { normalizeAndConsolidateDeliverables } from "@/lib/formatters/checklist-generator";
+import { calculateProjectReadiness } from "@/lib/readiness/readiness-calculator";
+import { collectSafeDisputedRequirementIds } from "@/lib/verification/conflict-requirement-match";
+import {
+  extractFunctionalClausesFromScopeText,
   isPlaceholderOrStaleLine,
-  synchronizeApprovedClarifications,
 } from "@/lib/workspace/clarification-sync";
+import { reconcileProjectState } from "@/lib/workspace/project-state-reconciler";
 import type {
   ClarificationPriority,
   Requirement,
@@ -107,6 +114,9 @@ const SEMANTIC_FILLER_TOKENS = new Set([
   "target", "confirmed", "public", "showcase", "validated", "online", "digital",
   "user", "users", "client", "citizen", "every", "across", "full", "all",
   "clear", "clean", "and", "the", "for", "with", "via", "from", "into", "over",
+  "functionality", "explicitly", "agreed", "decision", "requirement", "requirements",
+  "capability", "capabilities", "needed", "human", "engineer", "resolution",
+  "customer", "customers", "visitor", "visitors", "accounts", "account", "exclusions", "exclusion",
 ]);
 
 function normalizeSemanticToken(raw: string): string {
@@ -167,6 +177,24 @@ function extractSemanticTokens(text: string): { tokens: string[]; numbers: strin
   };
 }
 
+function stripExclusionBoilerplate(text: string): string {
+  return text
+    .replace(/\b(?:excluded|exclude|no|not|without|none|is|are|be|been|being|was|were|has|have|had|to|of|in|on|at|by|for|with|and|or|the|a|an|functionality|required|needed|verified|agreed|requirement|following|conflict|review|from|client|clarification|customer|user|users|accounts?)\b/gi, " ")
+    .replace(/[—:.\-]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function hasExclusionSemanticOverlap(candidate: string, existingList: string[]): boolean {
+  if (hasSemanticOverlap(candidate, existingList)) return true;
+  const candStripped = stripExclusionBoilerplate(candidate);
+  if (!candStripped) return false;
+  return hasSemanticOverlap(
+    candStripped,
+    existingList.map(stripExclusionBoilerplate).filter(Boolean)
+  );
+}
+
 function hasSemanticOverlap(candidate: string, existingList: string[]): boolean {
   const candNorm = normalizeDedupeKey(candidate);
   if (!candNorm) return true;
@@ -199,10 +227,30 @@ function hasSemanticOverlap(candidate: string, existingList: string[]): boolean 
     }
 
     const minSize = Math.min(candSem.tokens.length, exSem.tokens.length);
-    if (minSize > 0 && sharedTokens.length >= 2 && sharedTokens.length / minSize >= 0.4) {
+    if (
+      minSize > 0 &&
+      ((sharedTokens.length >= 2 && sharedTokens.length / minSize >= 0.68) ||
+        (candSem.tokens.length === 1 &&
+          exSem.tokens.length === 1 &&
+          sharedTokens.length === 1))
+    ) {
       return true;
     }
     if (candSem.tokens.includes("bilingual") && exSem.tokens.includes("bilingual") && sharedTokens.includes("hindi")) {
+      return true;
+    }
+  }
+
+  // Multi-topic composite phrases (e.g. "No login or online payment functionality is required.")
+  // are covered if every semantic subject token already appears across existing entries.
+  if (candSem.tokens.length >= 2) {
+    const unionExistingTokens = new Set<string>();
+    for (const existing of existingList) {
+      for (const tok of extractSemanticTokens(existing).tokens) {
+        unionExistingTokens.add(tok);
+      }
+    }
+    if (candSem.tokens.every((tok) => unionExistingTokens.has(tok))) {
       return true;
     }
   }
@@ -224,30 +272,6 @@ function mapSourceLabel(req: Requirement): ExportSourceLabel {
   }
 }
 
-function collectDisputedRequirementIds(
-  contradictions: WorkspaceContradictionItem[]
-): Set<string> {
-  const disputed = new Set<string>();
-  for (const conflict of contradictions) {
-    if (conflict.resolutionStatus !== "open") continue;
-    if (conflict.affectedSourceRequirementId) {
-      disputed.add(conflict.affectedSourceRequirementId);
-    }
-    if (conflict.affectedRequirementId) {
-      disputed.add(conflict.affectedRequirementId);
-    }
-    for (const ev of conflict.evidence) {
-      if (ev.relevantSourceRequirementId) {
-        disputed.add(ev.relevantSourceRequirementId);
-      }
-      if (ev.relevantRequirementId) {
-        disputed.add(ev.relevantRequirementId);
-      }
-    }
-  }
-  return disputed;
-}
-
 interface DisputedContextIndex {
   reqIds: Set<string>;
   keywords: Set<string>;
@@ -261,7 +285,7 @@ function buildDisputedContextIndex(
   requirements: Requirement[],
   contradictions: WorkspaceContradictionItem[]
 ): DisputedContextIndex {
-  const reqIds = collectDisputedRequirementIds(contradictions);
+  const reqIds = collectSafeDisputedRequirementIds(requirements, contradictions);
   const keywords = new Set<string>();
   const briefFields = new Set<BriefFieldKey>();
   const conflictSubjectsByReqId = new Map<string, string>();
@@ -297,10 +321,7 @@ function buildDisputedContextIndex(
       conflictSubjectsByReqId.set(conflict.affectedRequirementId, mappedTitle);
     }
 
-    const sources = [
-      conflict.title,
-      ...(conflict.evidence ?? []).map((e) => e.evidenceQuote),
-    ];
+    const sources = [conflict.title];
     for (const chunk of sources) {
       for (const word of extractSignificantWords(chunk)) {
         keywords.add(word);
@@ -310,7 +331,7 @@ function buildDisputedContextIndex(
 
   for (const req of requirements) {
     if (!reqIds.has(req.id)) continue;
-    for (const word of extractSignificantWords(`${req.title} ${req.description}`)) {
+    for (const word of extractSignificantWords(req.title)) {
       keywords.add(word);
     }
   }
@@ -337,15 +358,27 @@ function textTouchesDisputedScope(
   const textWords = new Set(extractSignificantWords(text));
 
   for (const req of disputedReqs) {
+    if (
+      req.category === "pages" &&
+      /\b(?:all\s+)?(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+pages?\b|\bcase\s+studies\b|\bour\s+team\b/i.test(
+        text
+      )
+    ) {
+      return (
+        disputedCtx.conflictSubjectsByReqId.get(req.id) ?? req.title
+      );
+    }
     const reqTitleNorm = normalizeDedupeKey(req.title);
     if (reqTitleNorm.length >= 6 && textNorm.includes(reqTitleNorm)) {
       return (
         disputedCtx.conflictSubjectsByReqId.get(req.id) ?? req.title
       );
     }
-    const reqWords = extractSignificantWords(
-      `${req.title} ${req.evidenceQuote ?? ""}`
-    );
+    const reqTitleWords = extractSignificantWords(req.title);
+    const reqWords =
+      reqTitleWords.length > 0
+        ? reqTitleWords
+        : extractSignificantWords(req.evidenceQuote ?? "");
     const overlapCount = reqWords.filter((w) => textWords.has(w)).length;
     if (overlapCount >= 2 || (reqWords.length === 1 && overlapCount === 1)) {
       return (
@@ -369,6 +402,7 @@ function classifyConstraintOrExclusionLine(line: string): ConstraintBucket {
   // Explicit exclusion phrasing always wins unless it is purely an accessibility/UI mandate
   if (
     /^(excluded|out of scope)\s*[—:-]/i.test(lower) ||
+    /^exclude\b/i.test(lower) ||
     /\b(excluded|not included|out of scope|no native\b|no mobile\b|no payment|without online)\b/i.test(
       lower
     )
@@ -869,20 +903,28 @@ export function buildExportDocument(
   const approvedClarifications = snapshot.approvedClarifications ?? [];
   const editedSet = new Set<BriefFieldKey>(snapshot.editedBriefFields);
 
-  const disputedCtx = buildDisputedContextIndex(
-    snapshot.requirements,
-    contradictions
-  );
-
-  // 1. Synchronize approved clarifications + strip obsolete placeholder lines cleanly
-  const synced = synchronizeApprovedClarifications({
+  // 1. Authoritative cross-surface reconciliation + strip stale placeholders cleanly
+  const reconciled = reconcileProjectState({
+    projectTitle,
     requirements: snapshot.requirements,
     brief: snapshot.brief,
     editedBriefFields: snapshot.editedBriefFields,
     questions: snapshot.questions,
+    contradictions,
     approvedClarifications,
-    disputedIds: disputedCtx.reqIds,
   });
+
+  const disputedCtx = buildDisputedContextIndex(
+    reconciled.requirements,
+    contradictions
+  );
+
+  const synced = {
+    brief: reconciled.brief,
+    filteredQuestions: reconciled.filteredQuestions,
+    manualConflictWarnings: reconciled.warnings,
+  };
+  const effectiveReqs = reconciled.requirements;
 
   const discrepancyWarnings: string[] = [...synced.manualConflictWarnings];
 
@@ -904,7 +946,7 @@ export function buildExportDocument(
     }
   }
 
-  for (const req of snapshot.requirements) {
+  for (const req of effectiveReqs) {
     const resolvedConflict = resolvedConflictByReqId.get(req.id);
     if (disputedCtx.reqIds.has(req.id)) {
       disputedReqRaw.push(req);
@@ -950,7 +992,7 @@ export function buildExportDocument(
     disputedBriefNotes.push(note);
   };
 
-  for (const req of snapshot.requirements) {
+  for (const req of effectiveReqs) {
     if (disputedCtx.reqIds.has(req.id)) continue;
     if (req.category === "exclusions" && req.status === "confirmed") {
       const desc = sanitizeExportText(req.description, { preserveNewlines: false });
@@ -960,23 +1002,29 @@ export function buildExportDocument(
           ? `${title}: ${desc}`
           : desc || title;
       const norm = normalizeDedupeKey(text);
-      if (text && !exclusionsSet.has(norm) && !hasSemanticOverlap(text, explicitExclusions)) {
+      if (
+        text &&
+        !exclusionsSet.has(norm) &&
+        !hasExclusionSemanticOverlap(text, explicitExclusions)
+      ) {
         exclusionsSet.add(norm);
         explicitExclusions.push(text);
       }
     } else if (req.category === "budget" && req.status === "confirmed") {
-      const text = sanitizeExportText(`${req.title}: ${req.description}`, {
-        preserveNewlines: false,
-      });
+      const text = sanitizeExportText(
+        formatDistinctRequirementLine(req.title, req.description),
+        { preserveNewlines: false }
+      );
       const norm = normalizeDedupeKey(text);
       if (!budgetSeen.has(norm) && !hasSemanticOverlap(text, budgetConstraintLines)) {
         budgetSeen.add(norm);
         budgetConstraintLines.push(text);
       }
     } else if (req.category === "constraints" && req.status === "confirmed") {
-      const text = sanitizeExportText(`${req.title}: ${req.description}`, {
-        preserveNewlines: false,
-      });
+      const text = sanitizeExportText(
+        formatDistinctRequirementLine(req.title, req.description),
+        { preserveNewlines: false }
+      );
       const bucket = classifyConstraintOrExclusionLine(text);
       const norm = normalizeDedupeKey(text);
       if (bucket === "budget") {
@@ -1039,7 +1087,10 @@ export function buildExportDocument(
     const bucket = classifyConstraintOrExclusionLine(clean);
     const norm = normalizeDedupeKey(clean);
     if (bucket === "exclusion") {
-      if (!exclusionsSet.has(norm) && !hasSemanticOverlap(clean, explicitExclusions)) {
+      if (
+        !exclusionsSet.has(norm) &&
+        !hasExclusionSemanticOverlap(clean, explicitExclusions)
+      ) {
         exclusionsSet.add(norm);
         explicitExclusions.push(clean);
       }
@@ -1093,21 +1144,46 @@ export function buildExportDocument(
   // 4. Functional Requirements — STRICTLY exclude disputed items unless team manually edited
   const functionalRequirements: string[] = [];
   const funcSeen = new Set<string>();
+  const addFunctionalUnique = (rawLine: string) => {
+    const label = sanitizeExportText(
+      rawLine.replace(/\s*All other unrelated approved requirements remain unchanged\.?/gi, ""),
+      { preserveNewlines: false }
+    );
+    if (!label || isPlaceholderText(label)) return;
+    const norm = normalizeDedupeKey(label);
+    if (
+      norm &&
+      !funcSeen.has(norm) &&
+      !exclusionsSet.has(norm) &&
+      !hasSemanticOverlap(label, [...functionalRequirements, ...explicitExclusions])
+    ) {
+      funcSeen.add(norm);
+      functionalRequirements.push(label);
+    }
+  };
   for (const req of confirmedRequirements) {
     if (
       req.category === "features" ||
-      req.category === "scope" ||
-      req.category === "pages" ||
       req.category === "project_type"
     ) {
-      const label =
-        req.description && req.description.toLowerCase() !== req.title.toLowerCase()
-          ? `${req.title}: ${req.description}`
-          : req.title;
-      const norm = normalizeDedupeKey(req.title);
-      if (!funcSeen.has(norm)) {
-        funcSeen.add(norm);
-        functionalRequirements.push(label);
+      addFunctionalUnique(
+        formatDistinctRequirementLine(req.title, req.description)
+      );
+    } else if (req.category === "scope" || req.category === "pages") {
+      for (const clause of extractFunctionalClausesFromScopeText(
+        `${req.title}. ${req.description}`
+      )) {
+        addFunctionalUnique(clause);
+      }
+      if (!/\b(?:remove|drop)\s+[^.]+\s+pages\b/i.test(`${req.title} ${req.description}`)) {
+        addFunctionalUnique(
+          formatDistinctRequirementLine(req.title, req.description)
+        );
+      } else {
+        const cleanedPageTitle = req.title
+          .replace(/\s*All other unrelated approved requirements remain unchanged\.?/gi, "")
+          .trim();
+        addFunctionalUnique(cleanedPageTitle);
       }
     }
   }
@@ -1132,15 +1208,7 @@ export function buildExportDocument(
         continue;
       }
     }
-    const norm = normalizeDedupeKey(clean);
-    if (
-      !funcSeen.has(norm) &&
-      !exclusionsSet.has(norm) &&
-      !hasSemanticOverlap(clean, [...functionalRequirements, ...explicitExclusions])
-    ) {
-      funcSeen.add(norm);
-      functionalRequirements.push(clean);
-    }
+    addFunctionalUnique(clean);
   }
 
   // 5. Timeline & Budget + Responsibilities
@@ -1166,8 +1234,12 @@ export function buildExportDocument(
   const reqById = new Map(snapshot.requirements.map((r) => [r.id, r]));
   const deliverables: ExportDeliverableEntry[] = [];
   const disputedDeliverables: ExportDeliverableEntry[] = [];
+  const consolidatedExportDelivs = normalizeAndConsolidateDeliverables(
+    snapshot.deliverables,
+    snapshot.requirements
+  );
 
-  for (const d of snapshot.deliverables) {
+  for (const d of consolidatedExportDelivs) {
     const linked = reqById.get(d.requirementId);
     if (
       d.source === "ai" &&
@@ -1241,11 +1313,40 @@ export function buildExportDocument(
   let acceptanceCriteriaConfirmed: boolean;
 
   if (acceptanceConflict && !acceptanceEdited) {
-    effectiveAcceptance = `Pending conflict resolution — acceptance criteria cannot lock while "${acceptanceConflict}" remains open.`;
-    acceptanceCriteriaConfirmed = false;
-    addDisputedNote(
-      `Acceptance criteria referencing "${acceptanceConflict}" withheld pending conflict review.`
+    const isPageConflictOnly =
+      /\bpages?\b|\bnumerical/i.test(acceptanceConflict) ||
+      (disputedReqRaw.some((r) => r.category === "pages") &&
+        !disputedReqRaw.some((r) => r.category === "acceptance_criteria"));
+    const accSentences = rawAcceptance
+      .split(/(?<=[.!?])\s+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const pageDependentPattern =
+      /\b(?:all\s+)?(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+pages?\b|\bcase\s+studies\b|\bour\s+team\b|\bpage\s+count\b/i;
+    const independentSentences = accSentences.filter(
+      (s) => !pageDependentPattern.test(s)
     );
+    const pageDependentSentences = accSentences.filter((s) =>
+      pageDependentPattern.test(s)
+    );
+
+    if (
+      isPageConflictOnly &&
+      independentSentences.length > 0 &&
+      pageDependentSentences.length > 0
+    ) {
+      effectiveAcceptance = `${independentSentences.join(" ")} [Pending resolution of "${acceptanceConflict}": "${pageDependentSentences.join(" ")}"]`;
+      acceptanceCriteriaConfirmed = false;
+      addDisputedNote(
+        `Page-count-dependent acceptance clause pending "${acceptanceConflict}": ${pageDependentSentences.join(" ")}`
+      );
+    } else {
+      effectiveAcceptance = `Pending conflict resolution — acceptance criteria cannot lock while "${acceptanceConflict}" remains open.`;
+      acceptanceCriteriaConfirmed = false;
+      addDisputedNote(
+        `Acceptance criteria referencing "${acceptanceConflict}" withheld pending conflict review.`
+      );
+    }
   } else if (acceptanceConflict && acceptanceEdited) {
     effectiveAcceptance = rawAcceptance;
     acceptanceCriteriaConfirmed = false;
@@ -1348,20 +1449,15 @@ export function buildExportDocument(
       openDecisionSeen.add(w);
     }
   }
-  for (const req of snapshot.requirements) {
+  for (const req of effectiveReqs) {
     if (
       req.status !== "confirmed" &&
       !disputedCtx.reqIds.has(req.id) &&
       !questionCoveredReqIds.has(req.id)
     ) {
-      const isHigh =
-        req.category === "timeline" ||
-        req.category === "budget" ||
-        req.category === "acceptance_criteria" ||
-        req.category === "content_ownership" ||
-        req.category === "pages";
+      const inferredPriority = inferQuestionPriority(req);
       openDecisions.push({
-        priority: isHigh ? "High" : "Medium",
+        priority: PRIORITY_DISPLAY[inferredPriority],
         decisionRequired: sanitizeExportText(req.title, {
           preserveNewlines: false,
         }),
@@ -1374,20 +1470,30 @@ export function buildExportDocument(
     }
   }
   for (const item of synced.brief.openDecisions) {
-    const clean = sanitizeExportText(item, { preserveNewlines: false });
-    if (isPlaceholderText(clean)) continue;
-    const norm = normalizeDedupeKey(clean);
-    const sigWords = extractSignificantWords(clean);
+    const cleanRaw = sanitizeExportText(item, { preserveNewlines: false });
+    if (isPlaceholderText(cleanRaw)) continue;
+    const stripped = cleanRaw.replace(/^\[(?:MISSING|UNCLEAR|DISPUTED|OPEN)\]\s*/i, "").trim();
+    if (!stripped) continue;
+    const subjectPart = stripped.split(":")[0]?.trim() ?? stripped;
+    const norm = normalizeDedupeKey(stripped);
+    const subjectNorm = normalizeDedupeKey(subjectPart);
+    const sigWords = extractSignificantWords(stripped);
     const alreadyCovered =
       openDecisionSeen.has(norm) ||
+      (subjectNorm.length > 0 && openDecisionSeen.has(subjectNorm)) ||
       (sigWords.length > 0 &&
         sigWords.filter((w) => openDecisionSeen.has(w)).length >=
           Math.min(2, sigWords.length));
     if (!alreadyCovered) {
       openDecisionSeen.add(norm);
+      if (subjectNorm) openDecisionSeen.add(subjectNorm);
+      const isHighKeyword =
+        /\b(business goal|objective|project type|page|pages|scope|feature|timeline|launch date|acceptance criteria|definition of done)\b/i.test(
+          stripped
+        );
       openDecisions.push({
-        priority: "Medium",
-        decisionRequired: clean,
+        priority: isHighKeyword ? "High" : "Medium",
+        decisionRequired: stripped,
         whyItMatters: "Open decision retained in Project Brief.",
         categoryLabel: "General Scope",
       });
@@ -1442,17 +1548,23 @@ export function buildExportDocument(
           ? "Dismissed as Compatible"
           : "Reviewed Decision";
       const val = conflict.resolutionValue ?? {};
-      const approvedOutcome =
-        typeof val.approvedText === "string" && val.approvedText.trim()
-          ? sanitizeExportText(val.approvedText, { preserveNewlines: false })
-          : conflict.resolutionAction === "accept_earlier" && evA
-            ? `Retained: "${sanitizeExportText(evA.evidenceQuote, { preserveNewlines: false })}"`
-            : conflict.resolutionAction === "accept_later" && evB
-              ? `Adopted: "${sanitizeExportText(evB.evidenceQuote, { preserveNewlines: false })}"`
-              : sanitizeExportText(
-                  conflict.impactSummary || conflict.explanation,
-                  { preserveNewlines: false }
-                );
+      const preferredText =
+        typeof val.finalRequirementText === "string" &&
+        val.finalRequirementText.trim()
+          ? val.finalRequirementText
+          : typeof val.approvedText === "string" && val.approvedText.trim()
+            ? val.approvedText
+            : "";
+      const approvedOutcome = preferredText
+        ? sanitizeExportText(preferredText, { preserveNewlines: false })
+        : conflict.resolutionAction === "accept_earlier" && evA
+          ? `Retained: "${sanitizeExportText(evA.evidenceQuote, { preserveNewlines: false })}"`
+          : conflict.resolutionAction === "accept_later" && evB
+            ? `Adopted: "${sanitizeExportText(evB.evidenceQuote, { preserveNewlines: false })}"`
+            : sanitizeExportText(
+                conflict.impactSummary || conflict.explanation,
+                { preserveNewlines: false }
+              );
 
       reviewedConflictDecisions.push({
         subject: sanitizeExportText(conflict.title, { preserveNewlines: false }),
@@ -1471,7 +1583,7 @@ export function buildExportDocument(
   const readiness = calculateProjectReadiness({
     projectTitle,
     originalRequest: snapshot.originalRequest,
-    requirements: snapshot.requirements,
+    requirements: effectiveReqs,
     contradictions,
     brief: synced.brief,
     questions: synced.filteredQuestions,

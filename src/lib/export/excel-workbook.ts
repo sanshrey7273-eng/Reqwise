@@ -1,7 +1,13 @@
 import "server-only";
 
 import ExcelJS from "exceljs";
-import { calculateProjectReadiness } from "@/lib/readiness/readiness-calculator";
+import { buildExportDocument } from "@/lib/export/build-export-document";
+import {
+  buildFallbackQuestion,
+  inferQuestionPriority,
+} from "@/lib/formatters/question-prioritizer";
+import { normalizeAndConsolidateDeliverables } from "@/lib/formatters/checklist-generator";
+import { reconcileProjectState } from "@/lib/workspace/project-state-reconciler";
 import { synchronizeApprovedClarifications } from "@/lib/workspace/clarification-sync";
 import type { ExcelExportPayload } from "@/lib/validation/export-schema";
 import type { ClarificationPriority } from "@/types/analysis";
@@ -252,7 +258,22 @@ export async function buildClarificationWorkbook(
   workbook.modified = new Date();
   workbook.properties.date1904 = false;
 
-  // Open directly onto Sheet 4 — Client Clarifications (0-indexed activeTab = 3)
+  const exportDate = formatShortDate(payload.exportedAtIso);
+  const safeTitle = sanitizeSpreadsheetText(payload.projectTitle);
+  const contradictions = payload.contradictions ?? [];
+  const reconciledExcel = reconcileProjectState({
+    projectTitle: payload.projectTitle,
+    requirements: payload.requirements,
+    brief: payload.brief,
+    editedBriefFields: payload.editedBriefFields,
+    questions: payload.questions,
+    contradictions,
+    approvedClarifications: payload.approvedClarifications,
+  });
+  const hasOpenQuestions = reconciledExcel.filteredQuestions.length > 0;
+
+  // Open onto Sheet 4 (Client Clarifications, index 3) when open questions exist,
+  // otherwise land on Sheet 2 (Project Overview, index 1) instead of an empty Q&A sheet.
   workbook.views = [
     {
       x: 0,
@@ -260,13 +281,10 @@ export async function buildClarificationWorkbook(
       width: 14000,
       height: 9000,
       firstSheet: 0,
-      activeTab: 3,
+      activeTab: hasOpenQuestions ? 3 : 1,
       visibility: "visible",
     },
   ];
-
-  const exportDate = formatShortDate(payload.exportedAtIso);
-  const safeTitle = sanitizeSpreadsheetText(payload.projectTitle);
 
   // =========================================================================
   // SHEET 1 — Instructions
@@ -408,44 +426,37 @@ export async function buildClarificationWorkbook(
   styleTableHeaderRow(wsOverview, 2, 2);
 
   const editedSet = new Set(payload.editedBriefFields);
-  const contradictions = payload.contradictions ?? [];
   const openContradictions = contradictions.filter(
     (c) => c.resolutionStatus === "open"
   );
-  const openConflictReqIds = new Set<string>();
-  for (const conflict of openContradictions) {
-    if (conflict.affectedSourceRequirementId) {
-      openConflictReqIds.add(conflict.affectedSourceRequirementId);
-    }
-    for (const ev of conflict.evidence) {
-      if (ev.relevantSourceRequirementId) {
-        openConflictReqIds.add(ev.relevantSourceRequirementId);
-      }
-    }
-  }
+  const openConflictReqIds = reconciledExcel.disputedIds;
 
-  const syncedClarifications = synchronizeApprovedClarifications({
+  const syncedClarifications = {
+    brief: reconciledExcel.brief,
+    filteredQuestions: reconciledExcel.filteredQuestions,
+    manualConflictWarnings: reconciledExcel.warnings,
+  };
+  void synchronizeApprovedClarifications;
+
+  const exportDoc = buildExportDocument({
+    projectTitle: payload.projectTitle,
+    projectSummary: payload.projectSummary,
+    originalRequest: payload.originalRequest,
     requirements: payload.requirements,
     brief: payload.brief,
     editedBriefFields: payload.editedBriefFields,
+    deliverables: payload.deliverables,
     questions: payload.questions,
-    approvedClarifications: payload.approvedClarifications,
-    disputedIds: openConflictReqIds,
-  });
-
-  const readiness = calculateProjectReadiness({
-    projectTitle: payload.projectTitle,
-    originalRequest: payload.originalRequest,
-    requirements: payload.requirements,
-    contradictions: contradictions,
-    brief: syncedClarifications.brief,
-    questions: syncedClarifications.filteredQuestions,
+    contradictions,
     approvedClarifications: payload.approvedClarifications,
     conflictDetectionStatus: payload.conflictDetectionStatus,
     analysisWarnings: payload.analysisWarnings,
     pendingSubmittedSessionsCount: payload.pendingSubmittedSessionsCount,
     isThreadStale: payload.isThreadStale,
+    exportedAtIso: payload.exportedAtIso,
   });
+
+  const readiness = exportDoc.readiness;
 
   const overviewEntries: Array<[string, string]> = [
     ["Project Name", safeTitle],
@@ -495,8 +506,25 @@ export async function buildClarificationWorkbook(
     overviewEntries.push(["Conflict Review Status", summaryLines.join("\n")]);
   }
 
+  const alignedConstraints = [
+    ...exportDoc.technicalConstraints,
+    ...exportDoc.operationalConstraints,
+    ...exportDoc.explicitExclusions,
+  ];
+  const overviewBriefOverrides: Partial<Record<BriefFieldKey, string | string[]>> = {
+    projectOverview: exportDoc.projectOverview,
+    objective: exportDoc.projectObjective,
+    functionalRequirements: exportDoc.functionalRequirements,
+    designRequirements: exportDoc.designAndTechnicalRequirements,
+    timeline: exportDoc.timelineAndBudget.timeline,
+    contentOwnership: exportDoc.contentOwnershipSummary,
+    constraintsAndExclusions: alignedConstraints,
+    acceptanceCriteria: exportDoc.acceptanceCriteria,
+  };
+
   for (const section of BRIEF_SECTIONS) {
-    const rawVal = syncedClarifications.brief[section.key];
+    const rawVal =
+      overviewBriefOverrides[section.key] ?? syncedClarifications.brief[section.key];
     const formatted = Array.isArray(rawVal)
       ? rawVal.length > 0
         ? rawVal.map((line) => `• ${line}`).join("\n")
@@ -700,16 +728,17 @@ export async function buildClarificationWorkbook(
     wsClarifications.getCell(2, c).protection = { locked: true };
   }
 
-  const reqMap = new Map(payload.requirements.map((r) => [r.id, r]));
+  const reqMap = new Map(reconciledExcel.requirements.map((r) => [r.id, r]));
   const sortedQuestions = [...syncedClarifications.filteredQuestions].sort(
     (a, b) => PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority]
   );
 
   const coveredReqIds = new Set(sortedQuestions.map((q) => q.requirementId));
-  const extraUnresolved = payload.requirements.filter(
+  const extraUnresolved = reconciledExcel.requirements.filter(
     (r) =>
       (r.status === "unclear" || r.status === "missing") &&
-      !coveredReqIds.has(r.id)
+      !coveredReqIds.has(r.id) &&
+      !openConflictReqIds.has(r.id)
   );
 
   interface ClarifRow {
@@ -749,9 +778,10 @@ export async function buildClarificationWorkbook(
   });
 
   extraUnresolved.forEach((req, idx) => {
+    const fallback = buildFallbackQuestion(req, reconciledExcel.requirements);
     clarifRows.push({
-      priority: "MEDIUM",
-      question: `Could you clarify what you need for "${req.title}"?`,
+      priority: inferQuestionPriority(req),
+      question: fallback.question,
       questionId: `unmapped-${idx + 1}`,
       requirementId: req.id,
       requirementStatus: req.status === "unclear" ? "Unclear" : "Missing",
@@ -910,8 +940,13 @@ export async function buildClarificationWorkbook(
     wsDeliverables.getCell(2, c).protection = { locked: true };
   }
 
+  const sheet5Deliverables = normalizeAndConsolidateDeliverables(
+    payload.deliverables,
+    reconciledExcel.requirements
+  );
+
   let delivLastRow = 3;
-  if (payload.deliverables.length === 0) {
+  if (sheet5Deliverables.length === 0) {
     const row = wsDeliverables.getRow(3);
     row.values = [
       "No confirmed development tasks yet — clarify open client requirements first.",
@@ -929,7 +964,7 @@ export async function buildClarificationWorkbook(
     }
     row.height = 30;
   } else {
-    payload.deliverables.forEach((item, idx) => {
+    sheet5Deliverables.forEach((item, idx) => {
       const rowNum = idx + 3;
       delivLastRow = rowNum;
       const row = wsDeliverables.getRow(rowNum);

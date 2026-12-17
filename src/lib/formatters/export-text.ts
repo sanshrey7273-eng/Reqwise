@@ -1,5 +1,6 @@
 import { calculateProjectReadiness } from "@/lib/readiness/readiness-calculator";
-import { synchronizeApprovedClarifications } from "@/lib/workspace/clarification-sync";
+import { isPlaceholderOrStaleLine } from "@/lib/workspace/clarification-sync";
+import { reconcileProjectState } from "@/lib/workspace/project-state-reconciler";
 import type { AnalysisResult, ProjectBrief } from "@/types/analysis";
 import type {
   ApprovedClarificationContext,
@@ -39,7 +40,12 @@ export function formatBriefForCopy(
     const value = brief[key];
     lines.push(`${label}${editedTag}:`);
     if (Array.isArray(value)) {
-      const items = value.length > 0 ? value : ["To be confirmed"];
+      const items =
+        value.length > 0
+          ? value
+          : key === "openDecisions"
+            ? ["None"]
+            : ["To be confirmed"];
       for (const item of items) {
         lines.push(`- ${item}`);
       }
@@ -147,30 +153,27 @@ export function formatCompleteAnalysisForCopy(params: {
     approvedClarifications = [],
     pendingSubmittedSessionsCount = 0,
   } = params;
-  const { confirmed, unclear, missing } = result.summaryCounts;
   const openConflicts = (result.contradictions ?? []).filter(
     (c) => c.resolutionStatus === "open"
   );
-  const disputedIds = new Set<string>();
-  for (const c of openConflicts) {
-    if (c.affectedSourceRequirementId) disputedIds.add(c.affectedSourceRequirementId);
-    if (c.affectedRequirementId) disputedIds.add(c.affectedRequirementId);
-  }
-  const synced = synchronizeApprovedClarifications({
+  const reconciled = reconcileProjectState({
+    projectTitle: result.projectTitle,
     requirements: result.requirements,
     brief,
     editedBriefFields,
     questions,
+    contradictions: result.contradictions ?? [],
     approvedClarifications,
-    disputedIds,
   });
+  const { confirmed, unclear, missing } = reconciled.effectiveCounts;
+  const disputed = reconciled.effectiveCounts.disputed;
   const readiness = calculateProjectReadiness({
     projectTitle: result.projectTitle,
     originalRequest: result.originalRequest,
-    requirements: result.requirements,
+    requirements: reconciled.requirements,
     contradictions: result.contradictions ?? [],
-    brief: synced.brief,
-    questions: synced.filteredQuestions,
+    brief: reconciled.brief,
+    questions: reconciled.filteredQuestions,
     messages: result.messages,
     approvedClarifications,
     conflictDetectionStatus: result.conflictDetectionStatus,
@@ -178,10 +181,23 @@ export function formatCompleteAnalysisForCopy(params: {
     pendingSubmittedSessionsCount,
   });
 
+  const effectiveCopyEditedFields = editedBriefFields.filter((key) => {
+    if (key === "functionalRequirements") {
+      const prevRaw = brief.functionalRequirements;
+      const hadPlaceholderPrev =
+        prevRaw.length === 0 ||
+        prevRaw.every((item) => isPlaceholderOrStaleLine(item));
+      if (hadPlaceholderPrev && reconciled.brief.functionalRequirements.length > 0) {
+        return false;
+      }
+    }
+    return true;
+  });
+
   const parts: string[] = [
     `REQWISE REQUIREMENT ANALYSIS — ${result.projectTitle}`,
     "========================================",
-    `Summary: ${confirmed} Confirmed | ${unclear} Unclear | ${missing} Missing | ${openConflicts.length} Open Conflicts`,
+    `Summary: ${confirmed} Confirmed | ${unclear} Unclear | ${missing} Missing | ${disputed} Disputed | ${openConflicts.length} Open Conflicts`,
     "",
     "PROJECT READINESS:",
     `Score: ${readiness.score} / 100 (${readiness.status})`,
@@ -215,11 +231,15 @@ export function formatCompleteAnalysisForCopy(params: {
     "ORIGINAL CLIENT REQUEST (UNTOUCHED):",
     result.originalRequest,
     "",
-    formatBriefForCopy(result.projectTitle, synced.brief, editedBriefFields),
+    formatBriefForCopy(
+      result.projectTitle,
+      reconciled.brief,
+      effectiveCopyEditedFields
+    ),
     "",
     formatChecklistForCopy(result.projectTitle, deliverables),
     "",
-    formatQuestionsForCopy(result.projectTitle, synced.filteredQuestions),
+    formatQuestionsForCopy(result.projectTitle, reconciled.filteredQuestions),
   ];
 
   if (result.contradictions && result.contradictions.length > 0) {
