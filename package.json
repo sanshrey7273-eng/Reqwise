@@ -13,6 +13,8 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@expo-google-fonts/noto-sans": "^0.4.2",
+    "@expo-google-fonts/noto-sans-devanagari": "^0.4.2",
     "@google/genai": "^3.9.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
@@ -22,6 +24,7 @@
     "lucide-react": "^1.90.0",
     "motion": "^12.43.0",
     "next": "16.5.1",
+    "pdfkit": "^0.21.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "^0.0.1",
@@ -32,10 +35,12 @@
     "@playwright/test": "^1.66.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^24.19.5",
+    "@types/pdfkit": "^0.17.7",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
+    "pdfjs-dist": "^6.5.438",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vitest": "^5.1.2"
