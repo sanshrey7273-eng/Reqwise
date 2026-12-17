@@ -13,6 +13,7 @@ const PRIORITY_RANK: Record<ClarificationPriority, number> = {
 
 const HIGH_CATEGORIES = new Set<Requirement["category"]>([
   "scope",
+  "project_type",
   "pages",
   "features",
   "timeline",
@@ -44,10 +45,45 @@ export function inferQuestionPriority(
   return "LOW";
 }
 
-function buildFallbackQuestion(req: Requirement): {
+function isEcommerceContext(reqs: Requirement[]): boolean {
+  return reqs.some((r) =>
+    /\b(storefront|online store|shop|catalog(ue)?|cart|checkout|stripe|razorpay|sku|merch|e[\s-]?commerce|roastery)\b/i.test(
+      `${r.title} ${r.description} ${r.evidenceQuote ?? ""}`
+    )
+  );
+}
+
+function isUsabilityFocusedRequirement(req: Pick<Requirement, "title" | "description" | "evidenceQuote">): boolean {
+  const combined = `${req.title} ${req.description} ${req.evidenceQuote ?? ""}`;
+  return (
+    /\b(?:usability|user[-\s]?friendly|easy\s+to\s+use|intuitive|navigation|friction|clicks?|onboarding|accessible|accessibility|keyboard)\b/i.test(
+      combined
+    ) &&
+    !/\b(?:modern|clean|professional|minimalist|sleek|colour|color|font|typography|palette|branding|imagery)\b/i.test(
+      combined
+    )
+  );
+}
+
+function isVisualDesignAestheticReq(req: Requirement): boolean {
+  return req.category === "design" && !isUsabilityFocusedRequirement(req);
+}
+
+export function buildFallbackQuestion(
+  req: Requirement,
+  allReqs: Requirement[] = []
+): {
   question: string;
   reason: string;
 } {
+  if (isUsabilityFocusedRequirement(req)) {
+    return {
+      question:
+        "What specific user experience outcomes or navigation goals matter most (for example, mobile responsiveness, accessibility standards, or maximum steps to reach key actions)?",
+      reason:
+        "Turns subjective usability goals into testable navigation, responsiveness, and accessibility criteria.",
+    };
+  }
   if (req.id.startsWith("missing-product-variations")) {
     return {
       question:
@@ -120,7 +156,21 @@ function buildFallbackQuestion(req: Requirement): {
     };
   }
 
+  if (req.id.startsWith("missing-objective")) {
+    return {
+      question:
+        "What is the primary business goal of this project (for example, generating qualified enquiries or presenting services)?",
+      reason:
+        "Clarifies the core business outcome so layout, messaging, and calls to action align.",
+    };
+  }
   switch (req.category) {
+    case "objective":
+      return {
+        question:
+          "What is the main business goal or measurable outcome you want this project to achieve?",
+        reason: "Aligns deliverables and design priorities around concrete business goals.",
+      };
     case "pages":
       return {
         question:
@@ -136,10 +186,12 @@ function buildFallbackQuestion(req: Requirement): {
       };
     case "content_ownership":
       return {
-        question:
-          "Who will provide the written copy, photos, product details, and branding assets?",
-        reason:
-          "Prevents launch delays waiting on text, photography, or product data.",
+        question: isEcommerceContext(allReqs)
+          ? "Who will provide the written copy, photos, product details, and branding assets?"
+          : "Who will provide the written copy, logo, brand assets, and imagery?",
+        reason: isEcommerceContext(allReqs)
+          ? "Prevents launch delays waiting on text, photography, or product data."
+          : "Prevents launch delays waiting on copy, branding, and photography.",
       };
     case "responsibilities":
       return {
@@ -160,10 +212,80 @@ function buildFallbackQuestion(req: Requirement): {
           : "Do you have existing brand guidelines or visual examples you like?",
         reason: "Aligns look and feel before design and UI work begins.",
       };
+    case "budget":
+      return {
+        question:
+          "What target budget range or commercial tier should guide scope and third-party tool choices?",
+        reason:
+          "Aligns feature architecture and integrations with available budget.",
+      };
+    case "features":
+      return {
+        question: req.evidenceQuote
+          ? `How should "${req.evidenceQuote}" work in practice (key user actions, rules, or edge cases)?`
+          : `What core functionality and expected behavior should "${req.title}" support?`,
+        reason: "Clarifies functional behavior before engineering implementation.",
+      };
+    case "scope":
+    case "project_type":
+      return {
+        question: req.evidenceQuote
+          ? `What exact deliverables or capabilities should be included under "${req.evidenceQuote}" for the initial release?`
+          : `What is included in scope — and explicitly out of scope — for "${req.title}" in the initial launch?`,
+        reason: "Prevents scope creep and aligns initial release boundaries.",
+      };
+    case "constraints": {
+      const combined = `${req.title} ${req.description} ${req.evidenceQuote ?? ""}`;
+      if (
+        /\b(usability|user[-\s]?friendly|easy\s+to\s+use|intuitive|navigation|friction|clicks?|onboarding)\b/i.test(
+          combined
+        )
+      ) {
+        return {
+          question:
+            "What specific user experience outcomes or navigation goals matter most (for example, mobile responsiveness, accessibility standards, or maximum steps to reach key actions)?",
+          reason:
+            "Turns subjective usability goals into testable UX and navigation criteria.",
+        };
+      }
+      if (
+        /\b(fast|speed|performance|load\s*time|latency|core\s+web\s+vitals)\b/i.test(
+          combined
+        )
+      ) {
+        return {
+          question:
+            "What target page-load speed, Lighthouse benchmark, or performance threshold should the build meet?",
+          reason:
+            "Establishes measurable performance targets before architecture and optimization.",
+        };
+      }
+      if (
+        /\b(security|privacy|gdpr|hipaa|compliance|encryption|audit|access\s+control)\b/i.test(
+          combined
+        )
+      ) {
+        return {
+          question:
+            "Which security, privacy, or compliance requirements (for example, encryption, access controls, or regional regulations) must be enforced?",
+          reason:
+            "Defines non-negotiable security and compliance safeguards upfront.",
+        };
+      }
+      return {
+        question: req.evidenceQuote
+          ? `What measurable requirement or technical boundary should satisfy "${req.evidenceQuote}"?`
+          : `What concrete technical, browser, or operational constraints should apply to ${req.title.toLowerCase()}?`,
+        reason:
+          "Converts broad constraints into verifiable technical specifications.",
+      };
+    }
     default:
       return {
-        question: `Could you clarify what you expect for "${req.title}"?`,
-        reason: "Resolves scope ambiguity before implementation starts.",
+        question: req.evidenceQuote
+          ? `Could you confirm the exact scope or boundary intended by "${req.evidenceQuote}"?`
+          : `What specific outcome or boundary should apply to ${req.title.toLowerCase()}?`,
+        reason: "Resolves scope ambiguity cleanly before implementation starts.",
       };
   }
 }
@@ -186,8 +308,9 @@ function effectivePriority(
 ): ClarificationPriority {
   const inferred = inferQuestionPriority(req);
   if (!modelPriority) return inferred;
-  // Never allow high-impact scope/timeline/acceptance/pages blockers to drop to LOW
-  if (inferred === "HIGH" && modelPriority === "LOW") return "HIGH";
+  // Never allow high-impact readiness blockers (critical categories) to drop below HIGH
+  if (inferred === "HIGH") return "HIGH";
+  if (inferred === "MEDIUM" && modelPriority === "LOW") return "MEDIUM";
   return modelPriority;
 }
 
@@ -264,13 +387,50 @@ export function prioritizeClarificationQuestions(
   const questions: ClarificationQuestion[] = [];
   const seenSignatures = new Set<string>();
   const usedIds = new Set<string>();
+  let visualDesignQuestionIdx: number | null = null;
+  const visualQualifiersSeen: string[] = [];
+
+  const recordVisualQualifier = (req: Requirement) => {
+    const q = (req.evidenceQuote ?? req.title ?? "").trim().replace(/^["']|["']$/g, "");
+    if (q && !visualQualifiersSeen.some((v) => v.toLowerCase() === q.toLowerCase())) {
+      visualQualifiersSeen.push(q);
+    }
+  };
 
   for (const raw of rawQuestions) {
     const targetReq = unresolvedById.get(raw.requirementId);
     if (!targetReq) continue;
 
-    const cleanQuestion = raw.question.trim();
+    let cleanQuestion = raw.question.trim();
     if (!cleanQuestion) continue;
+
+    // Never ask a usability requirement for brand colours or visual references
+    if (
+      isUsabilityFocusedRequirement(targetReq) &&
+      /\b(?:brand\s+colou?rs?|example\s+sites?|visual\s+(?:references|style|guidelines?)|layout\s+references)\b/i.test(
+        cleanQuestion
+      )
+    ) {
+      cleanQuestion = buildFallbackQuestion(targetReq, requirements).question;
+    }
+
+    // Consolidate overlapping subjective visual design reference questions into one clear question
+    if (
+      isVisualDesignAestheticReq(targetReq) &&
+      /\b(?:example\s+sites?|brand\s+colou?rs?|layout\s+references?|visual\s+(?:style|references?|guidelines?|direction)|design\s+(?:style|references?|preferences?)|look\s+and\s+feel)\b/i.test(
+        cleanQuestion
+      )
+    ) {
+      recordVisualQualifier(targetReq);
+      if (visualDesignQuestionIdx !== null) {
+        const existing = questions[visualDesignQuestionIdx]!;
+        if (visualQualifiersSeen.length > 1) {
+          existing.question =
+            `What visual style, brand colours, typography, or example websites reflect the "${visualQualifiersSeen.slice(0, 3).join(" / ")}" look you want?`;
+        }
+        continue;
+      }
+    }
 
     const expanded = expandCompoundQuestion(cleanQuestion);
     for (let idx = 0; idx < expanded.length; idx += 1) {
@@ -280,6 +440,7 @@ export function prioritizeClarificationQuestions(
 
       if (sig) seenSignatures.add(sig);
 
+      const newIdx = questions.length;
       questions.push({
         id: allocateUniqueQuestionId(
           expanded.length === 1 && raw.id
@@ -292,8 +453,20 @@ export function prioritizeClarificationQuestions(
         question: piece.question,
         priority: effectivePriority(piece.priority ?? raw.priority, targetReq),
         reason:
-          raw.reason.trim() || "Clarifies an unresolved project requirement.",
+          isUsabilityFocusedRequirement(targetReq)
+            ? buildFallbackQuestion(targetReq, requirements).reason
+            : raw.reason.trim() || "Clarifies an unresolved project requirement.",
       });
+      if (
+        isVisualDesignAestheticReq(targetReq) &&
+        visualDesignQuestionIdx === null &&
+        /\b(?:example\s+sites?|brand\s+colou?rs?|layout\s+references?|visual\s+(?:style|references?|guidelines?|direction)|design\s+(?:style|references?|preferences?)|look\s+and\s+feel)\b/i.test(
+          piece.question
+        )
+      ) {
+        visualDesignQuestionIdx = newIdx;
+        recordVisualQualifier(targetReq);
+      }
     }
   }
 
@@ -302,7 +475,17 @@ export function prioritizeClarificationQuestions(
     const reqText = `${req.title} ${req.description}`.toLowerCase();
     const existingForReq = questions.filter((q) => q.requirementId === req.id);
     if (existingForReq.length === 0) {
-      const fallback = buildFallbackQuestion(req);
+      if (isVisualDesignAestheticReq(req) && visualDesignQuestionIdx !== null) {
+        recordVisualQualifier(req);
+        const existing = questions[visualDesignQuestionIdx]!;
+        if (visualQualifiersSeen.length > 1) {
+          existing.question =
+            `What visual style, brand colours, typography, or example websites reflect the "${visualQualifiersSeen.slice(0, 3).join(" / ")}" look you want?`;
+        }
+        continue;
+      }
+
+      const fallback = buildFallbackQuestion(req, requirements);
       const expandedFallback = expandCompoundQuestion(fallback.question);
       for (const piece of expandedFallback) {
         const sig = normalizeQuestionSignature(piece.question);
@@ -310,6 +493,7 @@ export function prioritizeClarificationQuestions(
 
         if (sig) seenSignatures.add(sig);
 
+        const newIdx = questions.length;
         questions.push({
           id: allocateUniqueQuestionId(undefined, usedIds, questions.length + 1),
           requirementId: req.id,
@@ -317,6 +501,10 @@ export function prioritizeClarificationQuestions(
           priority: piece.priority ?? inferQuestionPriority(req),
           reason: fallback.reason,
         });
+        if (isVisualDesignAestheticReq(req) && visualDesignQuestionIdx === null) {
+          visualDesignQuestionIdx = newIdx;
+          recordVisualQualifier(req);
+        }
       }
     } else if (
       /\btax\b/.test(reqText) &&

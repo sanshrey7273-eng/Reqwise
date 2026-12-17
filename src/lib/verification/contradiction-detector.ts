@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { matchEvidenceQuote } from "@/lib/verification/evidence-matcher";
+import { isRequirementCompatibleWithConflict } from "@/lib/verification/conflict-requirement-match";
 import {
   extractBudgetClaims,
   extractClauseContext,
@@ -129,12 +130,23 @@ function buildSeverityReason(
 function findMatchingRequirementId(
   category: ContradictionCategory,
   subtype: ContradictionSubtype,
+  conflictTitle: string,
   requirements: Requirement[],
   earlier: PositionedClaim,
   later: PositionedClaim
 ): string | null {
-  // 1. Direct offset or quote match in requirements
+  const matchCtx = {
+    category,
+    subtype,
+    title: conflictTitle,
+    evidenceQuotes: [earlier.quote, later.quote],
+  };
+
+  // 1. Direct offset or quote match strictly within semantically compatible requirements
   for (const req of requirements) {
+    if (!isRequirementCompatibleWithConflict(req, matchCtx)) {
+      continue;
+    }
     if (
       earlier.relevantSourceRequirementId &&
       req.id === earlier.relevantSourceRequirementId
@@ -178,7 +190,7 @@ function findMatchingRequirementId(
     }
   }
 
-  // 2. Category / subtype fallback match
+  // 2. Category / subtype fallback match strictly within compatible requirements
   const catKeywords: Record<ContradictionSubtype, string[]> = {
     deadline: ["launch", "deadline", "timeline", "date", "deliver"],
     budget: ["budget", "cost", "price", "inr", "usd"],
@@ -193,6 +205,7 @@ function findMatchingRequirementId(
   };
   const keys = catKeywords[subtype] ?? [];
   for (const req of requirements) {
+    if (!isRequirementCompatibleWithConflict(req, matchCtx)) continue;
     const text = `${req.title} ${req.description} ${req.category}`.toLowerCase();
     if (keys.some((k) => text.includes(k))) {
       return req.id;
@@ -201,13 +214,50 @@ function findMatchingRequirementId(
 
   const byCat = requirements.find(
     (r) =>
-      (category === "timeline" && r.category === "timeline") ||
-      (category === "budget" && r.category === "budget") ||
-      (category === "content_ownership" &&
-        (r.category === "content_ownership" || r.category === "responsibilities")) ||
-      (category === "technical_requirements" && r.category === "constraints")
+      isRequirementCompatibleWithConflict(r, matchCtx) &&
+      ((category === "timeline" && r.category === "timeline") ||
+        (category === "budget" && r.category === "budget") ||
+        (category === "content_ownership" &&
+          (r.category === "content_ownership" || r.category === "responsibilities")) ||
+        (category === "technical_requirements" && r.category === "constraints"))
   );
   return byCat?.id ?? null;
+}
+
+function truncateAtWordBoundary(text: string, maxLen: number): string {
+  const clean = text.trim().replace(/\s+/g, " ");
+  if (!clean) return "";
+  if (clean.length <= maxLen) return clean;
+  const slice = clean.slice(0, maxLen);
+  const lastSpace = slice.lastIndexOf(" ");
+  return (lastSpace >= Math.floor(maxLen * 0.5) ? slice.slice(0, lastSpace) : slice).replace(
+    /[,;:\-\s]+$/,
+    ""
+  );
+}
+
+function buildClarificationSourceLabel(req: Requirement): string {
+  const categoryTopicMap: Partial<Record<Requirement["category"], string>> = {
+    timeline: "Timeline Milestones",
+    pages: "Pages & Scope",
+    exclusions: "Scope Exclusions",
+    features: "Features",
+    acceptance_criteria: "Acceptance Criteria",
+    design: "Design Preferences",
+    responsibilities: "Responsibilities",
+    content_ownership: "Content Ownership",
+    budget: "Budget",
+    objective: "Business Objective",
+  };
+  const fallbackTopic = categoryTopicMap[req.category];
+  const cleanTitle = req.title.trim().replace(/\s+/g, " ");
+  if (cleanTitle.length <= 40) {
+    return `Approved Client Clarification (${cleanTitle})`;
+  }
+  if (fallbackTopic) {
+    return `Approved Client Clarification (${fallbackTopic})`;
+  }
+  return `Approved Client Clarification (${truncateAtWordBoundary(cleanTitle, 40)})`;
 }
 
 function buildEvidencePair(
@@ -240,7 +290,7 @@ function buildEvidencePair(
       relevantSourceRequirementId:
         earlier.relevantSourceRequirementId ?? affectedReqId,
       sourceSequence: earlier.sourceSequence,
-      sourceLabel: earlier.sourceLabel.trim().slice(0, 80) || "Source",
+      sourceLabel: truncateAtWordBoundary(earlier.sourceLabel, 110) || "Source",
       evidenceQuote: quoteA,
       evidenceStart: earlier.sourceType === "client_message" ? earlier.start : null,
       evidenceEnd: endA,
@@ -254,7 +304,7 @@ function buildEvidencePair(
       relevantSourceRequirementId:
         later.relevantSourceRequirementId ?? affectedReqId,
       sourceSequence: later.sourceSequence,
-      sourceLabel: later.sourceLabel.trim().slice(0, 80) || "Source",
+      sourceLabel: truncateAtWordBoundary(later.sourceLabel, 110) || "Source",
       evidenceQuote: quoteB,
       evidenceStart: later.sourceType === "client_message" ? later.start : null,
       evidenceEnd: endB,
@@ -350,7 +400,8 @@ function quotesSignificantlyOverlap(a: string, b: string): boolean {
 function computeSemanticSubjectSignature(
   subtype: ContradictionSubtype,
   quoteA: string,
-  quoteB: string
+  quoteB: string,
+  topicHint?: string
 ): string | null {
   const sliceA: ClauseSlice = { text: quoteA, start: 0, end: quoteA.length };
   const sliceB: ClauseSlice = { text: quoteB, start: 0, end: quoteB.length };
@@ -417,10 +468,29 @@ function computeSemanticSubjectSignature(
   if (subtype === "inclusion_exclusion" || subtype === "feature") {
     const fA = extractFeaturePolarityClaims(sliceA);
     const fB = extractFeaturePolarityClaims(sliceB);
-    for (const ca of fA) {
-      if (fB.some((cb) => cb.topic === ca.topic)) {
-        return `feature|${ca.topic}`;
+    const sharedTopics = fA
+      .filter((ca) => fB.some((cb) => cb.topic === ca.topic))
+      .map((ca) => ca.topic);
+    if (topicHint) {
+      const hintLower = topicHint.toLowerCase();
+      for (const topic of sharedTopics) {
+        if (
+          hintLower.includes(`feature-${topic}`) ||
+          (topic === "accounts" &&
+            /\b(?:login|account|auth|sign[\s-]?in)\b/i.test(hintLower)) ||
+          (topic === "payments" &&
+            /\b(?:payment|stripe|paypal|checkout|razorpay)\b/i.test(hintLower)) ||
+          hintLower.includes(topic)
+        ) {
+          return `feature|${topic}`;
+        }
       }
+    }
+    if (sharedTopics.length === 1) {
+      return `feature|${sharedTopics[0]}`;
+    }
+    if (sharedTopics.length > 1) {
+      return `feature|${sharedTopics.sort().join("+")}`;
     }
   }
 
@@ -601,8 +671,8 @@ export function detectRequirementContradictions(
         pA.evidenceQuote,
         pB.evidenceQuote
       );
-      if (incomingSig && prevSig && incomingSig === prevSig) {
-        return true;
+      if (incomingSig && prevSig) {
+        return incomingSig === prevSig;
       }
       const samePairForward =
         (pA.messageId ?? pA.answerId) === (earlier.messageId ?? earlier.answerId) &&
@@ -657,15 +727,22 @@ export function detectRequirementContradictions(
       UUID_REGEX.test(req.sourceAnswerId)
     ) {
       const syntheticBody = req.evidenceQuote.trim();
-      allClauses.push({
-        sourceType: "clarification_answer",
-        messageId: null,
-        answerId: req.sourceAnswerId,
-        sourceSequence: null,
-        sourceLabel: `Clarification Answer (${req.title})`,
-        relevantSourceRequirementId: req.id,
-        slice: { text: syntheticBody, start: 0, end: syntheticBody.length },
-      });
+      const splitParts = splitClausesWithOffsets(syntheticBody);
+      const clausesToAdd =
+        splitParts.length > 0
+          ? splitParts
+          : [{ text: syntheticBody, start: 0, end: syntheticBody.length }];
+      for (const slice of clausesToAdd) {
+        allClauses.push({
+          sourceType: "clarification_answer",
+          messageId: null,
+          answerId: req.sourceAnswerId,
+          sourceSequence: null,
+          sourceLabel: buildClarificationSourceLabel(req),
+          relevantSourceRequirementId: req.id,
+          slice,
+        });
+      }
     }
   }
 
@@ -718,7 +795,8 @@ export function detectRequirementContradictions(
     const incomingSig = computeSemanticSubjectSignature(
       params.subtype,
       earlier.quote,
-      later.quote
+      later.quote,
+      `${params.topicKey} ${params.title}`
     );
 
     // Cross-category semantic deduplication: merge rules and AI phrasing of the same
@@ -734,10 +812,11 @@ export function detectRequirementContradictions(
       const existingSig = computeSemanticSubjectSignature(
         f.subtype,
         fA.evidenceQuote,
-        fB.evidenceQuote
+        fB.evidenceQuote,
+        `${f.dedupeKey} ${f.title}`
       );
-      if (incomingSig && existingSig && incomingSig === existingSig) {
-        return true;
+      if (incomingSig && existingSig) {
+        return incomingSig === existingSig;
       }
 
       const forwardMatch =
@@ -788,10 +867,20 @@ export function detectRequirementContradictions(
     const affectedSourceReqId = findMatchingRequirementId(
       params.category,
       params.subtype,
+      params.title,
       requirements,
       earlier,
       later
     );
+
+    const safeEarlier: PositionedClaim = {
+      ...earlier,
+      relevantSourceRequirementId: affectedSourceReqId,
+    };
+    const safeLater: PositionedClaim = {
+      ...later,
+      relevantSourceRequirementId: affectedSourceReqId,
+    };
 
     findings.push({
       id: dedupeKey,
@@ -812,7 +901,7 @@ export function detectRequirementContradictions(
       resolutionValue: null,
       resolvedAt: null,
       linkedQuestionId: null,
-      evidence: buildEvidencePair(earlier, later, affectedSourceReqId),
+      evidence: buildEvidencePair(safeEarlier, safeLater, affectedSourceReqId),
     });
   };
 
@@ -864,9 +953,11 @@ export function detectRequirementContradictions(
       if (areDifferentContextPairs(a.claim, b.claim)) continue;
       if (a.claim.hasYear !== b.claim.hasYear) continue;
       if (
-        a.claim.milestoneScope !== "general" &&
-        b.claim.milestoneScope !== "general" &&
-        a.claim.milestoneScope !== b.claim.milestoneScope
+        a.claim.milestoneScope !== b.claim.milestoneScope &&
+        !(
+          a.claim.milestoneScope === "general" &&
+          b.claim.milestoneScope === "general"
+        )
       ) {
         continue;
       }
@@ -1323,9 +1414,8 @@ export function detectRequirementContradictions(
         const cb = dB[0]!;
         if (
           ca.isoDate === cb.isoDate ||
-          (ca.milestoneScope !== "general" &&
-            cb.milestoneScope !== "general" &&
-            ca.milestoneScope !== cb.milestoneScope)
+          (ca.milestoneScope !== cb.milestoneScope &&
+            !(ca.milestoneScope === "general" && cb.milestoneScope === "general"))
         ) {
           rejectedAiCandidates += 1;
           continue;

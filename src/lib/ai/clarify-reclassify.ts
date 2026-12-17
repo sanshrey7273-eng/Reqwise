@@ -143,16 +143,32 @@ const ARRAY_BRIEF_FIELDS = new Set<BriefFieldKey>([
 
 const BRIEF_FIELD_SEMANTIC_HINTS: Record<BriefFieldKey, string[]> = {
   projectOverview: ["overview", "project", "platform", "website", "app", "store", "portal", "system"],
-  objective: ["goal", "objective", "purpose", "outcome", "target", "sell", "book"],
-  confirmedScope: ["scope", "include", "support", "feature", "region", "country", "module", "page", "pages"],
-  functionalRequirements: ["feature", "function", "workflow", "login", "cart", "checkout", "payment", "shipping", "search", "account", "inventory", "api", "integration"],
-  designRequirements: ["design", "style", "ui", "ux", "brand", "color", "font", "theme", "sleek", "modern", "minimal", "mobile", "responsive", "look"],
-  constraintsAndExclusions: ["exclude", "without", "budget", "limit", "constraint", "cost", "max", "no ", "compliant", "policy", "refund", "tax"],
+  objective: ["goal", "objective", "purpose", "outcome", "target", "sell", "book", "generate", "enquir", "inquir", "leads", "credibility", "brand", "showcase", "services"],
+  confirmedScope: ["scope", "include", "support", "feature", "region", "country", "module", "page", "pages", "home", "about", "contact", "services", "section"],
+  functionalRequirements: ["feature", "function", "workflow", "login", "cart", "checkout", "payment", "shipping", "search", "account", "inventory", "api", "integration", "form", "enquiry", "inquiry", "email", "notification"],
+  designRequirements: ["design", "style", "ui", "ux", "brand", "color", "colour", "font", "theme", "sleek", "modern", "minimal", "mobile", "responsive", "look", "layout", "clean", "typography", "tone"],
+  constraintsAndExclusions: ["exclude", "excluded", "exclusion", "without", "budget", "limit", "constraint", "cost", "max", "no ", "not needed", "not required", "none", "never", "compliant", "policy", "refund", "tax"],
   timeline: ["timeline", "launch", "deadline", "date", "week", "month", "year", "day", "schedule", "quarter", "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"],
-  responsibilities: ["responsible", "responsibility", "owner", "team", "vendor", "developer", "client", "manage", "host", "hosting", "maintain"],
-  contentOwnership: ["content", "copy", "text", "image", "photo", "asset", "logo", "media", "data", "product", "provide", "supply"],
-  acceptanceCriteria: ["accept", "acceptance", "criteria", "done", "signoff", "sign-off", "verify", "test", "approve", "launch"],
+  responsibilities: ["responsible", "responsibility", "owner", "team", "vendor", "developer", "client", "manage", "host", "hosting", "maintain", "maintenance", "domain", "ssl", "deploy", "deployment"],
+  contentOwnership: ["content", "copy", "text", "image", "photo", "photography", "branding", "asset", "assets", "logo", "media", "data", "product", "provide", "supply", "written"],
+  acceptanceCriteria: ["accept", "acceptance", "criteria", "done", "signoff", "sign-off", "verify", "test", "approve", "approved", "approval", "launch", "load", "second", "seconds", "device", "devices", "desktop", "tablet", "mobile", "responsive", "browser", "navigation", "link", "links", "click", "clicks", "work", "working", "functional", "deliver", "delivery", "managing", "director", "quality", "sla", "usable", "usability"],
   openDecisions: ["open", "decision", "pending", "discuss", "tbd", "confirm", "clarify"],
+};
+
+const TARGET_CATEGORY_TO_BRIEF_FIELDS: Partial<Record<Requirement["category"], BriefFieldKey[]>> = {
+  project_type: ["projectOverview", "confirmedScope"],
+  objective: ["objective", "confirmedScope"],
+  scope: ["confirmedScope", "functionalRequirements"],
+  pages: ["confirmedScope", "projectOverview"],
+  features: ["functionalRequirements", "confirmedScope"],
+  design: ["designRequirements"],
+  constraints: ["constraintsAndExclusions", "acceptanceCriteria", "confirmedScope"],
+  exclusions: ["constraintsAndExclusions"],
+  timeline: ["timeline"],
+  budget: ["constraintsAndExclusions"],
+  responsibilities: ["responsibilities"],
+  content_ownership: ["contentOwnership"],
+  acceptance_criteria: ["acceptanceCriteria"],
 };
 
 const STOPWORDS = new Set([
@@ -252,10 +268,18 @@ function hasSemanticAlignmentForRequirement(
 function hasSemanticAlignmentForBriefField(
   fieldKey: BriefFieldKey,
   qa: ReclassifyQuestionAnswerInput,
-  verbatimQuote: string
+  verbatimQuote: string,
+  targetRequirementCategory?: Requirement["category"]
 ): boolean {
   const quoteTokens = extractContentTokens(verbatimQuote);
   if (quoteTokens.length === 0) return false;
+
+  if (
+    targetRequirementCategory &&
+    TARGET_CATEGORY_TO_BRIEF_FIELDS[targetRequirementCategory]?.includes(fieldKey)
+  ) {
+    return true;
+  }
 
   const hints = BRIEF_FIELD_SEMANTIC_HINTS[fieldKey] ?? [];
   const lowerCombined = `${qa.questionText} ${qa.answerText ?? ""} ${verbatimQuote}`.toLowerCase();
@@ -263,12 +287,20 @@ function hasSemanticAlignmentForBriefField(
     return true;
   }
 
-  // Also allow digits/dates for timeline/budget-like answers or general scope arrays
-  if (fieldKey === "timeline" && /\b\d{1,4}\b/.test(verbatimQuote)) {
+  // Also allow digits/dates for timeline/budget-like answers or measurable acceptance criteria
+  if (
+    (fieldKey === "timeline" || fieldKey === "acceptanceCriteria") &&
+    /\b\d{1,4}\b/.test(verbatimQuote)
+  ) {
     return true;
   }
 
-  return fieldKey === "confirmedScope" || fieldKey === "functionalRequirements" || fieldKey === "openDecisions";
+  return (
+    fieldKey === "confirmedScope" ||
+    fieldKey === "functionalRequirements" ||
+    fieldKey === "objective" ||
+    fieldKey === "openDecisions"
+  );
 }
 
 export const CLARIFICATION_RECLASSIFY_SYSTEM_INSTRUCTION = `You are Reqwise's Senior Requirements Reclassification Engine.
@@ -292,7 +324,10 @@ ANALYTICAL RULES:
 7. For briefFieldProposals:
    - Use proposedItems (array of strings) ONLY for array fields: confirmedScope, functionalRequirements, designRequirements, constraintsAndExclusions, openDecisions (and set proposedText to null).
    - Use proposedText (string) ONLY for string fields: projectOverview, objective, timeline, responsibilities, contentOwnership, acceptanceCriteria (and set proposedItems to null).
-8. Keep explanations concise and evidence-backed.`;
+8. COMPLETE DETAIL RETENTION:
+   - Preserve exact client-supplied numeric durations, comparison bounds, schedules, support windows, and performance/usability conditions verbatim in proposedDescription and proposedText (for example: "five days reserved for final testing and approval", "after a 30-day post-launch support period", "within 3 seconds on a standard broadband connection", "within two clicks"). Never summarize away testing periods, support durations, or measurable thresholds, and never alter inclusive bounds like "within 3 seconds" to "under 3 seconds".
+   - Consolidate overlapping visual style deliverables (such as modern/clean/professional aesthetics) into one cohesive visual design deliverable, while keeping accessibility, navigation, and functional deliverables (such as a contact enquiry form) cleanly distinct.
+9. Keep explanations concise and evidence-backed.`;
 
 export function buildReclassifyUserPrompt(context: ReclassifyProjectContext): string {
   const reqSummary = context.requirements.map((r) => ({
@@ -545,9 +580,19 @@ export async function runClarificationProposalPipeline(
       continue;
     }
 
-    if (!hasSemanticAlignmentForBriefField(bp.briefFieldKey, qa, exactQuote)) {
+    const linkedTargetCategory = qa.targetSourceRequirementId
+      ? reqMap.get(qa.targetSourceRequirementId)?.category
+      : undefined;
+    if (
+      !hasSemanticAlignmentForBriefField(
+        bp.briefFieldKey,
+        qa,
+        exactQuote,
+        linkedTargetCategory
+      )
+    ) {
       warnings.push(
-        `Rejected unaligned brief field proposal for "${bp.briefFieldKey}".`
+        `Skipped brief field update for "${bp.briefFieldKey}" because the cited answer excerpt could not be aligned with that section.`
       );
       continue;
     }

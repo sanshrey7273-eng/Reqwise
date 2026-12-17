@@ -39,9 +39,9 @@ export const VAGUE_TERM_RULES: VagueTermRule[] = [
   {
     term: "user-friendly",
     pattern: /\buser[\s-]?friendly\b/i,
-    category: "design",
+    category: "constraints",
     reason:
-      '"User-friendly" lacks testable usability or accessibility acceptance criteria.',
+      '"User-friendly" refers to usability, navigation clarity, and accessibility expectations rather than visual styling alone, and lacks testable acceptance criteria.',
   },
   {
     term: "fast",

@@ -143,7 +143,7 @@ export const ResolveContradictionApiRequestSchema = z
       "manual_clarified",
       "dismiss_false_positive",
     ]),
-    customRequirementText: z.string().trim().max(300).optional(),
+    customRequirementText: z.string().trim().max(1000).optional(),
     resolutionExplanation: z.string().trim().max(1200).optional(),
   })
   .strict()

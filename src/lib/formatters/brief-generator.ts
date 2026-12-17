@@ -1,6 +1,18 @@
+import {
+  buildCurrentProjectOverview,
+  sanitizeInternalExtractionArtifacts,
+} from "@/lib/workspace/project-state-reconciler";
 import type { ProjectBrief, Requirement, SummaryCounts } from "@/types/analysis";
 
 const TO_BE_CONFIRMED = "To be confirmed";
+
+function isTautologicalLine(title: string, desc: string): boolean {
+  const norm = (s: string) =>
+    s.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+  const t = norm(title);
+  const d = norm(desc);
+  return !d || d === t || d === `a ${t}` || d === `an ${t}`;
+}
 
 function joinConfirmedDescriptions(
   reqs: Requirement[],
@@ -10,7 +22,15 @@ function joinConfirmedDescriptions(
     (r) => r.status === "confirmed" && categories.includes(r.category)
   );
   if (matched.length === 0) return TO_BE_CONFIRMED;
-  return matched.map((r) => `${r.title}: ${r.description}`).join(" ");
+  return matched
+    .map((r) => {
+      const cleanDesc = sanitizeInternalExtractionArtifacts(r.description);
+      const cleanTitle = sanitizeInternalExtractionArtifacts(r.title);
+      return isTautologicalLine(cleanTitle, cleanDesc)
+        ? cleanTitle
+        : `${cleanTitle}: ${cleanDesc}`;
+    })
+    .join(" ");
 }
 
 function collectConfirmedLines(
@@ -21,24 +41,65 @@ function collectConfirmedLines(
     (r) => r.status === "confirmed" && categories.includes(r.category)
   );
   if (matched.length === 0) return [TO_BE_CONFIRMED];
-  return matched.map((r) =>
-    r.category === "exclusions"
-      ? `Excluded — ${r.title}`
-      : `${r.title}: ${r.description}`
+  return matched.map((r) => {
+    const cleanTitle = sanitizeInternalExtractionArtifacts(r.title);
+    const cleanDesc = sanitizeInternalExtractionArtifacts(r.description);
+    if (r.category === "exclusions") {
+      return /^exclud/i.test(cleanTitle) ? cleanTitle : `Excluded — ${cleanTitle}`;
+    }
+    return isTautologicalLine(cleanTitle, cleanDesc)
+      ? cleanTitle
+      : `${cleanTitle}: ${cleanDesc}`;
+  });
+}
+
+function isUsabilityFocusedText(text: string): boolean {
+  return (
+    /\b(?:user[\s-]?friendly|usability|intuitive|accessible|accessibility|navigation|two\s+clicks?|keyboard)\b/i.test(
+      text
+    ) &&
+    !/\b(?:modern|clean|professional|minimalist|colour|color|font|typography|layout|whitespace|palette|branding|imagery)\b/i.test(
+      text
+    )
   );
 }
 
 function buildDesignRequirementLines(reqs: Requirement[]): string[] {
   const lines: string[] = [];
+  const seen = new Set<string>();
+  const pushUnique = (line: string) => {
+    const norm = line
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (!norm || seen.has(norm)) return;
+    seen.add(norm);
+    lines.push(line);
+  };
+
   for (const r of reqs) {
     if (r.category !== "design") continue;
     if (r.status === "confirmed") {
-      lines.push(`${r.title}: ${r.description}`);
+      const cleanTitle = sanitizeInternalExtractionArtifacts(r.title);
+      const cleanDesc = sanitizeInternalExtractionArtifacts(r.description);
+      pushUnique(
+        isTautologicalLine(cleanTitle, cleanDesc)
+          ? cleanTitle
+          : `${cleanTitle}: ${cleanDesc}`
+      );
     } else if (r.status === "unclear") {
       const pref = (r.evidenceQuote ?? r.title).trim();
-      lines.push(
-        `The client prefers "${pref}". Specific design references and visual guidelines are to be confirmed.`
-      );
+      const combined = `${r.title} ${r.description} ${r.evidenceQuote ?? ""}`;
+      if (isUsabilityFocusedText(combined)) {
+        pushUnique(
+          `The client prefers "${pref}". Concrete navigation flows, responsiveness, and accessibility expectations are to be confirmed.`
+        );
+      } else {
+        pushUnique(
+          `The client prefers "${pref}". Specific design references and visual guidelines are to be confirmed.`
+        );
+      }
     }
   }
   return lines.length > 0 ? lines : [TO_BE_CONFIRMED];
@@ -76,9 +137,15 @@ function buildConstraintLines(reqs: Requirement[]): string[] {
       continue;
     }
     if (r.status === "confirmed") {
+      const cleanedTitle = r.title
+        .trim()
+        .replace(/^exclud(?:ed\s*[—:-]\s*|e\s+)/i, "");
+      const formattedExclusionTitle = cleanedTitle
+        ? cleanedTitle.charAt(0).toUpperCase() + cleanedTitle.slice(1)
+        : r.title;
       lines.push(
         r.category === "exclusions"
-          ? `Excluded — ${r.title}`
+          ? `Excluded — ${formattedExclusionTitle}`
           : `${r.title}: ${r.description}`
       );
     } else if (r.status === "unclear") {
@@ -139,18 +206,14 @@ export function generateProjectBrief(
   const openReqs = requirements.filter(
     (r) => r.status === "unclear" || r.status === "missing"
   );
+  void confirmedReqs;
 
-  const projectOverview =
-    confirmedReqs.length > 0
-      ? `${projectTitle} — Confirmed items: ${confirmedReqs
-          .map((r) => r.title)
-          .join("; ")}. Unresolved decisions: ${openReqs.length}.`
-      : `${projectTitle} — ${TO_BE_CONFIRMED} (${openReqs.length} unresolved items require client input).`;
+  const projectOverview = buildCurrentProjectOverview({
+    projectTitle,
+    requirements,
+  });
 
-  const objective = joinConfirmedDescriptions(requirements, [
-    "objective",
-    "project_type",
-  ]);
+  const objective = joinConfirmedDescriptions(requirements, ["objective"]);
 
   const confirmedScope = collectConfirmedLines(requirements, [
     "project_type",

@@ -2,6 +2,12 @@ import {
   buildVerifiedProjectSummary,
   computeSummaryCounts,
 } from "@/lib/formatters/brief-generator";
+import { normalizeAndConsolidateDeliverables } from "@/lib/formatters/checklist-generator";
+import {
+  extractFunctionalClausesFromScopeText,
+  reconcilePageCountInAcceptanceText,
+  syncResolvedPageCountAcrossAcceptance,
+} from "@/lib/workspace/clarification-sync";
 import {
   extractBudgetClaims,
   extractDeadlineClaims,
@@ -12,6 +18,8 @@ import {
   extractPlatformClaims,
   extractTechStackClaims,
 } from "@/lib/verification/contradiction-normalizers";
+import { isRequirementCompatibleWithConflict } from "@/lib/verification/conflict-requirement-match";
+import { buildCurrentProjectOverview } from "@/lib/workspace/project-state-reconciler";
 import type {
   ClarificationPriority,
   ProjectBrief,
@@ -90,7 +98,7 @@ const BRIEF_LABELS: Record<BriefFieldKey, string> = {
 };
 
 function isExclusionStatement(text: string): boolean {
-  return /\b(?:do\s+not\s+(?:include|use|add|have|require)|don't\s+(?:include|use)|should\s+not\s+have|must\s+not\s+(?:be\s+used|include|use|have)|without\s+(?:creating\s+an\s+account|online\s+payments?|login|accounts?|payments?)|no\s+online\s+payments?|exclude|omit|prohibit)\b/i.test(
+  return /\b(?:do\s+not\s+(?:include|use|add|have|require)|don't\s+(?:include|use)|should\s+not\s+(?:be\s+included|have|require)|must\s+not\s+(?:be\s+used|include|use|have)|without\s+(?:creating\s+an\s+account|online\s+payments?|login|accounts?|payments?)|(?:^|\b)(?:no|neither)\s+[a-z0-9\s,&/-]{2,60}?\b(?:required|needed|included|wanted|login|accounts?|payments?|checkout|stripe|blog|reviews?|cart)|not\s+(?:required|needed|included|wanted|supported)|out\s+of\s+scope|exclude|excluded|omit|prohibit)\b/i.test(
     text
   );
 }
@@ -106,31 +114,149 @@ function normalizeText(value: string): string {
   return value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 }
 
+function extractRemovedScopeTokens(proposedText: string): string[] {
+  const removed: string[] = [];
+  const matches = proposedText.matchAll(
+    /\b(?:remove|drop|exclude|without)\s+([a-z0-9\s,&/-]{3,60}?)(?:\s+pages?\b|[.;]|$)/gi
+  );
+  for (const m of matches) {
+    const parts = (m[1] ?? "")
+      .split(/\band\b|,/i)
+      .map((s) => normalizeText(s))
+      .filter((s) => s.length >= 4 && !/^(?:unrelated|approved|other|remaining)$/.test(s));
+    removed.push(...parts);
+  }
+  return removed;
+}
+
+function buildConciseResolutionHeadline(
+  fullText: string,
+  fallbackTitle: string,
+  maxLen = 110
+): string {
+  const cleaned = fullText
+    .replace(/\s*All other unrelated approved requirements remain unchanged\.?/gi, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!cleaned) return fallbackTitle;
+  const firstSentence = cleaned.split(/(?<=[.!?])\s+/)[0] ?? cleaned;
+  if (firstSentence.length <= maxLen) return firstSentence.replace(/[.]+$/, "");
+  const slice = firstSentence.slice(0, maxLen);
+  const lastSpace = slice.lastIndexOf(" ");
+  return (lastSpace > 40 ? slice.slice(0, lastSpace) : slice).replace(/[,;:\s]+$/, "");
+}
+
+function buildConciseDeliverableTitle(
+  fullText: string,
+  conflict: WorkspaceContradictionItem,
+  maxLen = 180
+): string {
+  const firstTwo = fullText
+    .replace(/\s*All other unrelated approved requirements remain unchanged\.?/gi, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!firstTwo) return conflict.title;
+  if (firstTwo.length <= maxLen) return firstTwo;
+  const slice = firstTwo.slice(0, maxLen);
+  const lastSpace = slice.lastIndexOf(" ");
+  return (lastSpace > 60 ? slice.slice(0, lastSpace) : slice).replace(/[,;:\s]+$/, "");
+}
+
+const NUMBER_WORDS_TO_DIGITS: Record<string, string> = {
+  one: "1",
+  two: "2",
+  three: "3",
+  four: "4",
+  five: "5",
+  six: "6",
+  seven: "7",
+  eight: "8",
+  nine: "9",
+  ten: "10",
+};
+
+function extractPageCountTokens(text: string): string[] {
+  const nums: string[] = [];
+  for (const m of text.matchAll(
+    /\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten)[\s-]+pages?\b|\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten)-page\b/gi
+  )) {
+    const raw = (m[1] ?? m[2] ?? "").toLowerCase();
+    nums.push(NUMBER_WORDS_TO_DIGITS[raw] ?? raw);
+  }
+  return Array.from(new Set(nums));
+}
+
 function textMatchesConflictTopic(
   text: string,
   conflict: WorkspaceContradictionItem,
-  otherQuotes: string[]
+  otherQuotes: string[],
+  extraRemovedPhrases: string[] = []
 ): boolean {
   const lower = normalizeText(text);
+  for (const phrase of extraRemovedPhrases) {
+    if (phrase.length >= 4 && lower.includes(phrase)) {
+      return true;
+    }
+  }
   for (const q of otherQuotes) {
     const nq = normalizeText(q);
-    if (nq.length >= 6 && (lower.includes(nq) || nq.includes(lower))) {
+    if (
+      nq.length >= 6 &&
+      nq.length <= 160 &&
+      (lower.includes(nq) || nq.includes(lower))
+    ) {
       return true;
     }
   }
   switch (conflict.subtype) {
     case "deadline":
-      return /\b(?:launch|deadline|december|dec|202\d|timeline|deliver)\b/i.test(text);
+      return /\b(?:launch|deadline|december|dec|january|jan|february|feb|202\d|timeline|deliver(?:y|ed)?\s+date|go[\s-]live)\b/i.test(
+        text
+      ) && !/\b(?:design\s+draft|wireframes?|logo|copy|post[\s-]?launch\s+support)\b/i.test(text);
     case "budget":
       return /\b(?:budget|inr|rs|₹|lakh|usd|\$)\b/i.test(text);
     case "inclusion_exclusion":
-      return /\b(?:payment|stripe|paypal|checkout|blog)\b/i.test(text);
-    case "feature":
-      return /\b(?:login|account|payment|stripe|blog|cart|review|search)\b/i.test(text);
-    case "numerical_constraint":
+    case "feature": {
+      const titleLower = conflict.title.toLowerCase();
+      const loginRegex =
+        /\b(?:login|sign[\s-]?in|customer\s+account|user\s+account|accounts?|authentication)\b/i;
+      const paymentRegex =
+        /\b(?:payment|payments|stripe|paypal|checkout|razorpay)\b/i;
+      const titleHasLogin = loginRegex.test(titleLower);
+      const titleHasPayment = paymentRegex.test(titleLower);
+      if (titleHasLogin && !titleHasPayment) {
+        return loginRegex.test(text);
+      }
+      if (titleHasPayment && !titleHasLogin) {
+        return paymentRegex.test(text);
+      }
+      const conflictLower = `${conflict.title} ${otherQuotes.join(" ")}`.toLowerCase();
+      if (loginRegex.test(conflictLower) && loginRegex.test(text)) {
+        return true;
+      }
+      if (paymentRegex.test(conflictLower) && paymentRegex.test(text)) {
+        return true;
+      }
+      return /\b(?:blog|cart|review|search)\b/i.test(text);
+    }
+    case "numerical_constraint": {
+      const conflictLower = `${conflict.title} ${otherQuotes.join(" ")}`.toLowerCase();
+      if (/\bpage|pages\b/i.test(conflictLower)) {
+        return (
+          /\b(?:pages|website\s+pages|case\s+studies|our\s+team)\b/i.test(text) &&
+          !/\b(?:enquiry\s+form|contact\s+form)\b/i.test(text)
+        );
+      }
+      if (/\bscreen|screens\b/i.test(conflictLower)) {
+        return /\bscreens?\b/i.test(text);
+      }
+      if (/\bproduct|products\b/i.test(conflictLower)) {
+        return /\bproducts?\b/i.test(text);
+      }
       return /\b(?:page|pages|screen|screens|product|products|user|users)\b/i.test(
         text
       );
+    }
     case "platform":
       return /\b(?:android|ios|iphone|web\s+app|platform)\b/i.test(text);
     case "design":
@@ -388,6 +514,49 @@ export function doesResolutionContradictClarification(
   return null;
 }
 
+function mergeTimelineMilestonesPreservingOthers(
+  existingTimeline: string,
+  resolvedLaunchSentence: string
+): string {
+  const cleanResolved = resolvedLaunchSentence.trim().replace(/[.]+$/, "");
+  if (!existingTimeline || /^to be confirmed/i.test(existingTimeline.trim())) {
+    return `${cleanResolved}.`;
+  }
+  const sentences = existingTimeline
+    .split(/(?<=[.!?])\s+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const resolvedIsLaunch =
+    /\b(?:launch|go[\s-]live|website\s+(?:must\s+be\s+|be\s+)?live|site\s+(?:must\s+be\s+|be\s+)?live|live\s+by|website\s+launch|full\s+website|release)\b/i.test(
+      cleanResolved
+    );
+  if (!resolvedIsLaunch) {
+    return cleanResolved;
+  }
+  const preservedNonLaunch = sentences.filter((s) => {
+    const isOtherMilestone =
+      /\b(?:logo|copy|website\s+copy|written\s+copy|marketing\s+team|brand\s+guidelines|service\s+descriptions|employee\s+photographs|design\s+draft|wireframes?|mockups?|final\s+testing|five\s+days\s+reserved|uat|testing\s+before|post[\s-]?launch|support)\b/i.test(
+        s
+      );
+    if (isOtherMilestone) return true;
+    const isSupersededLaunch =
+      /\b(?:launch|go[\s-]live|website\s+(?:must\s+be\s+|be\s+)?live|site\s+(?:must\s+be\s+|be\s+)?live|live\s+by|deliver\s+full|website\s+launch)\b/i.test(
+        s
+      );
+    return !isSupersededLaunch;
+  });
+  const alreadyHasResolved = preservedNonLaunch.some(
+    (s) => normalizeText(s) === normalizeText(cleanResolved)
+  );
+  const combined = alreadyHasResolved
+    ? preservedNonLaunch
+    : [...preservedNonLaunch, `${cleanResolved}.`];
+  return combined
+    .map((s) => (/[.!?]$/.test(s) ? s : `${s}.`))
+    .join(" ")
+    .slice(0, 580);
+}
+
 /**
  * Computes a full deterministic Before/After preview and complete synchronized
  * workspace/DB transition for any human conflict resolution decision without mutating inputs.
@@ -423,15 +592,13 @@ export function buildConflictResolutionPreview(options: {
 
   const existingMatchingReqs = session.originalResult.requirements.filter(
     (r) =>
-      r.id === conflict.affectedSourceRequirementId ||
-      conflict.evidence.some((e) => e.relevantSourceRequirementId === r.id) ||
-      (r.evidenceQuote &&
-        [quoteA, quoteB].some(
-          (q) =>
-            q &&
-            (q.toLowerCase().includes(r.evidenceQuote!.toLowerCase()) ||
-              r.evidenceQuote!.toLowerCase().includes(q.toLowerCase()))
-        ))
+      isRequirementCompatibleWithConflict(r, conflict) &&
+      (r.id === conflict.affectedSourceRequirementId ||
+        conflict.evidence.some((e) => e.relevantSourceRequirementId === r.id) ||
+        textMatchesConflictTopic(`${r.title} ${r.description}`, conflict, [
+          quoteA,
+          quoteB,
+        ]))
   );
 
   const existingRequirementsSummary =
@@ -520,15 +687,16 @@ export function buildConflictResolutionPreview(options: {
           : `Human resolution entered by engineer: "${proposedFinalText}".`);
 
   const proposedIsExclusion = isExclusionStatement(proposedFinalText);
-  const resolvedCategory = mapSubtypeToRequirementCategory(
-    conflict,
-    proposedIsExclusion
-  );
+  const matchedExistingCategory = existingMatchingReqs[0]?.category;
+  const resolvedCategory =
+    conflict.subtype === "numerical_constraint" &&
+    matchedExistingCategory === "pages"
+      ? "pages"
+      : mapSubtypeToRequirementCategory(conflict, proposedIsExclusion);
 
-  // 1. Update requirements atomically without inventing client quotes for human resolutions
+  // 1. Update requirements atomically without overwriting unrelated category requirements
   const resolvedReqId =
     existingMatchingReqs[0]?.id ??
-    conflict.affectedSourceRequirementId ??
     `resolved-${conflict.dedupeKey.slice(0, 32)}`;
 
   const nextRequirements = [...session.originalResult.requirements];
@@ -551,15 +719,35 @@ export function buildConflictResolutionPreview(options: {
   const filteredReqs = nextRequirements.filter((r) => !opposingIds.has(r.id));
   const targetIdx = filteredReqs.findIndex((r) => r.id === resolvedReqId);
 
+  const extraRemovedPhrases = extractRemovedScopeTokens(proposedFinalText);
+  const resolvedHeadline = buildConciseResolutionHeadline(
+    proposedFinalText,
+    conflict.title
+  );
+
   const resolvedTitle = isHumanProvided
-    ? proposedFinalText.slice(0, 120)
+    ? resolvedHeadline
     : proposedIsExclusion
-      ? `Exclude ${conflict.title.replace(/^Conflicting\s+/i, "")}`.slice(0, 120)
+      ? /^exclud/i.test(existingMatchingReqs[0]?.title ?? "")
+        ? existingMatchingReqs[0]!.title
+        : `Exclude ${conflict.title
+            .replace(/^Conflicting\s+/i, "")
+            .replace(/\s+scope$/i, "")
+            .replace(/^[A-Z]/, (ch) => ch.toLowerCase())}`.slice(0, 140)
       : conflict.subtype === "deadline"
-        ? `Target delivery: ${proposedFinalText}`.slice(0, 120)
+        ? `Target delivery: ${resolvedHeadline}`.slice(0, 140)
         : conflict.subtype === "budget"
-          ? `Approved budget: ${proposedFinalText}`.slice(0, 120)
-          : proposedFinalText.slice(0, 120);
+          ? `Approved budget: ${resolvedHeadline}`.slice(0, 140)
+          : resolvedHeadline;
+
+  const isCompoundMultiTopicExclusion =
+    proposedIsExclusion &&
+    !isHumanProvided &&
+    /\b(?:login|accounts?|authentication)\b/i.test(proposedFinalText) &&
+    /\b(?:payment|stripe|paypal|checkout)\b/i.test(proposedFinalText);
+  const atomicExclusionText = isCompoundMultiTopicExclusion
+    ? resolvedTitle
+    : proposedFinalText;
 
   const canAttachClientMsgEvidence =
     !isHumanProvided &&
@@ -574,27 +762,40 @@ export function buildConflictResolutionPreview(options: {
       Boolean(matchedClarification?.answerId) &&
       /^[0-9a-f-]{36}$/i.test(matchedClarification!.answerId));
 
+  const timelineMergedText =
+    conflict.subtype === "deadline" && !isHumanProvided
+      ? mergeTimelineMilestonesPreservingOthers(
+          session.briefState.draft.timeline,
+          proposedFinalText
+        )
+      : proposedFinalText;
+
   const resolvedRequirement: Requirement = {
     id: resolvedReqId,
     category: resolvedCategory,
     title: resolvedTitle,
-    description: usesVerifiedClientAnswer
-      ? `Agreed requirement from approved client clarification: "${proposedFinalText}".`
-      : isHumanProvided
-        ? `${proposedFinalText} (Human engineer resolution)`
-        : `Agreed requirement following conflict review: "${proposedFinalText}".`,
+    description:
+      conflict.subtype === "deadline" && timelineMergedText !== proposedFinalText
+        ? timelineMergedText
+        : isCompoundMultiTopicExclusion
+          ? `${atomicExclusionText} (verified from client clarification).`
+          : usesVerifiedClientAnswer
+            ? `Agreed requirement from approved client clarification: ${proposedFinalText}`
+            : isHumanProvided
+              ? `${proposedFinalText} (Human engineer resolution)`
+              : `Agreed requirement following conflict review: ${proposedFinalText}`,
     status: "confirmed",
     evidenceQuote: isHumanProvided
-      ? proposedFinalText.slice(0, 600)
+      ? proposedFinalText.slice(0, 1000)
       : usesVerifiedClientAnswer
-        ? proposedFinalText.slice(0, 600)
-        : chosenEvidence?.evidenceQuote ?? proposedFinalText.slice(0, 600),
+        ? proposedFinalText.slice(0, 1000)
+        : chosenEvidence?.evidenceQuote ?? proposedFinalText.slice(0, 1000),
     evidenceStart: canAttachClientMsgEvidence
       ? chosenEvidence!.evidenceStart
       : null,
     evidenceEnd: canAttachClientMsgEvidence ? chosenEvidence!.evidenceEnd : null,
     verificationStatus: "verified",
-    explanation: cleanExplanation.slice(0, 500),
+    explanation: cleanExplanation.slice(0, 600),
     provenanceType: isHumanProvided
       ? "human_edit"
       : canAttachAnswerEvidence || usesVerifiedClientAnswer
@@ -647,12 +848,18 @@ export function buildConflictResolutionPreview(options: {
 
   if (conflict.subtype === "deadline") {
     nextBrief.timeline = isHumanProvided
-      ? `${proposedFinalText} (Human resolution)`
-      : proposedFinalText.slice(0, 300);
+      ? `${mergeTimelineMilestonesPreservingOthers(
+          prevBrief.timeline,
+          proposedFinalText
+        ).slice(0, 520)} (Human resolution)`
+      : mergeTimelineMilestonesPreservingOthers(
+          prevBrief.timeline,
+          proposedFinalText
+        );
   } else if (conflict.subtype === "ownership") {
     nextBrief.contentOwnership = isHumanProvided
-      ? `${proposedFinalText} (Human resolution)`
-      : proposedFinalText.slice(0, 400);
+      ? `${proposedFinalText.slice(0, 550)} (Human resolution)`
+      : proposedFinalText.slice(0, 550);
     if (!editedSet.has("responsibilities")) {
       nextBrief.responsibilities = nextBrief.contentOwnership;
     }
@@ -663,7 +870,13 @@ export function buildConflictResolutionPreview(options: {
     proposedIsExclusion
   ) {
     const cleanedConstraints = nextBrief.constraintsAndExclusions.filter(
-      (item) => !textMatchesConflictTopic(item, conflict, rejectedQuotes)
+      (item) =>
+        !textMatchesConflictTopic(
+          item,
+          conflict,
+          rejectedQuotes,
+          extraRemovedPhrases
+        )
     );
     const labelPrefix =
       proposedIsExclusion && isHumanProvided
@@ -671,7 +884,12 @@ export function buildConflictResolutionPreview(options: {
         : isHumanProvided
           ? "Human resolution: "
           : "";
-    cleanedConstraints.push(`${labelPrefix}${proposedFinalText}`.slice(0, 300));
+    cleanedConstraints.push(
+      `${labelPrefix}${proposedIsExclusion ? atomicExclusionText : proposedFinalText}`.slice(
+        0,
+        500
+      )
+    );
     nextBrief.constraintsAndExclusions = cleanedConstraints;
   }
 
@@ -680,46 +898,182 @@ export function buildConflictResolutionPreview(options: {
       ...nextBrief.designRequirements.filter(
         (d) =>
           d.toLowerCase() !== "to be confirmed" &&
-          !textMatchesConflictTopic(d, conflict, rejectedQuotes)
+          !textMatchesConflictTopic(
+            d,
+            conflict,
+            rejectedQuotes,
+            extraRemovedPhrases
+          )
       ),
       `${isHumanProvided ? "Human design decision: " : ""}${proposedFinalText}`.slice(
         0,
-        300
+        500
       ),
     ];
   }
 
-  if (!proposedIsExclusion && (conflict.subtype === "feature" || conflict.subtype === "numerical_constraint" || conflict.subtype === "inclusion_exclusion")) {
+  if (
+    !proposedIsExclusion &&
+    (conflict.subtype === "feature" ||
+      conflict.subtype === "numerical_constraint" ||
+      conflict.subtype === "inclusion_exclusion")
+  ) {
+    const cleanScopeEntry = proposedFinalText
+      .replace(/\s*All other unrelated approved requirements remain unchanged\.?/gi, "")
+      .trim()
+      .slice(0, 500);
     nextBrief.confirmedScope = [
       ...nextBrief.confirmedScope.filter(
-        (item) => !textMatchesConflictTopic(item, conflict, rejectedQuotes)
+        (item) =>
+          item.toLowerCase() !== "to be confirmed" &&
+          !textMatchesConflictTopic(
+            item,
+            conflict,
+            rejectedQuotes,
+            extraRemovedPhrases
+          )
       ),
-      resolvedTitle.slice(0, 300),
+      cleanScopeEntry || proposedFinalText.slice(0, 500),
     ];
-    nextBrief.functionalRequirements = [
-      ...nextBrief.functionalRequirements.filter(
-        (item) => !textMatchesConflictTopic(item, conflict, rejectedQuotes)
-      ),
-      resolvedTitle.slice(0, 300),
-    ];
+    const functionalClauses = extractFunctionalClausesFromScopeText(proposedFinalText);
+    const isPageOnlyNumerical =
+      conflict.subtype === "numerical_constraint" &&
+      /\bpages?\b/i.test(`${conflict.title} ${proposedFinalText}`) &&
+      functionalClauses.length === 0 &&
+      !/\b(?:enquiry\s+form|contact\s+form|form|login|payment|search|cart|checkout|api|integration|email\s+delivery)\b/i.test(
+        `${conflict.title} ${proposedFinalText}`
+      );
+    if (!isPageOnlyNumerical) {
+      const additions =
+        conflict.subtype === "numerical_constraint" && functionalClauses.length > 0
+          ? functionalClauses
+          : [cleanScopeEntry || proposedFinalText.slice(0, 500)];
+      const filteredFunc = nextBrief.functionalRequirements.filter(
+        (item) =>
+          item.toLowerCase() !== "to be confirmed" &&
+          !textMatchesConflictTopic(
+            item,
+            conflict,
+            rejectedQuotes,
+            extraRemovedPhrases
+          )
+      );
+      for (const add of additions) {
+        if (!filteredFunc.some((f) => normalizeText(f).includes(normalizeText(add)))) {
+          filteredFunc.push(add);
+        }
+      }
+      nextBrief.functionalRequirements = filteredFunc;
+    }
   } else if (proposedIsExclusion) {
     nextBrief.confirmedScope = nextBrief.confirmedScope.filter(
-      (item) => !textMatchesConflictTopic(item, conflict, rejectedQuotes)
+      (item) =>
+        !textMatchesConflictTopic(
+          item,
+          conflict,
+          rejectedQuotes,
+          extraRemovedPhrases
+        )
     );
     nextBrief.functionalRequirements = nextBrief.functionalRequirements.filter(
-      (item) => !textMatchesConflictTopic(item, conflict, rejectedQuotes)
+      (item) =>
+        !textMatchesConflictTopic(
+          item,
+          conflict,
+          rejectedQuotes,
+          extraRemovedPhrases
+        )
     );
+  }
+
+  // Reconcile dependent Acceptance Criteria count references when pages change
+  if (
+    conflict.subtype === "numerical_constraint" &&
+    /\bpages?\b/i.test(`${conflict.title} ${proposedFinalText}`) &&
+    !editedSet.has("acceptanceCriteria") &&
+    nextBrief.acceptanceCriteria &&
+    nextBrief.acceptanceCriteria.toLowerCase() !== "to be confirmed"
+  ) {
+    const newCounts = extractPageCountTokens(proposedFinalText);
+    const oldCounts = extractPageCountTokens(`${quoteA} ${quoteB}`).filter(
+      (c) => !newCounts.includes(c)
+    );
+    if (newCounts.length === 1 && oldCounts.length > 0) {
+      nextBrief.acceptanceCriteria = reconcilePageCountInAcceptanceText(
+        nextBrief.acceptanceCriteria,
+        newCounts[0]!,
+        oldCounts,
+        extraRemovedPhrases
+      );
+      for (let idx = 0; idx < filteredReqs.length; idx += 1) {
+        const reqItem = filteredReqs[idx]!;
+        if (reqItem.category !== "acceptance_criteria") continue;
+        const updatedDesc = reconcilePageCountInAcceptanceText(
+          reqItem.description,
+          newCounts[0]!,
+          oldCounts,
+          extraRemovedPhrases
+        );
+        if (updatedDesc !== reqItem.description) {
+          filteredReqs[idx] = {
+            ...reqItem,
+            description: updatedDesc,
+          };
+        }
+      }
+    } else {
+      nextBrief.acceptanceCriteria = syncResolvedPageCountAcrossAcceptance(
+        nextBrief.acceptanceCriteria,
+        filteredReqs,
+        [
+          {
+            ...conflict,
+            resolutionStatus: "resolved",
+            resolutionValue: {
+              subtype: conflict.subtype,
+              impactSummary: conflict.impactSummary,
+              severityReason: conflict.severityReason,
+              suggestedQuestion: conflict.suggestedQuestion,
+              finalRequirementText: proposedFinalText,
+              humanProvided: isHumanProvided,
+              isExclusion: proposedIsExclusion,
+              affectedRequirementId: resolvedReqId,
+            },
+          },
+        ],
+        extraRemovedPhrases
+      );
+    }
   }
 
   const openDecisionsRemoved: string[] = [];
   nextBrief.openDecisions = nextBrief.openDecisions.filter((decision) => {
-    const matches = textMatchesConflictTopic(decision, conflict, [
-      quoteA,
-      quoteB,
-    ]);
+    const matches = textMatchesConflictTopic(
+      decision,
+      conflict,
+      [quoteA, quoteB],
+      extraRemovedPhrases
+    );
     if (matches) openDecisionsRemoved.push(decision);
     return !matches;
   });
+
+  if (!editedSet.has("projectOverview")) {
+    const remainingOpen = (session.originalResult.contradictions ?? []).filter(
+      (c) => c.id !== conflict.id && c.resolutionStatus === "open"
+    );
+    const remainingDisputedIds = new Set(
+      remainingOpen
+        .map((c) => c.affectedSourceRequirementId)
+        .filter((id): id is string => Boolean(id))
+    );
+    nextBrief.projectOverview = buildCurrentProjectOverview({
+      projectTitle: session.originalResult.projectTitle,
+      requirements: filteredReqs,
+      disputedIds: remainingDisputedIds,
+      openConflictCount: remainingOpen.length,
+    });
+  }
 
   const briefChanges: BriefDiffPreview[] = [];
   (Object.keys(BRIEF_LABELS) as BriefFieldKey[]).forEach((field) => {
@@ -739,11 +1093,26 @@ export function buildConflictResolutionPreview(options: {
   const nextDeliverables: WorkspaceDeliverable[] = [];
   const deliverableChanges: DeliverableDiffPreview[] = [];
 
+  const otherProtectedReqIds = new Set(
+    filteredReqs
+      .filter((r) => r.id !== resolvedReqId && !opposingIds.has(r.id))
+      .map((r) => r.id)
+  );
+
   for (const d of session.deliverables) {
+    const matchesTopic =
+      !otherProtectedReqIds.has(d.requirementId) &&
+      textMatchesConflictTopic(
+        d.title,
+        conflict,
+        [quoteA, quoteB],
+        extraRemovedPhrases
+      );
     const relatesToConflict =
       d.requirementId === resolvedReqId ||
-      opposingIds.has(d.requirementId) ||
-      textMatchesConflictTopic(d.title, conflict, [quoteA, quoteB]);
+      (opposingIds.has(d.requirementId) &&
+        (conflict.subtype !== "numerical_constraint" || matchesTopic)) ||
+      matchesTopic;
 
     if (!relatesToConflict) {
       nextDeliverables.push(d);
@@ -765,7 +1134,19 @@ export function buildConflictResolutionPreview(options: {
         conflict.subtype === "inclusion_exclusion" ||
         conflict.subtype === "feature")
     ) {
-      const updatedTitle = resolvedTitle.slice(0, 200);
+      const cleanedTitleBase =
+        conflict.subtype === "numerical_constraint"
+          ? proposedFinalText
+              .replace(/\s*All other unrelated approved requirements remain unchanged\.?/gi, "")
+              .replace(/\s*(?:Remove|Drop)\s+[^.]+pages\.?/gi, "")
+              .replace(/\s*Retain\s+(?:the\s+)?contact\s+(?:page\s+)?enquiry\s+form[^.]*\.?/gi, "")
+              .trim() || proposedFinalText
+          : proposedFinalText;
+      const updatedTitle = buildConciseDeliverableTitle(
+        cleanedTitleBase,
+        conflict,
+        240
+      );
       nextDeliverables.push({
         ...d,
         requirementId: resolvedReqId,
@@ -791,7 +1172,19 @@ export function buildConflictResolutionPreview(options: {
       conflict.subtype === "platform") &&
     !nextDeliverables.some((d) => d.requirementId === resolvedReqId)
   ) {
-    const newDelivTitle = resolvedTitle.slice(0, 200);
+    const cleanedTitleBase =
+      conflict.subtype === "numerical_constraint"
+        ? proposedFinalText
+            .replace(/\s*All other unrelated approved requirements remain unchanged\.?/gi, "")
+            .replace(/\s*(?:Remove|Drop)\s+[^.]+pages\.?/gi, "")
+            .replace(/\s*Retain\s+(?:the\s+)?contact\s+(?:page\s+)?enquiry\s+form[^.]*\.?/gi, "")
+            .trim() || proposedFinalText
+        : proposedFinalText;
+    const newDelivTitle = buildConciseDeliverableTitle(
+      cleanedTitleBase,
+      conflict,
+      240
+    );
     nextDeliverables.push({
       id: `deliv-${resolvedReqId}`,
       requirementId: resolvedReqId,
@@ -805,6 +1198,31 @@ export function buildConflictResolutionPreview(options: {
       title: newDelivTitle,
     });
   }
+
+  if (!proposedIsExclusion) {
+    for (const clause of extractFunctionalClausesFromScopeText(proposedFinalText)) {
+      const normClause = normalizeText(clause);
+      if (
+        normClause &&
+        !nextDeliverables.some((d) => normalizeText(d.title).includes(normClause))
+      ) {
+        nextDeliverables.push({
+          id: `deliv-func-${nextDeliverables.length + 1}`,
+          requirementId: resolvedReqId,
+          title: clause,
+          isCompleted: false,
+          source: isHumanProvided ? "manual" : "ai",
+          isEdited: false,
+        });
+        deliverableChanges.push({ action: "add", title: clause });
+      }
+    }
+  }
+
+  const consolidatedDeliverables = normalizeAndConsolidateDeliverables(
+    nextDeliverables,
+    filteredReqs
+  );
 
   // 4. Synchronize questions (resolve matching conflict/linked questions; preserve unrelated manual questions)
   const nextQuestions: WorkspaceQuestion[] = [];
@@ -863,7 +1281,7 @@ export function buildConflictResolutionPreview(options: {
     nextRequirements: filteredReqs,
     nextBrief,
     nextEditedBriefFields: Array.from(editedSet),
-    nextDeliverables,
+    nextDeliverables: consolidatedDeliverables,
     nextQuestions,
     nextContradiction,
   };

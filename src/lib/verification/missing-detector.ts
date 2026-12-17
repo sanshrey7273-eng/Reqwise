@@ -28,6 +28,23 @@ function hasTopicMatch(reqs: Requirement[], pattern: RegExp): boolean {
 
 const MISSING_RULES: MissingRule[] = [
   {
+    idSuffix: "missing-objective",
+    category: "objective",
+    title: "Primary business goal and purpose",
+    description:
+      "The primary business outcome (such as generating client enquiries, showcasing expertise, selling online, or self-service) is not explicitly specified.",
+    explanation:
+      "Missing project decision: defining the main business objective guides page hierarchy and calls to action.",
+    appliesTo: (ctx, reqs) =>
+      ctx !== "other" &&
+      !hasAnyCategory(reqs, ["objective"]) &&
+      !hasTopicMatch(
+        reqs,
+        /\b(sell|checkout|cart|booking|appointment|reservation|enquir|inquir|leads?|conversions?|automate|tracking|streamline|course|patient)\b/i
+      ),
+    isCoveredBy: (reqs) => hasAnyCategory(reqs, ["objective"]),
+  },
+  {
     idSuffix: "missing-pages",
     category: "pages",
     title: "Required pages or screens",

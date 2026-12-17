@@ -42,6 +42,9 @@ const SINGLE_SLOT_APPROVED_CATEGORIES = new Set<Requirement["category"]>([
   "acceptance_criteria",
   "budget",
   "responsibilities",
+  "pages",
+  "objective",
+  "design",
 ]);
 
 function normalizeWords(text: string): Set<string> {
@@ -82,11 +85,47 @@ function mergePreservingApprovedRequirements(
       continue;
     }
 
+    const isVagueQualifier =
+      item.status === "unclear" &&
+      (item.id.startsWith("vague-") ||
+        /^(?:design|timeline|usability)\s+(?:preference|expectation)/i.test(item.title));
+
+    const vagueAlreadyResolved =
+      isVagueQualifier &&
+      approvedRequirements.some((approved) => {
+        if (approved.status !== "confirmed") return false;
+        if (approved.category === item.category && item.category !== "constraints") {
+          return true;
+        }
+        const itemText = `${item.title} ${item.evidenceQuote ?? ""}`.toLowerCase();
+        const appText = `${approved.title} ${approved.description} ${approved.evidenceQuote ?? ""}`.toLowerCase();
+        const isUsabilityItem =
+          /\b(?:user[\s-]?friendly|usability|navigation|clicks?)\b/i.test(itemText);
+        if (
+          isUsabilityItem &&
+          /\b(?:usability|user[\s-]?friendly|clicks?|navigation|accessible|accessibility|responsive)\b/i.test(
+            appText
+          )
+        ) {
+          return true;
+        }
+        return approved.category === item.category && overlapsTopic(approved.title, item.title);
+      });
+
+    if (vagueAlreadyResolved) {
+      continue;
+    }
+
     const overlapsApproved = approvedRequirements.some(
       (approved) =>
         (SINGLE_SLOT_APPROVED_CATEGORIES.has(item.category) &&
           approved.category === item.category &&
-          item.status === "missing") ||
+          (item.status === "missing" ||
+            (approved.status === "confirmed" &&
+              item.status === "unclear" &&
+              /^(design|timeline|usability)\s+(?:preference|expectation)/i.test(
+                item.title
+              )))) ||
         (item.status === "missing" &&
           overlapsTopic(`${approved.title} ${approved.description}`, item.title))
     );
@@ -145,7 +184,10 @@ export async function runAnalysisPipeline(
     originalRequest,
     raw.projectTypeContext,
     raw.requirements,
-    { messages: options.messages }
+    {
+      messages: options.messages,
+      approvedRequirements: options.approvedRequirements,
+    }
   );
 
   const merged = mergePreservingApprovedRequirements(
