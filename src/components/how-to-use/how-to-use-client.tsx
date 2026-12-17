@@ -103,12 +103,12 @@ const GUIDE_STEPS = [
   {
     code: "11 • PARITY",
     title: "Track Live Consistency Everywhere",
-    body: "Readiness scores, blocker counts, and open conflict counts update deterministically across Workspace tabs, Dashboard project cards, Copy All Output, and Sheet 2 of exported Excel workbooks.",
+    body: "Readiness scores, blocker counts, and open conflict counts update deterministically across Workspace tabs, Dashboard project cards, Copy All Output, Document Previews, PDF/Markdown briefs, and Sheet 2 of Excel workbooks.",
   },
   {
-    code: "12 • WORKBOOK",
-    title: "Export 5-Sheet .XLSX Workbook",
-    body: "Click Export Excel anytime to download a protected 5-sheet workbook (Client Clarifications, Project Overview, Confirmed Requirements, Deliverables Checklist, Evidence Map) with yellow client-reply cells and dropdowns.",
+    code: "12 • EXPORTS",
+    title: "Export PDF, Markdown & Excel",
+    body: "Open the Export menu to Preview Document, Download A4 PDF (.pdf) Project Briefs, Download or Copy GitHub-compatible Markdown (.md), or Export the 5-sheet Client Clarification Excel (.xlsx) workbook — reflecting approved answers and team edits automatically.",
   },
   {
     code: "13 • PRESERVATION",
@@ -237,7 +237,7 @@ export function HowToUseClient() {
           <p className="max-w-3xl text-body-sm leading-[1.6] text-[#9AA69F]">
             From initial vague message intake and multi-message follow-ups to
             live client Q&amp;A links, contradiction resolution, deterministic
-            readiness scoring, and 5-sheet Excel export.
+            readiness scoring, and client-ready PDF, Markdown, and Excel exports.
           </p>
         </MotionSectionReveal>
 
@@ -672,9 +672,11 @@ export function HowToUseClient() {
             project context, not mandatory features.
           </li>
           <li>
-            Live analysis depends on Google Gemini API availability and
-            rate/quota limits. Client-ready Markdown and PDF exports are planned
-            separately and are not yet enabled in this build.
+            Live AI analysis depends on Google Gemini API availability and
+            rate/quota limits. Client-ready PDF, Markdown, and Excel exports run
+            deterministically without extra AI calls, and every exported brief
+            clearly flags open conflicts or unresolved items for review before
+            formal client sign-off.
           </li>
         </ul>
       </Alert>

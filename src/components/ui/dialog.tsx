@@ -71,7 +71,7 @@ export function Dialog({
                       </h3>
                     )}
                     {description && (
-                      <p className="mt-1 font-sans text-xs leading-relaxed text-[#9AA69F]">
+                      <p className="mt-1 font-sans text-xs leading-relaxed text-[#9AA69F] [overflow-wrap:anywhere]">
                         {description}
                       </p>
                     )}
