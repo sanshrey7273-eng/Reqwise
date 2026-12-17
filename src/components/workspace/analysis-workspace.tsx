@@ -30,6 +30,7 @@ import {
   type PendingResolutionActionKind,
 } from "@/components/workspace/conflicts-panel";
 import { DeliverablesChecklist } from "@/components/workspace/deliverables-checklist";
+import { ExportPreviewModal } from "@/components/workspace/export-preview";
 import {
   OriginalRequestViewer,
   type SelectedConflictTarget,
@@ -55,12 +56,19 @@ import {
 } from "@/lib/formatters/export-text";
 import { calculateProjectReadiness } from "@/lib/readiness/readiness-calculator";
 import { analyzeClientRequestViaApi } from "@/lib/workspace/api-client";
+import { synchronizeApprovedClarifications } from "@/lib/workspace/clarification-sync";
 import { copyTextToClipboard } from "@/lib/workspace/clipboard";
 import {
   applyConflictResolutionToSession,
   findApprovedClarificationsForConflict,
   type ConflictResolutionPreview,
 } from "@/lib/workspace/conflict-resolution";
+import {
+  buildDocumentExportPayload,
+  downloadMarkdownExport,
+  downloadPdfExport,
+  generateLocalPreviewPackage,
+} from "@/lib/workspace/export-document-client";
 import { exportWorkspaceToExcel } from "@/lib/workspace/export-excel-client";
 import { ILLUSTRATIVE_EXAMPLE_REQUEST } from "@/lib/workspace/illustrative-sample";
 import {
@@ -195,6 +203,10 @@ export function AnalysisWorkspace({
   );
   const [saveErrorMessage, setSaveErrorMessage] = useState<string | null>(null);
   const [isExporting, setIsExporting] = useState(false);
+  const [activeExportKind, setActiveExportKind] = useState<
+    "pdf" | "markdown" | "excel" | null
+  >(null);
+  const [showExportPreview, setShowExportPreview] = useState(false);
   const [exportStatusMessage, setExportStatusMessage] = useState<string | null>(
     null
   );
@@ -260,13 +272,29 @@ export function AnalysisWorkspace({
 
   const readinessReport = useMemo(() => {
     if (!session) return null;
+    const openContradictions = (session.originalResult.contradictions ?? []).filter(
+      (c) => c.resolutionStatus === "open"
+    );
+    const disputedIds = new Set<string>();
+    for (const c of openContradictions) {
+      if (c.affectedSourceRequirementId) disputedIds.add(c.affectedSourceRequirementId);
+      if (c.affectedRequirementId) disputedIds.add(c.affectedRequirementId);
+    }
+    const synced = synchronizeApprovedClarifications({
+      requirements: session.originalResult.requirements,
+      brief: session.briefState.draft,
+      editedBriefFields: session.briefState.editedFields,
+      questions: session.questions,
+      approvedClarifications: session.approvedClarifications,
+      disputedIds,
+    });
     return calculateProjectReadiness({
       projectTitle: displayedTitle,
       originalRequest: session.originalResult.originalRequest,
       requirements: session.originalResult.requirements,
       contradictions: session.originalResult.contradictions ?? [],
-      brief: session.briefState.draft,
-      questions: session.questions,
+      brief: synced.brief,
+      questions: synced.filteredQuestions,
       messages: session.originalResult.messages,
       approvedClarifications: session.approvedClarifications,
       conflictDetectionStatus: session.originalResult.conflictDetectionStatus,
@@ -295,6 +323,7 @@ export function AnalysisWorkspace({
     if (!session || exportInFlightRef.current) return;
     exportInFlightRef.current = true;
     setIsExporting(true);
+    setActiveExportKind("excel");
     setExportStatusMessage(null);
     setExportErrorMessage(null);
 
@@ -310,6 +339,7 @@ export function AnalysisWorkspace({
         deliverables: session.deliverables,
         questions: session.questions,
         contradictions: session.originalResult.contradictions,
+        approvedClarifications: session.approvedClarifications,
         conflictDetectionStatus: session.originalResult.conflictDetectionStatus,
         analysisWarnings: session.originalResult.analysisWarnings,
         pendingSubmittedSessionsCount:
@@ -334,7 +364,69 @@ export function AnalysisWorkspace({
     } finally {
       exportInFlightRef.current = false;
       setIsExporting(false);
+      setActiveExportKind(null);
     }
+  }
+
+  async function handleExportDocument(kind: "pdf" | "markdown") {
+    if (!session || exportInFlightRef.current) return;
+    exportInFlightRef.current = true;
+    setIsExporting(true);
+    setActiveExportKind(kind);
+    setExportStatusMessage(null);
+    setExportErrorMessage(null);
+
+    try {
+      const payload = buildDocumentExportPayload({
+        session,
+        projectTitle: displayedTitle,
+        projectId,
+        hasUnsavedEdits,
+        scopeRevision,
+      });
+
+      const res =
+        kind === "pdf"
+          ? await downloadPdfExport(payload)
+          : await downloadMarkdownExport(payload);
+
+      if (!res.ok) {
+        const retryNote =
+          typeof res.retryAfterSeconds === "number"
+            ? ` Retry in ${res.retryAfterSeconds}s.`
+            : "";
+        setExportErrorMessage(
+          `${res.message ?? "Export failed."}${retryNote}`
+        );
+        return;
+      }
+
+      if (res.filename) {
+        const downloadedMsg = `Downloaded ${res.filename}`;
+        setExportStatusMessage(downloadedMsg);
+        setTimeout(() => {
+          setExportStatusMessage((prev) =>
+            prev === downloadedMsg ? null : prev
+          );
+        }, 4500);
+      }
+    } finally {
+      exportInFlightRef.current = false;
+      setIsExporting(false);
+      setActiveExportKind(null);
+    }
+  }
+
+  function handleCopyMarkdown() {
+    if (!session) return;
+    const pkg = generateLocalPreviewPackage({
+      session,
+      projectTitle: displayedTitle,
+      projectId,
+      hasUnsavedEdits,
+      scopeRevision,
+    });
+    void runCopy("markdown", "Markdown Project Brief", pkg.markdown);
   }
 
   async function executeAnalysis() {
@@ -897,14 +989,22 @@ export function AnalysisWorkspace({
           (d) => !existingDeliverableTitles.has(d.title.trim().toLowerCase())
         );
 
+        const syncedApplied = synchronizeApprovedClarifications({
+          requirements: serverSession.originalResult.requirements,
+          brief: mergedDraft,
+          editedBriefFields: Array.from(mergedEditedFields),
+          questions: prev.questions,
+          approvedClarifications: serverSession.approvedClarifications,
+        });
+
         return {
           ...serverSession,
           briefState: {
-            draft: mergedDraft,
+            draft: syncedApplied.brief,
             editedFields: Array.from(mergedEditedFields),
           },
           deliverables: [...prev.deliverables, ...newlyApprovedDeliverables],
-          questions: prev.questions,
+          questions: syncedApplied.filteredQuestions,
         };
       });
 
@@ -1393,6 +1493,7 @@ export function AnalysisWorkspace({
             saveStatusMessage={saveStatusMessage}
             saveErrorMessage={saveErrorMessage}
             isExporting={isExporting}
+            activeExportKind={activeExportKind}
             exportStatusMessage={exportStatusMessage}
             exportErrorMessage={exportErrorMessage}
             copiedKey={copiedKey}
@@ -1408,12 +1509,17 @@ export function AnalysisWorkspace({
                 editedBriefFields: session.briefState.editedFields,
                 deliverables: session.deliverables,
                 questions: session.questions,
+                approvedClarifications: session.approvedClarifications,
                 pendingSubmittedSessionsCount:
                   session.pendingSubmittedSessionsCount ?? 0,
               });
               void runCopy("all", "Complete Analysis", formatted);
             }}
+            onExportPdf={() => void handleExportDocument("pdf")}
+            onExportMarkdown={() => void handleExportDocument("markdown")}
+            onCopyMarkdown={handleCopyMarkdown}
             onExportExcel={() => void handleExportExcel()}
+            onOpenExportPreview={() => setShowExportPreview(true)}
             onNewAnalysis={handleNewAnalysis}
             onSaveProject={() => void handleSaveProject()}
             onShareWithClient={() => handleShareWithClientNavigation(false)}
@@ -1818,6 +1924,34 @@ export function AnalysisWorkspace({
           )}
         </MotionPageEntrance>
       </main>
+
+      {session && showExportPreview && (() => {
+        const previewPkg = generateLocalPreviewPackage({
+          session,
+          projectTitle: displayedTitle,
+          projectId,
+          hasUnsavedEdits,
+          scopeRevision,
+        });
+        return (
+          <ExportPreviewModal
+            open={showExportPreview}
+            onClose={() => setShowExportPreview(false)}
+            documentData={previewPkg.document}
+            markdownSource={previewPkg.markdown}
+            pdfFilename={previewPkg.pdfFilename}
+            mdFilename={previewPkg.mdFilename}
+            isExporting={isExporting}
+            activeExportKind={activeExportKind}
+            exportErrorMessage={exportErrorMessage}
+            copiedMarkdown={copiedKey === "markdown"}
+            onDownloadPdf={() => void handleExportDocument("pdf")}
+            onDownloadMarkdown={() => void handleExportDocument("markdown")}
+            onCopyMarkdown={handleCopyMarkdown}
+            onDownloadExcel={() => void handleExportExcel()}
+          />
+        );
+      })()}
     </div>
   );
 }

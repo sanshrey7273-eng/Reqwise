@@ -47,6 +47,7 @@ CORE ANALYSIS RULES:
    - "deliverables" MUST include an actionable task for every confirmed, verified, non-excluded capability (features, pages, concrete constraints, or core project setup) so confirmed deliverables match confirmed scope without omitting requested features or duplicating project containers unnecessarily.
    - "clarificationQuestions" may reference ONLY "unclear" or "missing" requirement IDs.
    - Separate compound unresolved decisions into independent questions.
+   - Preserve exact frequency (e.g., quarterly, monthly, weekly), numeric constraints, timeline bounds, units, and responsibility roles from the referenced requirement—never alter "quarterly" to "pre-launch" or change quantitative limits.
    - Write short, plain-English client-friendly questions free of developer jargon.
    - Prioritise by material impact on scope, cost, delivery timeline, dependencies, and sign-off acceptance (HIGH, MEDIUM, LOW).
 10. SEMANTIC CONTRADICTION DETECTION ("contradictionCandidates"):

@@ -3,10 +3,10 @@ gsd_state_version: '1.0'
 status: active
 progress:
   total_phases: 17
-  completed_phases: 14
-  total_plans: 19
-  completed_plans: 16
-  percent: 84
+  completed_phases: 15
+  total_plans: 20
+  completed_plans: 17
+  percent: 88
 ---
 
 # Project State
@@ -16,13 +16,13 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-12)
 
 **Core value:** Separate explicitly Confirmed requirements from Unclear wording and Missing decisions with verified source evidence, never converting assumptions into facts.
-**Current focus:** **Integration of `origin/main` Redesigned UI (`005d545`) + Round 3 Phases 11–14 (`6418545`)** complete & verified in `D:\Reqwise-Round3` (`integration/round3-ui-functionality`, permanent Supabase `dtbgdgsjlynuqvofelzv`); Phase 15 deferred pending separate authorization.
+**Current focus:** **Phase 15 — Client-Ready PDF and Markdown Export + Critical Semantic & Consistency Corrections** synchronized with `origin/main` (`b6524a5`) and committed incrementally on `round3-dev` (`dtbgdgsjlynuqvofelzv`); ready for main PR review (`Phase 16+` not started).
 
 ## Current Position
 
-Phase: 14 of 17 + UI/UX Integration Complete (Phase 15 Pending Separate Authorization)
-Status: Complete & Verified on `integration/round3-ui-functionality` — Merged teammate's Midnight Obsidian / Deep Forest / Electric Jade UI redesign (`origin/main` @ `005d545`) with Round 2 + Round 3 Phases 11–14 (`6418545`) preserving both histories; restored `ClientClarificationsPanel` mount and `SignupForm` Resend Confirmation Email UI lost during redesign; added `Share with Client` discoverability in `WorkspaceActions` across Guest/Unsaved/Saved/Zero-Question/Pending-Inbox states; adapted all 6 Round 3 components + `/clarify/[token]` portal to Obsidian/Jade design tokens; synchronized `/how-to-use` with all 13 implemented steps without advertising unbuilt Phase 15 exports; passed clean lint (0 errors, 0 warnings), typecheck, `21/21` Vitest (`139/139`), `32`-route Next.js build, `18 passed / 3 skipped` Playwright E2E, live DB/Excel/RLS/Share/6-viewport (`36/36`) verification, and clean client-bundle check.
-Last activity: 2026-12-17 — Completed UI/UX + Round 3 integration and regression verification in `D:\Reqwise-Round3`.
+Phase: 15 of 17 Complete (Phases 0–7, 10–15 & UI Integration Complete)
+Status: Phase 15 Complete & Pushed Incrementally to `round3-dev` — Fixed ambiguous standalone "Complete" labels (`Analysis Completed` + derived `Review Status` states), provenance-aware explanations, Readiness Transparency + Applied Safety Caps + real `STALE_FOLLOWUP_THREAD -> analyzed` DB persistence parity (`69/100 -> 64/100` across Workspace/Dashboard/Copy/Excel/PDF/Markdown), domain isolation across all 7 project snapshots, PDF pagination, `eslint`, `tsc --noEmit`, `28/28` Vitest files (`199/199` tests), `23/23` runnable Playwright tests (`3` DB-writing specs skipped cleanly), and `next build` (`35` routes).
+Last activity: 2026-12-17 — Completed Phase 15 Final Targeted PDF Quality Corrections in `D:\Reqwise-Round3`.
 
 ## Accumulated Context
 
@@ -64,18 +64,21 @@ Last activity: 2026-12-17 — Completed UI/UX + Round 3 integration and regressi
 - Implemented `src/types/readiness.ts`, `src/lib/validation/readiness-schema.ts`, and pure deterministic `src/lib/readiness/` modules (`readiness-rules.ts`, `blocker-detector.ts`, `category-breakdown.ts`, `recommendations.ts`, `readiness-explanation.ts`, `readiness-calculator.ts`) with `READINESS_RULES_VERSION = "1.0"`, zero LLM calls, and zero DB schema migrations (`DEC-047`, `DEC-048`).
 - Mounted compact readiness card (`RequirementSummary`), full `ReadinessPanel` tab (`Readiness (score%)`) with `"Why This Score"`, action links (`View Requirement`, `Review Conflict`, `View Evidence`, `View Related Question`, `Ask Client`, `Open Brief`, `Review Client Response`, `Re-analyze Thread`), dashboard badges (`DashboardClient` + single-batch `listUserProjects` / `getSavedProjectById`), Copy All Output text, and server-recomputed Sheet 2 `.xlsx` export (`isThreadStale` parity included).
 
+### Phase 15 Complete (15.1–15.14 — Client-Ready PDF & Markdown Export, 2026-12-17)
+- Implemented unified canonical export normalization (`src/types/export-document.ts`, `src/lib/export/export-document-schema.ts`, `src/lib/export/export-file-name.ts`, `src/lib/export/export-privacy.ts`, `src/lib/export/build-export-document.ts`), UTF-8 GFM Markdown exporter (`src/lib/export/markdown-exporter.ts`), and server-only A4 light-theme `pdfkit` engine (`src/lib/export/pdf-theme.ts`, `pdf-fonts.ts`, `pdf-layout.ts`, `pdf-exporter.ts`) with Noto Sans + Noto Sans Devanagari (`DEC-050`, `DEC-051`).
+- Implemented server-authoritative `POST /api/export/pdf` and `POST /api/export/markdown` (`src/lib/export/resolve-export-payload.ts`), shared `ExportMenu` portal (`z-[70]`), CSP-safe `ExportPreviewModal` (`DEC-052`), and updated `/how-to-use` guide (`0` stale disabled notices).
+- Generated all 7 `.pdf` & `.md` samples in `D:\Reqwise-Exports\Phase15-Samples`, visually inspected Playwright+`pdfjs-dist` PNG page renders and UI screenshots across viewports (`375px`..`1440px`), and closed all defects (`spaceWidth` trim bug, `ExportMenu` stacking context, `Dialog` mobile `[overflow-wrap:anywhere]`, static font paths removing Turbopack whole-project NFT tracing warning).
+
 ### Pending Todos
-- Owner Interactive Check: Sign into `http://localhost:3000/login` and test the `Readiness` breakdown tab, compact score widget, Dashboard project card readiness parity, Copy All Output, and Sheet 2 `.xlsx` export.
-- Owner Approval: Explicitly authorise starting **Phase 15** (Client-Ready Markdown & PDF Export) inside `D:\Reqwise-Round3` (`round3-dev`).
-- Post-Functional UI/UX Integration Phase: Review and merge team member's pushed GitHub UI/UX improvements safely after Round 3 functional phases complete (`DEC-044`).
+- Owner PR review and merge to `main`, followed by `Phase 16` authorization when ready.
 
 ### Blockers/Concerns
-- **Permanent Unified DB (`dtbgdgsjlynuqvofelzv`, AWS `ap-south-1`, Free Tier):** Contains all Round 2 (`202612120001`..`202612120003` + `api_rate_limits`) + Round 3 (`202612160001`..`202612160006`) schema. Because Free Tier lacks automated PITR/daily snapshots, logical backups (`D:\Reqwise-Backups\`) must always be captured before any future schema migration, and NO destructive cleanup scripts or blanket deletions may run against `dtbgdgsjlynuqvofelzv`.
-- **Safe DB Testing Policy:** E2E suites requiring destructive `createUser`/`deleteUser` (`phase11-clarification-links` auth test, `phase11-full-workflow`, `phase12-multi-message` auth test) auto-skip (`3 skipped`) unless targeting an isolated DB; live checks on `dtbgdgsjlynuqvofelzv` must use clearly labelled scoped `[VERIFY-TEST]` records deleted strictly by UUID and never touch genuine rows.
-- **Gemini Free-Tier Quota Guard:** Keep `500 RPD / 15 RPM` limits protected by mocking `ModelAnalysisProvider` in Vitest/Playwright and spacing live checks cleanly (`502` bursts retried conservatively).
+- **Permanent Unified DB (`dtbgdgsjlynuqvofelzv`, AWS `ap-south-1`, Free Tier):** Contains all Round 2 (`202612120001`..`202612120003` + `api_rate_limits`) + Round 3 (`202612160001`..`202612160007`) schema. Zero Phase 15 DB schema migrations required.
+- **Safe DB Testing Policy:** E2E suites requiring destructive `createUser`/`deleteUser` (`phase11-clarification-links` auth test, `phase11-full-workflow`, `phase12-multi-message` auth test) auto-skip (`3 skipped`) against `dtbgdgsjlynuqvofelzv`.
+- **Pre-Existing Dependency Advisories:** `npm audit --omit=dev` retains only the `8` pre-existing transitive `exceljs@4.4.0` advisories (`DEC-019`); new `pdfkit@^0.21.0` and `@expo-google-fonts/*` dependencies added `0` advisories.
 
 ## Session Continuity
 
-Last session: 2026-12-16
-Stopped at: Phase 14 (14.1–14.7) Explainable Project Readiness Score complete and verified (`D:\Reqwise-Round3`, `dtbgdgsjlynuqvofelzv`); awaiting explicit owner approval for Phase 15
+Last session: 2026-12-17
+Stopped at: Phase 15 complete, synchronized with `origin/main`, verified, and pushed incrementally to `origin/round3-dev` (`Phase 16+` not started).
 Resume file: None

@@ -12,6 +12,7 @@ import {
 import { AnalysisResultSchema } from "@/lib/validation/analysis-schema";
 import { calculateProjectReadiness } from "@/lib/readiness/readiness-calculator";
 import { toWorkspaceContradictionItem } from "@/lib/verification/contradiction-detector";
+import { synchronizeApprovedClarifications } from "@/lib/workspace/clarification-sync";
 import {
   listProjectContradictions,
   listWorkspaceContradictionsByProjectIds,
@@ -287,12 +288,26 @@ export async function listUserProjects(
       | null
       | undefined;
 
+    const projReqs = reqsByProject.get(pid) ?? [];
+    const confirmedClarifiedReqIds = new Set(
+      projReqs
+        .filter(
+          (r) =>
+            r.status === "confirmed" &&
+            r.provenanceType === "clarification_answer"
+        )
+        .map((r) => r.id)
+    );
+    const activeQuestions = (questionsByProject.get(pid) ?? []).filter(
+      (q) => !confirmedClarifiedReqIds.has(q.requirementId)
+    );
+
     const readiness = calculateProjectReadiness({
       projectTitle: p.title as string,
       originalRequest: (p.original_request as string | undefined) ?? "",
-      requirements: reqsByProject.get(pid) ?? [],
+      requirements: projReqs,
       contradictions: contradictionsByProject.get(pid) ?? [],
-      questions: questionsByProject.get(pid) ?? [],
+      questions: activeQuestions,
       messages: messagesByProject.get(pid) ?? [],
       conflictDetectionStatus: rawOriginal?.conflictDetectionStatus ?? "complete",
       analysisWarnings: Array.isArray(rawOriginal?.analysisWarnings)
@@ -666,6 +681,22 @@ export async function getSavedProjectById(
     };
   });
 
+  const disputedSavedIds = new Set<string>();
+  for (const c of workspaceContradictions) {
+    if (c.resolutionStatus !== "open") continue;
+    if (c.affectedSourceRequirementId) disputedSavedIds.add(c.affectedSourceRequirementId);
+    if (c.affectedRequirementId) disputedSavedIds.add(c.affectedRequirementId);
+  }
+  const initialEditedFields = diffBriefFields(baseOriginal.brief, draftBrief);
+  const syncedSaved = synchronizeApprovedClarifications({
+    requirements: effectiveRequirements,
+    brief: draftBrief,
+    editedBriefFields: initialEditedFields,
+    questions,
+    approvedClarifications,
+    disputedIds: disputedSavedIds,
+  });
+
   return {
     id: project.id as string,
     title: project.title as string,
@@ -678,11 +709,11 @@ export async function getSavedProjectById(
     session: {
       originalResult,
       briefState: {
-        draft: draftBrief,
-        editedFields: diffBriefFields(baseOriginal.brief, draftBrief),
+        draft: syncedSaved.brief,
+        editedFields: diffBriefFields(baseOriginal.brief, syncedSaved.brief),
       },
       deliverables,
-      questions,
+      questions: syncedSaved.filteredQuestions,
       ...(approvedClarifications.length > 0
         ? { approvedClarifications }
         : {}),

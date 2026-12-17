@@ -467,6 +467,6 @@ describe("Phase 12 Multi-Message Client Thread & Per-Message Evidence", () => {
     });
     expect(text).toContain("[Follow-up Email]");
     expect(text).toContain("Stripe payment gateway");
-    expect(text).toContain("[Clarification Answer]");
+    expect(text).toContain("[Approved Client Response]");
   });
 });

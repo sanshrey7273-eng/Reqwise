@@ -11,7 +11,11 @@ import type {
   ReadinessBlocker,
   ReadinessSuggestedQuestion,
 } from "@/types/readiness";
-import type { BriefFieldKey, WorkspaceQuestion } from "@/types/workspace";
+import type {
+  ApprovedClarificationContext,
+  BriefFieldKey,
+  WorkspaceQuestion,
+} from "@/types/workspace";
 
 export interface DetectedProjectContext {
   isStaticInformational: boolean;
@@ -325,8 +329,9 @@ export function detectReadinessBlockers(params: {
     Pick<
       WorkspaceQuestion,
       "id" | "requirementId" | "question" | "priority" | "reason"
-    >
+    > & { stableQuestionId?: string }
   >;
+  approvedClarifications?: ApprovedClarificationContext[];
   brief?: Partial<ProjectBrief> | null;
   pendingSubmittedSessionsCount: number;
   analysisCompleteness: AnalysisCompletenessState;
@@ -557,6 +562,68 @@ export function detectReadinessBlockers(params: {
         suggestedQuestion
       ),
       suggestedQuestion,
+    });
+  }
+
+  // Check for HIGH-priority unresolved open questions that are not already covered by
+  // an extracted blocker (prevents 100/100 "Ready" status on incomplete requirement snapshots)
+  const coveredReqIds = new Set(
+    blockers.flatMap((b) => b.sourceRequirementIds)
+  );
+  const coveredQuestionIds = new Set(
+    blockers.flatMap((b) => b.relatedQuestionIds)
+  );
+  const reqById = new Map(params.requirements.map((r) => [r.id, r]));
+  const approvedQuestionIds = new Set<string>();
+  const approvedQuestionTexts = new Set<string>();
+  const approvedReqIds = new Set<string>();
+  for (const item of params.approvedClarifications ?? []) {
+    if (item.stableQuestionId) approvedQuestionIds.add(item.stableQuestionId);
+    const qNorm = item.questionText.trim().toLowerCase();
+    if (qNorm) approvedQuestionTexts.add(qNorm);
+    if (item.targetSourceRequirementId) approvedReqIds.add(item.targetSourceRequirementId);
+  }
+
+  for (const q of params.questions) {
+    if (q.priority !== "HIGH") continue;
+    if (coveredQuestionIds.has(q.id) || coveredReqIds.has(q.requirementId)) {
+      continue;
+    }
+    const stableId = q.stableQuestionId ?? q.id;
+    const qNorm = q.question.trim().toLowerCase();
+    if (
+      approvedQuestionIds.has(stableId) ||
+      approvedQuestionIds.has(q.id) ||
+      approvedQuestionTexts.has(qNorm) ||
+      approvedReqIds.has(q.requirementId)
+    ) {
+      continue;
+    }
+    // If linked directly to an already-confirmed requirement (e.g., clarification answer
+    // promoted that requirement), do not treat stale DB question rows as unresolved blockers.
+    const linked = reqById.get(q.requirementId);
+    if (linked && linked.status === "confirmed") {
+      continue;
+    }
+    blockers.push({
+      id: `blocker-question-${q.id}`,
+      code: "OPEN_MANDATORY_QUESTION",
+      title: `Unresolved high-priority decision: ${q.question}`,
+      severity: "critical",
+      category: "open decision",
+      reason: q.reason || "High-priority client question remains unanswered.",
+      whyItBlocks:
+        "High-priority clarification questions must be resolved and approved before scope can be signed off.",
+      sourceRequirementIds: [],
+      sourceConflictIds: [],
+      relatedQuestionIds: [q.id],
+      actions: [
+        {
+          type: "view_question",
+          label: "View Related Question",
+          targetId: q.id,
+        },
+      ],
     });
   }
 

@@ -47,6 +47,7 @@ function buildContentSecurityPolicy(): string {
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  serverExternalPackages: ["pdfkit"],
   turbopack: {
     rules: {
       "*.css": {
