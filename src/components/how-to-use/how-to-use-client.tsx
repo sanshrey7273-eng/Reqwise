@@ -52,33 +52,68 @@ import type {
 const GUIDE_STEPS = [
   {
     code: "01 • INTAKE",
-    title: "Enter a Request",
-    body: "Paste an informal client chat, email, or brief into the workspace input, or select a built-in example. Reqwise preserves your exact wording, line breaks, and punctuation.",
+    title: "Paste Initial Request",
+    body: "Paste an informal client chat, email, or rough brief into the workspace input, or load the Clothing Business Website example. Reqwise preserves exact wording, line breaks, and punctuation.",
   },
   {
-    code: "02 • EXTRACTION",
-    title: "Analyse the Request",
-    body: "Click Analyse Request. Google Gemini Flash extracts requirements as structured JSON, and Reqwise's TypeScript verification engine checks every quote against the original text.",
+    code: "02 • THREADS",
+    title: "Add Follow-Up Messages",
+    body: "Click Add Follow-Up Message before analysing or on any saved project thread to append later client emails or chat replies (up to 10 messages / 24,000 combined chars).",
   },
   {
-    code: "03 • CLASSIFICATION",
-    title: "Understand the Results",
-    body: "Requirements are split into Confirmed (explicitly stated), Unclear (subjective or vague wording), and Missing (important omitted decisions). Unresolved brief fields remain 'To be confirmed'.",
+    code: "03 • VERIFICATION",
+    title: "Analyse & Inspect Evidence",
+    body: "Click Analyse Request. Gemini Flash extracts structured requirements and Reqwise's TypeScript verifier separates Confirmed facts, Unclear wording, and Missing decisions with exact UTF-16 character offsets.",
   },
   {
-    code: "04 • VERIFICATION",
-    title: "Inspect Source Evidence",
-    body: "Click any evidence quote in the Requirements tab to highlight and scroll to the exact phrase in the Original Client Request viewer. Quote matching proves where text appears—human review is still needed for semantic nuance.",
+    code: "04 • PLANNING",
+    title: "Edit Brief & Deliverables",
+    body: "Refine the 11-section Project Brief (unresolved fields remain explicitly labelled 'To be confirmed') and toggle, add, edit, or remove tasks inside the Deliverables checklist.",
   },
   {
-    code: "05 • HANDOFF",
-    title: "Refine Outputs & Download Workbook",
-    body: "Edit Project Brief fields, manage Deliverables, refine Client Questions, and click Export Excel. The workbook opens straight onto the Client Clarifications sheet with pale-yellow answer cells.",
+    code: "05 • SHARE LINK",
+    title: "Generate Client Clarification Link",
+    body: "Save your project and click Share with Client (or open the Client Questions tab) to create a cryptographic SHA-256 hashed 256-bit Q&A link with expiration and revocation controls. Guest mode cannot mint persistent links.",
   },
   {
-    code: "06 • SIGN-OFF",
-    title: "Answer, Update Status & Return",
-    body: "Share the .xlsx file with your client to fill each yellow Your Answer cell, update the Status dropdown, and return it to your engineer before finalising scope. Automated Excel upload remains a planned Round 3 feature.",
+    code: "06 • PORTAL",
+    title: "Collect Client Answers Live",
+    body: "Share the private /clarify/[token] portal link. Clients answer each snapshotted question as Answered, Needs Discussion, or Not Applicable without needing an account.",
+  },
+  {
+    code: "07 • APPROVAL",
+    title: "Review Client Inbox & AI Proposals",
+    body: "Open Session History -> Review Replies to generate AI-proposed updates grounded strictly in exact quotes from client replies, then approve or reject proposals individually or in batch.",
+  },
+  {
+    code: "08 • CONFLICTS",
+    title: "Detect Scope Contradictions",
+    body: "When a later message or phrase reverses an earlier requirement, budget, page count, or timeline, Reqwise flags an open conflict and highlights Conflict Side A (amber) and Side B (rose) in the source viewer.",
+  },
+  {
+    code: "09 • RESOLUTION",
+    title: "Resolve Conflicts Human-First",
+    body: "Open the Conflicts tab to Keep Earlier, Accept Revised, Enter Clarified Statement, Ask Client (without prematurely resolving), Dismiss False Positive, or click Use Approved Client Answer with full resolution history preserved.",
+  },
+  {
+    code: "10 • READINESS",
+    title: "Check Explainable Readiness Score",
+    body: "Open the Readiness tab for a deterministic 0–100 score broken down across Functional Scope, Timeline, Budget, Design, Ownership, Acceptance, and Constraints, including critical blockers and safety caps (59/69/79/89).",
+  },
+  {
+    code: "11 • PARITY",
+    title: "Track Live Consistency Everywhere",
+    body: "Readiness scores, blocker counts, and open conflict counts update deterministically across Workspace tabs, Dashboard project cards, Copy All Output, Document Previews, PDF/Markdown briefs, and Sheet 2 of Excel workbooks.",
+  },
+  {
+    code: "12 • EXPORTS",
+    title: "Export PDF, Markdown & Excel",
+    body: "Open the Export menu to Preview Document, Download A4 PDF (.pdf) Project Briefs, Download or Copy GitHub-compatible Markdown (.md), or Export the 5-sheet Client Clarification Excel (.xlsx) workbook — reflecting approved answers and team edits automatically.",
+  },
+  {
+    code: "13 • PRESERVATION",
+    title: "Re-Analyse Threads Safely",
+    body: "Appending new follow-up messages to saved projects re-runs extraction and contradiction checks while preserving approved client answers, manually edited brief fields, and resolved or dismissed conflict history.",
   },
 ] as const;
 
@@ -181,25 +216,29 @@ export function HowToUseClient() {
         </Button>
       </div>
 
-      {/* Six-Step Walkthrough */}
+      {/* Complete 13-Step Walkthrough */}
       <section aria-label="Step by step walkthrough" className="space-y-6">
         <MotionSectionReveal className="space-y-1.5">
-          <span className="text-eyebrow block">WORKFLOW</span>
+          <span className="text-eyebrow block">COMPLETE WORKFLOW (STEPS 01–13)</span>
           <ScrollReveal
             as="h2"
             mode="enter"
             splitBy="words"
             effect="fade"
-            stagger={0.025}
-            duration={0.8}
-            baseOpacity={0.18}
+            stagger={0.02}
+            duration={0.35}
+            baseOpacity={0.25}
             baseRotation={0}
-            enableBlur={true}
-            blurStrength={3}
+            enableBlur={false}
             textClassName="text-headline-md font-headline font-bold text-[#F4F1DE] lg:text-headline-lg"
           >
             How Reqwise Works — Step by Step
           </ScrollReveal>
+          <p className="max-w-3xl text-body-sm leading-[1.6] text-[#C4CAD4]">
+            From initial vague message intake and multi-message follow-ups to
+            live client Q&amp;A links, contradiction resolution, deterministic
+            readiness scoring, and client-ready PDF, Markdown, and Excel exports.
+          </p>
         </MotionSectionReveal>
 
         <MotionStaggerGroup className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -245,12 +284,11 @@ export function HowToUseClient() {
               mode="enter"
               splitBy="words"
               effect="fade"
-              stagger={0.025}
-              duration={0.8}
-              baseOpacity={0.18}
+              stagger={0.02}
+              duration={0.35}
+              baseOpacity={0.25}
               baseRotation={0}
-              enableBlur={true}
-              blurStrength={3}
+              enableBlur={false}
               textClassName="font-editorial text-headline-md font-bold text-[#F4F1DE] lg:text-headline-lg"
             >
               Understanding Confirmed, Unclear, and Missing
@@ -622,7 +660,8 @@ export function HowToUseClient() {
         <ul className="mt-1 list-disc space-y-1.5 pl-4 text-xs leading-relaxed">
           <li>
             AI requirement interpretations still require human review before
-            sending quotes or contracts.
+            sending quotes or contracts. Neither AI proposals nor readiness scores
+            are substitutes for human engineering sign-off.
           </li>
           <li>
             Exact quote matching proves a phrase exists in the original text—it
@@ -633,8 +672,11 @@ export function HowToUseClient() {
             project context, not mandatory features.
           </li>
           <li>
-            Live analysis depends on Google Gemini API availability and
-            rate/quota limits.
+            Live AI analysis depends on Google Gemini API availability and
+            rate/quota limits. Client-ready PDF, Markdown, and Excel exports run
+            deterministically without extra AI calls, and every exported brief
+            clearly flags open conflicts or unresolved items for review before
+            formal client sign-off.
           </li>
         </ul>
       </Alert>

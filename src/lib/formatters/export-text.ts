@@ -1,5 +1,8 @@
+import { calculateProjectReadiness } from "@/lib/readiness/readiness-calculator";
+import { synchronizeApprovedClarifications } from "@/lib/workspace/clarification-sync";
 import type { AnalysisResult, ProjectBrief } from "@/types/analysis";
 import type {
+  ApprovedClarificationContext,
   BriefFieldKey,
   WorkspaceDeliverable,
   WorkspaceQuestion,
@@ -132,24 +135,105 @@ export function formatCompleteAnalysisForCopy(params: {
   editedBriefFields: BriefFieldKey[];
   deliverables: WorkspaceDeliverable[];
   questions: WorkspaceQuestion[];
+  approvedClarifications?: ApprovedClarificationContext[];
+  pendingSubmittedSessionsCount?: number;
 }): string {
-  const { result, brief, editedBriefFields, deliverables, questions } = params;
+  const {
+    result,
+    brief,
+    editedBriefFields,
+    deliverables,
+    questions,
+    approvedClarifications = [],
+    pendingSubmittedSessionsCount = 0,
+  } = params;
   const { confirmed, unclear, missing } = result.summaryCounts;
+  const openConflicts = (result.contradictions ?? []).filter(
+    (c) => c.resolutionStatus === "open"
+  );
+  const disputedIds = new Set<string>();
+  for (const c of openConflicts) {
+    if (c.affectedSourceRequirementId) disputedIds.add(c.affectedSourceRequirementId);
+    if (c.affectedRequirementId) disputedIds.add(c.affectedRequirementId);
+  }
+  const synced = synchronizeApprovedClarifications({
+    requirements: result.requirements,
+    brief,
+    editedBriefFields,
+    questions,
+    approvedClarifications,
+    disputedIds,
+  });
+  const readiness = calculateProjectReadiness({
+    projectTitle: result.projectTitle,
+    originalRequest: result.originalRequest,
+    requirements: result.requirements,
+    contradictions: result.contradictions ?? [],
+    brief: synced.brief,
+    questions: synced.filteredQuestions,
+    messages: result.messages,
+    approvedClarifications,
+    conflictDetectionStatus: result.conflictDetectionStatus,
+    analysisWarnings: result.analysisWarnings,
+    pendingSubmittedSessionsCount,
+  });
 
   const parts: string[] = [
     `REQWISE REQUIREMENT ANALYSIS — ${result.projectTitle}`,
     "========================================",
-    `Summary: ${confirmed} Confirmed | ${unclear} Unclear | ${missing} Missing`,
+    `Summary: ${confirmed} Confirmed | ${unclear} Unclear | ${missing} Missing | ${openConflicts.length} Open Conflicts`,
+    "",
+    "PROJECT READINESS:",
+    `Score: ${readiness.score} / 100 (${readiness.status})`,
+    `Breakdown: ${readiness.counts.confirmed} Confirmed | ${readiness.counts.unclear} Unclear | ${readiness.counts.missing} Missing | ${readiness.counts.disputed} Disputed (Total ${readiness.counts.total})`,
+    `Critical Blockers: ${readiness.criticalBlockerCount} | Open Conflicts: ${readiness.openConflictCount}`,
+    `Evaluated Categories: ${readiness.categories.filter((c) => c.isApplicable).length} applicable (unreferenced optional areas marked Not Applicable do not penalize score)`,
+    ...readiness.calculationSteps.map((step) => `- ${step}`),
+    ...(readiness.blockers.length > 0
+      ? [
+          "Top Blockers:",
+          ...readiness.blockers
+            .slice(0, 5)
+            .map((b) => `  * [${b.severity.toUpperCase()}] ${b.title}: ${b.whyItBlocks}`),
+        ]
+      : ["Top Blockers: None"]),
+    ...(readiness.recommendations.length > 0
+      ? [
+          "Recommended Next Actions:",
+          ...readiness.recommendations
+            .slice(0, 5)
+            .map(
+              (rec) =>
+                `  ${rec.rank}. ${rec.title}${
+                  rec.scoreImprovementPreview ? ` (${rec.scoreImprovementPreview})` : ""
+                }`
+            ),
+        ]
+      : []),
+    `Note: ${readiness.disclaimer}`,
     "",
     "ORIGINAL CLIENT REQUEST (UNTOUCHED):",
     result.originalRequest,
     "",
-    formatBriefForCopy(result.projectTitle, brief, editedBriefFields),
+    formatBriefForCopy(result.projectTitle, synced.brief, editedBriefFields),
     "",
     formatChecklistForCopy(result.projectTitle, deliverables),
     "",
-    formatQuestionsForCopy(result.projectTitle, questions),
+    formatQuestionsForCopy(result.projectTitle, synced.filteredQuestions),
   ];
+
+  if (result.contradictions && result.contradictions.length > 0) {
+    parts.push("");
+    parts.push("CONTRADICTION REVIEW LOG:");
+    for (const c of result.contradictions) {
+      parts.push(
+        `- [${c.resolutionStatus.toUpperCase()} / ${c.severity.toUpperCase()}] ${c.title}: ${c.explanation}`
+      );
+      if (c.resolutionExplanation) {
+        parts.push(`  Resolution: ${c.resolutionExplanation}`);
+      }
+    }
+  }
 
   if (result.analysisWarnings.length > 0) {
     parts.push("");

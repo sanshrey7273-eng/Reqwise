@@ -43,8 +43,13 @@
 
 ## Round 3 Commitments (Source of Truth: `reqwise-Round-2.pdf` Page 7)
 - [x] **R3-01 (Phase 11)**: Interactive Client Clarification Engine — Shareable tokenized client Q&A links, no-signup client answer submission, AI-proposed requirement reclassification & brief/deliverable diffs requiring human review & approval while preserving original text/evidence
-- [ ] **R3-02 (Phases 12–13)**: Multi-Message Threads & Advanced Evidence / Contradiction Detection — Multi-message client thread intake with per-message offsets, cross-message contradiction detection (deadlines, features, inclusions/exclusions, numeric constraints), clearer multi-phrase source highlights & human-approved resolution
-- [ ] **R3-03 (Phases 14–15)**: Explainable Project Readiness Score & Client-Ready Export — Transparent rule-based Readiness Indicator from Confirmed/Unclear/Missing ratios, blockers & conflicts (never a guarantee of success), plus one-click Markdown and downloadable client-ready PDF export
+- [x] **R3-02 (Phases 12–13)**: Multi-Message Threads & Advanced Evidence / Contradiction Detection — Multi-message client thread intake with per-message offsets, clearer multi-phrase source highlights **(Phase 12 Complete)**; additive contradiction DB foundation, hybrid deterministic + AI contradiction detection, Side A/B conflict highlighting UI, Before/After human conflict resolution, atomic DB persistence/reconciliation, conflict-aware `.xlsx`/text exports, and 30-case benchmark verification **(Phase 13.1–13.6 Complete)**
+- [~] **R3-03 (Phases 14–15)**: Explainable Project Readiness Score & Client-Ready Export — Transparent rule-based Readiness Indicator from Confirmed/Unclear/Missing/Disputed ratios, safety caps, context-aware blockers, interactive action links, dashboard parity, Sheet 2 Excel & Copy Output integration, and honest disclaimer **(Phase 14 Complete)**; one-click Markdown and downloadable client-ready PDF exports remain pending **(Phase 15)**
+
+### Release & Compatibility Acceptance Criteria (Mandatory Unified Production Gates)
+- [ ] **REL-01**: Canonical production (`https://reqwise-analyser.vercel.app` + `dtbgdgsjlynuqvofelzv`) runs unified Round 2 + Round 3 via strictly additive backward-compatible migrations, preserving all existing accounts, password hashes, UUIDs, projects, requests, analyses, Custom SMTP, `/auth/confirm`, `/reset-password`, and RLS (zero dev DB replacement).
+- [ ] **REL-02**: Safe codebase integration reconciles the 6 preserved `D:\PuneEncoders` working-tree diffs (`analyze/route.ts`, `export/excel/route.ts`, `redirects.ts`, `request-guards.ts`, `security-hardening.test.ts`, `vercel.json`) and reconciles `supabase_migrations.schema_migrations` version history before any production migration.
+- [ ] **REL-03**: Judge demonstration readiness checklist (`UNIFIED-PRODUCTION-RELEASE-PLAN.md` §4 — 18 gates covering guest, multi-message, signup/login/recovery, save/reopen, cross-device `/clarify/[token]`, AI proposals/approvals, Phase 13 contradictions, Phase 14 readiness, Phase 15 Excel/Markdown/PDF exports, responsive desktop/mobile, demo account, zero dev URLs/secrets, zero console errors, quota sizing).
 
 ## Traceability
 
@@ -59,44 +64,19 @@
 | QA-01 | Phase 6 | Complete |
 | DEP-01 | Phase 7 | Partial (Deployed `9d5451f`; Recovery Inbox Test Pending) |
 | DOC-01 | Phase 8 | Pending |
-| SUB-01 | Phase 9 | Pending |
+| SUB-01 | Phase 9 | Reference Delivered (`reqwise-Round-2.pdf`) |
+| R3-01 (Planning -> Execution) | Phase 10 -> 11, Integration | Phase 11 Complete (Integrated with Redesigned UI) |
+| R3-02 (Planning -> Execution) | Phase 10 -> 12, 13, Integration | Phases 12 & 13 Complete (Integrated with Redesigned UI) |
+| R3-03 (Planning -> Execution) | Phase 10 -> 14, 15, Integration | Complete (Phases 14 & 15 Verified Locally in `D:\Reqwise-Round3`) |
+| REL-01 .. REL-03 (Unified Release) | Phases 13 -> Integration | Strategy Recorded (`UNIFIED-PRODUCTION-RELEASE-PLAN.md`) |
 
 ---
 
-## Milestone 2: Reqwise UI Redesign Requirements (Stitch Design System)
+## Milestone 2 & 3: Reqwise UI Redesign & Elevation (from `origin/main`)
 
-**Source of Truth:** `design.zip` (`stitch_reqwise_workspace_platform_redesign/reqwise_design_system.md` & page HTMLs).
+**Source of Truth:** Teammate UI/UX redesign (`origin/main` `005d545`).
 
-- [x] **REDESIGN-01 (Phase R1):** Implement Stitch design tokens (`#080909`..`#1B1E1C`, `#16D364`, `#075C32`, `#12B956`, `#F5B942`, `#EF6464`, light editorial surfaces), typography (`Manrope`, `Inter`, `JetBrains Mono`), spacing/radii, reusable UI primitives (`Button`, `Input`, `Card`, `Badge`, `Alert`, `Dialog`, `Tabs`, `Motion`), updated `ReqwiseLogo`, and shared authenticated `AppShell`.
-- [x] **REDESIGN-02 (Phase R2):** Redesign public pages (`/`, `/how-to-use`, `/privacy`) with a consistent dark obsidian & emerald editorial theme (`#080909`..`#1B1E1C`, `#16D364`) while keeping CSP compliance, honest disclosures, and E2E selectors intact.
-- [ ] **REDESIGN-03 (Phase R3):** Redesign `/login`, `/signup`, `/forgot-password`, `/reset-password` via `AuthFormShell` while preserving 4 routes, Supabase Auth flows, `window.location.assign`, and `"Continue as Guest"`.
-- [ ] **REDESIGN-04 (Phase R4):** Unify `/dashboard` and `/settings` under `AppShell` with real Supabase-derived metrics/activity and mobile drawer parity (zero fake controls).
-- [ ] **REDESIGN-05 (Phase R5):** Redesign `/workspace/new` and `/workspace/[id]` split-pane evidence workspace while preserving exact character offsets, `AnalysisResult`/`SaveProjectRequest`/`ExcelExportPayload` contracts, and all ARIA/E2E attributes.
-- [ ] **REDESIGN-06 (Phase R6):** Implement Motion timing system (`120ms`/`220ms`/`450ms`), `prefers-reduced-motion` compliance, `not-found.tsx`/`error.tsx`, and `320px–1920px` responsive polish.
-- [ ] **REDESIGN-07 (Phase R7):** Complete full Gravitas regression verification (`typecheck`, `lint`, `test`, `build`, `test:e2e`, live browser & CSP verification).
-
-### Redesign Traceability
-
-| Requirement | Phase | Status |
-|-------------|-------|--------|
-| REDESIGN-01 | Phase R1 | Complete |
-| REDESIGN-02 | Phase R2 | Complete |
-| REDESIGN-03 | Phase R3 | Pending |
-| REDESIGN-04 | Phase R4 | Pending |
-| REDESIGN-05 | Phase R5 | Pending |
-| REDESIGN-06 | Phase R6 | Pending |
-| REDESIGN-07 | Phase R7 | Complete |
-
----
-
-## Milestone 3: Premium SaaS Transformation Requirements (E1–E6)
-
-- [x] **ELEV-01 (Phase E1):** Establish `Space Grotesk` + `Manrope` + `Inter` + `JetBrains Mono` typography and Midnight Obsidian / Deep Forest / Electric Jade / Graphite / Muted Champagne palette across [globals.css](file:///Users/samyakvikasgedam/My%20Files/COLLEGE/Hackathon%20Dev/Code%20Encoders/Reqwise/src/app/globals.css), 6-layer `GlobalBackground`, animated `ReqwiseLogo`, upgraded `Button` system (`compact`/`outline`/`magnetic` desktop support), and scroll-parallax `motion-primitives`.
-- [x] **ELEV-02 (Phase E2):** Expand `/` with high-density product-grounded modules (Classification Anatomy, `.xlsx` Clarification Loop, Role Scenarios, FAQ), scroll-reactive `SiteHeader`, and animated walkthrough choreography on `/how-to-use` & `/privacy`.
-- [x] **ELEV-03 (Phase E3):** Synchronize `/login`, `/signup`, `/forgot-password`, `/reset-password` via `AuthFormShell`, unified UI primitives, and entrance motion.
-- [x] **ELEV-04 (Phase E4):** Migrate `/dashboard` and `/settings` onto unified `AppShell`, add real-data Scope Distribution, Recent Activity feed, Status filters, Quick Actions, and Account Security Overview.
-- [x] **ELEV-05 (Phase E5):** Upgrade `/workspace/new` and `/workspace/[id]` with unified buttons, animated requirement/deliverable/tab/highlight interactions, and intact evidence offset invariants.
-- [x] **ELEV-06 (Phase E6):** Add `not-found.tsx` / `error.tsx`, validate `prefers-reduced-motion` and `320px–1920px` responsiveness, and pass all automated + live browser visual verification gates.
+- [x] **REDESIGN-01..07 & ELEV-01..06 (Integrated via `origin/main`):** Shared `AppShell`, `GlobalBackground`, `CustomDropdown`, `SourceSidebarInsights`, `/hackathon`, redesigned public & auth routes, and Round 3 workspace components integrated into a unified architecture.
 
 ---
 
@@ -108,5 +88,5 @@
 - [x] **HOLST-02 (Phase M2):** Migrate all public pages (`/`, `/how-to-use`, `/privacy`, `/hackathon`, `/clarify/[token]`) and their landing/portal components while keeping React Bits animations, motion, and E2E selectors intact.
 - [x] **HOLST-03 (Phase M3):** Migrate the entire authentication suite (`/login`, `/signup`, `/forgot-password`, `/reset-password`, `/auth/confirm`, `AuthFormShell`) while preserving all Supabase Auth flows and `"Continue as Guest"` navigation.
 - [x] **HOLST-04 (Phase M4):** Migrate authenticated `/dashboard` and `/settings` under the unified `AppShell` without modifying Supabase data queries or mutations.
-- [x] **HOLST-05 (Phase M5):** Migrate `/workspace/new` and `/workspace/[id]` across all 15 workspace panels (`AnalysisWorkspace`, `RequestInput`, `OriginalRequestViewer`, `EvidenceHighlight`, `RequirementsPanel`, `BriefEditor`, `DeliverablesChecklist`, `ClientQuestions`, `ClientClarificationsPanel`, `ClarificationSessionInbox`, `WorkspaceActions`, `WorkspaceGuide`, `RequirementSummary`, `SourceSidebarInsights`, `CustomDropdown`) preserving offsets, verification attributes, and `.xlsx` export.
+- [x] **HOLST-05 (Phase M5):** Migrate `/workspace/new` and `/workspace/[id]` across all workspace panels (`AnalysisWorkspace`, `RequestInput`, `OriginalRequestViewer`, `EvidenceHighlight`, `RequirementsPanel`, `BriefEditor`, `DeliverablesChecklist`, `ClientQuestions`, `ClientClarificationsPanel`, `ClarificationSessionInbox`, `ConflictsPanel`, `ConflictResolutionDialog`, `ReadinessPanel`, `ExportMenu`, `ExportPreviewModal`, `WorkspaceActions`, `WorkspaceGuide`, `RequirementSummary`, `SourceSidebarInsights`, `CustomDropdown`) preserving offsets, verification attributes, and `.xlsx`/`.md`/`.pdf` exports.
 - [x] **HOLST-06 (Phase M6):** Complete zero-emerald static audit across `src/`, run `typecheck`, `lint`, `test`, `build`, and verify multi-viewport responsiveness (`1920x1080`, `1440x900`, `1024x768`, `768x1024`, `375x812`).

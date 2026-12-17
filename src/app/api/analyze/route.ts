@@ -143,11 +143,19 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   }
 
   try {
+    const combinedTextForBudget =
+      validation.messages && validation.messages.length > 0
+        ? validation.messages.map((m) => m.body).join("\n")
+        : validation.request;
+
     const result = await runAnalysisPipeline(validation.request, {
       projectTitle: validation.projectTitle,
+      messages: validation.messages,
       initialWarnings: validation.warnings,
-      provider: (reqText, title) =>
+      provider: (reqText, title, ctx) =>
         generateStructuredAnalysisWithGemini(reqText, title, {
+          messages: ctx?.messages,
+          approvedRequirements: ctx?.approvedRequirements,
           onAttempt: async () => {
             const globalDecision = await enforceRateLimitRules(
               buildGlobalGeminiAttemptRules()
@@ -160,7 +168,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
               );
             }
             const tpmDecision = consumeGeminiTokenBudget(
-              estimateGeminiAttemptTokens(reqText)
+              estimateGeminiAttemptTokens(combinedTextForBudget)
             );
             if (!tpmDecision.allowed) {
               throw new GlobalBudgetError(

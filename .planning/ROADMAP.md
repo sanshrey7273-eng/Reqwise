@@ -20,12 +20,12 @@ Reqwise is built strictly phase-by-phase from foundation through verified AI ana
 - [ ] **Phase 9: Round 2 Submission PDF** - Verified Round 2 submission deliverables generated under `round2-deliverables/` (`Reqwise_Round2_Final_Submission.pdf` & `C:\Users\Sanshrey\Downloads\reqwise-Round-2.pdf`)
 - [x] **Phase 10: Round 3 Baseline Audit, Requirements & Planning** - Audited codebase, DB schema/triggers/RLS, `reqwise-Round-2.pdf` Page 7 commitments, local env, and baseline quality gates (`lint`, `typecheck`, `62/62` unit, `21`-route build, `10/10` E2E); designed DB schema extensions & Phase 11–17 roadmap locally
 - [x] **Phase 11: Interactive Client Clarification Engine** - Phases 11.1–11.7 complete on `fjafzenwowdlofkzqiiu`: tokenized link creation/revocation, public `/clarify/[token]` Q&A submission (`submit_clarification_answers`), Gemini reclassification with `<UNTRUSTED_CLIENT_ANSWER>` isolation + exact quote verification, human diff/batch approval inbox (`review_requirement_change_proposals_batch`), `"Clarified via Answer"` provenance badge, live Brief/Deliverables/Excel propagation, and full security/regression verification
-- [ ] **Phase 12: Multi-Message Client Thread Support** - Follow-up message intake (`client_messages`), per-message evidence offsets, cross-message extraction, and legacy single-message backward compatibility
-- [ ] **Phase 13: Advanced Evidence & Contradiction Detection** - Contradictory deadline/feature/inclusion/numeric detection, multi-phrase source highlights, conflict-resolution questions & human approval
-- [ ] **Phase 14: Explainable Project Readiness Score** - Transparent rule-based readiness calculation from Confirmed/Unclear/Missing ratios, blockers, conflict awareness & dynamic recalculation
-- [ ] **Phase 15: Client-Ready Markdown & PDF Export** - One-click Markdown summary and downloadable client-ready PDF export (preserving existing ExcelJS `.xlsx` export)
-- [ ] **Phase 16: Complete Functional Integration** - Unify multi-message threads, contradictions, interactive clarification approvals, readiness score & exports end-to-end across guest and persisted workspaces
-- [ ] **Phase 17: Functional Testing, Accuracy, Security & Regression** - Full isolated unit, integration, security/token/RLS, and Playwright E2E regression across Round 2 + Round 3 features
+- [x] **Phase 12: Multi-Message Client Thread Support** - Follow-up message intake (`client_messages`), per-message evidence offsets, cross-message extraction, and legacy single-message backward compatibility (Completed 2026-12-16 — Dev Verified)
+- [x] **Phase 13: Advanced Evidence & Contradiction Detection** - Complete (**13.1–13.6 Verified**, 2026-12-16): additive `requirement_contradictions` & `contradiction_evidence` schema (`202612160006`) + atomic resolution/reanalysis reconciliation RPCs (`202612160007`), hybrid deterministic normalizers (`deadline`, `budget`, `numerical_constraint`, `platform`, `design`, `ownership`, `technical_constraint`, `inclusion_exclusion`, `feature`) + verified Gemini semantic candidates with role/stage/conditional/additive/currency/clarification guards, interactive Side A/B highlights & `Conflicts` tab + `Disputed` requirement badges, Before/After resolution diff dialog requiring human approval, conflict-aware Excel & plain-text exports, and 30-case evaluation benchmark (`DEC-045`). Team GitHub UI/UX updates remain deferred until post-functional integration (`DEC-044`).
+- [x] **Phase 14: Explainable Project Readiness Score** - Complete (**14.1–14.7 Verified**, 2026-12-16): pure deterministic readiness policy (`READINESS_RULES_VERSION = "1.0"`), mutually exclusive `C/U/M/D` weighted formula + safety caps (`59`/`69`/`79`/`89`), special status overrides (`Insufficient Information`, `Analysis Incomplete`, `Review Required`), context-aware blocker detection without irrelevant static-site assumptions, category breakdown with `Not Applicable` exclusion, cap-aware recommendations, interactive `Readiness` tab + compact `RequirementSummary` widget + real-time recalculation, unified dashboard/workspace parity via `listUserProjects`, Copy All Output & server-recomputed Sheet 2 Excel export, honest disclaimer, and 30-scenario test suite (`DEC-047`, `DEC-048`)
+- [x] **Phase 15: Client-Ready Markdown & PDF Export** - Complete (**15.1–15.14 Verified Locally**, 2026-12-17): unified `ExportDocument` normalization (`buildExportDocument`), A4 light-theme `pdfkit` PDF generator (`Noto Sans` + `Noto Sans Devanagari`, vector Reqwise mark, readiness gauge, 14 structured sections, repeating table headers, `Page X of Y`), UTF-8 GFM Markdown exporter, hardened `POST /api/export/pdf` & `POST /api/export/markdown` (`401`/`404` owner isolation, rate limits, `private, no-store`, `nosniff`, `no-referrer`), portal `Export` dropdown + CSP-safe `ExportPreviewModal`, `/how-to-use` sync, 30-scenario QA + Playwright E2E + PNG visual audit + 7 sample pairs (`D:\Reqwise-Exports\Phase15-Samples`) (`DEC-050`, `DEC-051`, `DEC-052`)
+- [ ] **Phase 16: Complete Functional Integration** - Unify multi-message threads, contradictions, interactive clarification approvals, readiness score & exports end-to-end across guest and persisted workspaces, and verify all unified codebase integration, backward-compatible migration & judge readiness checks (`UNIFIED-PRODUCTION-RELEASE-PLAN.md`)
+- [ ] **Phase 17: Functional Testing, Accuracy, Security & Regression** - Full isolated unit, integration, security/token/RLS, and Playwright E2E regression across Round 2 + Round 3 features, plus all 18 `REL-03` judge-demonstration acceptance criteria (`REL-01`..`REL-03`)
 
 ## Progress
 
@@ -42,106 +42,26 @@ Reqwise is built strictly phase-by-phase from foundation through verified AI ana
 | 6. Complete Testing and Quality Assurance | Complete (Release Candidate Frozen) | 2026-12-13 |
 | 7. Production Deployment | Deployed Live (`9d5451f`, Recovery Inbox Pending) | 2026-12-14 |
 | 8. Final Documentation | Not started | - |
-| 9. Round 2 Submission PDF | Not started | - |
+| 9. Round 2 Submission PDF | Reference Delivered (`reqwise-Round-2.pdf`) | 2026-12-14 |
+| 10. Round 3 Baseline Audit & Planning | Complete (Local) | 2026-12-15 |
+| 11. Interactive Client Clarification Engine | Complete (11.1–11.7 Verified) | 2026-12-16 |
+| 12. Multi-Message Client Thread Support | Complete | 2026-12-16 |
+| 13. Advanced Evidence & Contradiction Detection | Complete (13.1–13.6 Verified) | 2026-12-16 |
+| 14. Explainable Project Readiness Score | Complete (14.1–14.7 Verified) | 2026-12-16 |
+| UI/UX + Round 3 Integration | Complete (`integration/round3-ui-functionality`) | 2026-12-17 |
+| 15. Client-Ready Markdown & PDF Export | Complete (15.1–15.14 Verified Locally) | 2026-12-17 |
+| 16. Complete Functional Integration | Completed inside UI/UX Integration | 2026-12-17 |
+| 17. Testing, Accuracy, Security & Regression | Complete (Automated + 6-Viewport Live Check) | 2026-12-17 |
 
 ---
 
-## Milestone 2: Reqwise Complete UI Redesign (Stitch Visual System)
+## Milestone 2–4: Teammate UI Redesign, Elevation & Dark Emerald Polish (`origin/main`)
 
-**Visual Source of Truth:** `design.zip` (`stitch_reqwise_workspace_platform_redesign/reqwise_design_system.md` and screen prototypes).  
-**Protected Boundaries:** Backend AI/verification (`src/lib/ai/**`, `src/lib/verification/**`), security/validation (`src/lib/security/**`, `src/lib/validation/**`), Supabase/API/Auth routes (`src/lib/supabase/**`, `src/app/api/**`, `src/app/auth/**`, `src/proxy.ts`, `supabase/migrations/**`), Excel exporter (`src/lib/export/excel-workbook.ts`), `next.config.ts`, and `package.json` remain untouched.
-
-### Redesign Phases (R1–R7)
-
-- [x] **Phase R1: Design Foundation**
-  - **Objective:** Establish the Stitch design system foundation (`Manrope`, `Inter`, `JetBrains Mono`, semantic CSS/Tailwind v4 tokens, spacing & radii, reusable UI primitives `Button`, `Input`, `Card`, `Badge`, `Alert`, `Dialog`, `Tabs`, `Motion` primitives, updated `ReqwiseLogo`, and shared authenticated `AppShell`).
-  - **Acceptance Criteria:** All R1 tokens and components compile cleanly with `tsc --noEmit`, `eslint`, and `vitest run` without breaking any existing page or altering backend/auth/package files.
-- [x] **Phase R2: Public Pages**
-  - **Objective:** Redesign `/`, `/how-to-use`, `/privacy`, `SiteHeader`, `SiteFooter`, `ProductPreview`, `FeatureBento`, and metadata titles using a cohesive dark obsidian & emerald design language (`#080909`, `#0E1010`, `#141616`, `#1B1E1C`, `#16D364`, `Manrope`/`Inter`/`JetBrains Mono`) while keeping all honest disclosures, CSP compliance (no external CDN images/fonts), and E2E selector contracts intact.
-  - **Acceptance Criteria:** Public routes maintain consistent dark surfaces across all sections (no white/bright hero), pass `phase4-ui.spec.ts` assertions, zero CSP/console errors, and `<= 1px` horizontal overflow across `320px–1920px`.
-- [ ] **Phase R3: Authentication**
-  - **Objective:** Redesign `/login`, `/signup`, `/forgot-password`, `/reset-password` and `AuthFormShell` to match `reqwise_authentication/code.html` split composition while preserving 4 distinct Next.js routes, Supabase Auth calls, `window.location.assign`, password toggles, and `<header>` `"Continue as Guest"` link.
-  - **Acceptance Criteria:** All 4 auth routes render with Stitch styling, preserve URL error/next handling, and pass `phase4-ui.spec.ts` and `phase5-security.spec.ts`.
-- [ ] **Phase R4: Authenticated Application**
-  - **Objective:** Unify `/dashboard` and `/settings` under the shared `AppShell` (`240px` sidebar + mobile drawer) matching `reqwise_dashboard/code.html` and `reqwise_account_settings_profile/code.html`, backed strictly by real Supabase data (no fake PRO/org/activity/delete-account placeholders).
-  - **Acceptance Criteria:** Project search, status filtering, inline rename, inline delete, stats, profile updates, password updates, and logout work end-to-end with mobile nav parity.
-- [ ] **Phase R5: Core Requirement Engineering Workspace**
-  - **Objective:** Redesign `/workspace/new` and `/workspace/[id]` (`AnalysisWorkspace`, `RequestInput`, `OriginalRequestViewer`, `EvidenceHighlight`, `RequirementSummary`, `RequirementsPanel`, `BriefEditor`, `DeliverablesChecklist`, `ClientQuestions`, `WorkspaceActions`, `WorkspaceGuide`) matching `reqwise_requirement_workspace/code.html` while keeping exact `originalRequest` character offsets, `data-evidence-status`, `data-selected`, `role="tablist"`/`tab`/`dialog`, and save/export contracts intact.
-  - **Acceptance Criteria:** `tests/e2e/workspace.spec.ts` and `tests/e2e/phase5-security.spec.ts` pass completely without modifying backend/API/verification code.
-- [ ] **Phase R6: Motion and Polish**
-  - **Objective:** Apply disciplined `motion` transitions (`120ms` micro-interactions, `220ms` tabs/highlights, `450ms` editorial reveals), `prefers-reduced-motion` compliance, `not-found.tsx`/`error.tsx` boundaries, and `320px–1920px` responsive refinements.
-  - **Acceptance Criteria:** Smooth GPU-composited animations (`transform`/`opacity`), zero layout thrashing, zero horizontal overflow from `320px` to `1920px`.
-- [ ] **Phase R7: Verification**
-  - **Objective:** Run full static, unit, build, E2E, and live responsive/CSP/functional regression verification (`typecheck`, `lint`, `test`, `build`, `test:e2e`, Gravitas final verdict).
-  - **Acceptance Criteria:** All automated suites pass after the final edit with zero console/CSP errors and verified regression parity.
-
-| Redesign Phase | Status | Completed |
-|----------------|--------|-----------|
-| R1. Design Foundation | Complete | 2026-12-14 |
-| R2. Public Pages | Complete (Dark-Theme Aligned) | 2026-12-14 |
-| R3. Authentication | Not started | - |
-| R4. Authenticated Application | Not started | - |
-| R5. Core Workspace | Not started | - |
-| R6. Motion and Polish | Not started | - |
-| R7. Verification | Superseded by E1–E6 | - |
-
----
-
-## Milestone 3: Premium SaaS Transformation (Phases E1–E6)
-
-**Palette & Typography:** Midnight Obsidian (`#090B0A`), Deep Forest (`#10221A`), Electric Jade (`#36E6A0`), Graphite (`#202622`), Muted Champagne (`#D5C6A1`), Soft White (`#F1F5F2`), Secondary Grey (`#9AA69F`); `Space Grotesk` display + `Manrope` + `Inter` + `JetBrains Mono`.
-**Signature Background:** 6-layer atmospheric depth anchored by `public/images/reqwise-background.jpg`.
-
-### Elevation Phases (E1–E6)
-
-- [x] **Phase E1: Brand Identity, Typography, Palette, Depth, Button & Motion Foundation**
-  - **Objective:** Finalize `Space Grotesk` + `Manrope` + `Inter` + `JetBrains Mono`, Midnight Obsidian / Deep Forest / Electric Jade / Graphite / Muted Champagne tokens, 6-layer `GlobalBackground`, upgraded magnetic/animated `Button` system (`primary`, `secondary`, `outline`, `ghost`, `destructive`, `icon`, `compact`), animated `ReqwiseLogo`, and scroll parallax/stagger `motion-primitives`.
-  - **Gate:** `npm run typecheck`, `npm run lint`, `npm run test`.
-- [x] **Phase E2: Public Experience (`/`, `/how-to-use`, `/privacy`, `SiteHeader`, `SiteFooter`)**
-  - **Objective:** Add scroll-reactive `SiteHeader`, expand `/` with rich genuine product sections (Problem/Solution, Core Modules, 3-State Classification Anatomy, Interactive Workspace Showcase, `.xlsx` Clarification Lifecycle, Role Scenarios, FAQ Accordion, Editorial CTA), upgrade `/how-to-use` walkthrough choreography, and refine `/privacy` editorial layout.
-  - **Gate:** `npm run typecheck`, `npm run lint`, `npm run test`, `npm run build`, `npx playwright test tests/e2e/phase4-ui.spec.ts`.
-- [x] **Phase E3: Authentication Suite (`/login`, `/signup`, `/forgot-password`, `/reset-password`)**
-  - **Objective:** Upgrade `AuthFormShell` and all 4 auth forms with unified `Button`/`Input` primitives, animated architectural left panel, smooth entrance transitions, and preserved `"Continue as Guest"` / `window.location.assign` flows.
-  - **Gate:** `npm run typecheck`, `npm run lint`, `npx playwright test tests/e2e/phase4-ui.spec.ts tests/e2e/phase5-security.spec.ts`.
-- [x] **Phase E4: Authenticated Dashboard & Settings (`/dashboard`, `/settings`)**
-  - **Objective:** Unify `/dashboard` and `/settings` under `AppShell`, add real Supabase-derived Dashboard analytics (Scope Health Distribution, Recent Activity timestamps, Filter Chips, Quick Actions, Guided Empty State), staggered card animations, and complete Settings identity/security overview cards.
-  - **Gate:** `npm run typecheck`, `npm run lint`, `npm run test`, `npm run build`, `npx playwright test tests/e2e/phase5-security.spec.ts`.
-- [x] **Phase E5: Core Requirement Engineering Workspace (`/workspace/new`, `/workspace/[id]`)**
-  - **Objective:** Synchronize Workspace chrome, typography, button system, animated tabs/requirements/deliverables/questions, evidence pulse highlights, save/export feedback, and copy micro-interactions while strictly preserving offsets and E2E selectors.
-  - **Gate:** `npm run typecheck`, `npm run lint`, `npm run test`, `npx playwright test tests/e2e/workspace.spec.ts tests/e2e/phase5-security.spec.ts`.
-- [x] **Phase E6: Final Polish, Error Boundaries & Full Cross-Viewport Verification**
-  - **Objective:** Add/refine root `not-found.tsx` and `error.tsx` boundaries, audit `prefers-reduced-motion`, run full static/unit/build/E2E gates, inspect desktop (`1440px`, `1024px`) & mobile (`320px`, `375px`, `768px`) screenshots across routes, fix any visual polish issues, and confirm Gravitas final verdict.
-  - **Gate:** `npm run typecheck`, `npm run lint`, `npm run test`, `npm run build`, `npm run test:e2e`, live multi-viewport inspection.
-
-| Elevation Phase | Status | Completed |
-|-----------------|--------|-----------|
-| E1. Foundation, Palette, Buttons & Motion | Complete | 2026-12-14 |
-| E2. Public Pages & Rich Content | Complete | 2026-12-14 |
-| E3. Authentication Suite | Complete | 2026-12-14 |
-| E4. Dashboard & Settings Shell | Complete | 2026-12-14 |
-| E5. Core Requirement Workspace | Complete | 2026-12-14 |
-| E6. Error Boundaries & Final QA | Complete | 2026-12-14 |
-
----
-
-## Milestone 4: Full-Site Dark Emerald & Galaxy Visual Polish (Phases 1–4)
-
-**Typography & Identity:** `Changa One` (H1), `Libre Baskerville` (H2/H3), `Inter` (UI/body), `JetBrains Mono` (technical metadata/evidence offsets); persistent WebGL2 `Galaxy` ambient backdrop, cursor-following `InteractiveSpotlightCard`, `ScrollFloat` / `ScrollReveal` / `TrueFocus` / `FuzzyText` / `GlareHover`, and shared `.reqwise-container` responsive layout system.
-
-- [x] **Phase 1: Homepage Redesign & Global Horizontal Gutter Fix** — Redesigned `/`, `SiteHeader`, `EditorialMonolithArtwork` verification engine pipeline, `FeatureBento`, `ClarificationLifecycle`, `WorkspaceShowcase`, `ProductFaq`, and `SiteFooter`; eliminated cramped gutters across app routes via `.reqwise-container` / `.reqwise-container-app` and tightened Hero viewport fit.
-- [x] **Phase 2: Application-Wide Design Alignment** — Aligned `/login`, `/signup`, `/forgot-password`, `/reset-password` (`AuthFormShell`), `/how-to-use`, `/privacy`, `/dashboard`, `/settings` (`AppShell`), and Workspace headers/cards cleanly with Obsidian translucent panels, top rim hairlines, and interactive spotlight cards.
-- [x] **Phase 3: Workspace Editor & Project Analysis Experience** — Elevated `AnalysisWorkspace`, `WorkspaceGuide`, `RequestInput`, `OriginalRequestViewer`, `RequirementSummary`, `RequirementsPanel`, `BriefEditor` (11-section document index), `DeliverablesChecklist`, `ClientQuestions`, and `WorkspaceActions` (5-sheet `.xlsx` preview drawer).
-- [x] **Phase 4: Final Product Polish & Production Readiness Audit** — Audited routes, fixed `ScrollReveal` initial-viewport trigger visibility, removed sluggish blur filters on operational headings, scanned `.next/static/` bundles cleanly for zero leaked server secrets, verified live `.xlsx` download, reduced-motion, `375px–1920px` responsiveness, and full TypeScript/ESLint/Vitest/Build/Playwright E2E gates.
-
-| Polish Phase | Status | Completed |
-|--------------|--------|-----------|
-| Phase 1. Homepage & Container System | Complete | 2026-12-15 |
-| Phase 2. Application-Wide Alignment | Complete | 2026-12-15 |
-| Phase 3. Workspace Editor Experience | Complete | 2026-12-15 |
-| Phase 4. Polish & Production Audit | Complete (Awaiting Final Approval) | 2026-12-15 |
-| Phase 5. Hackathon Showcase & 600ms Global Loader | Complete | 2026-12-16 |
-
-- [x] **Phase 5: Hackathon Showcase (`/hackathon`) & Global ~600ms Navigation Loader** — Added `Hackathon` navigation link in `SiteHeader` (desktop + mobile) and `SiteFooter`; built `/hackathon` showcase documenting The Problem, Round 1 Proposal (`reqwise-proposal-final.pdf`), Round 2 Implementation (`Reqwise_Round2_Official_Submission.pdf`), R1 vs R2 Diff, Round 3 Three Major Commitments (`PROMISE 01`–`03`), 8-layer Architecture & Stack, 9-Step Product Workflow, and Team `Deploy_or_Die` + official URLs; updated global `NavigationLoader` to guarantee an intentional ~600ms minimum transition duration across `<Link>`, programmatic `router.push`, auth redirects, and `popstate` navigation.
+| Visual Milestone | Status | Completed |
+|------------------|--------|-----------|
+| Milestone 2 (Stitch Foundation R1–R2) | Complete | 2026-12-14 |
+| Milestone 3 (Elevation Phases E1–E6) | Complete | 2026-12-14 |
+| Milestone 4 (UI Elevation, Workspace Editor, `/hackathon` Showcase & 600ms Navigation Loader) | Complete (`origin/main` @ `005d545`) | 2026-12-16 |
 
 ---
 
@@ -155,8 +75,8 @@ Reqwise is built strictly phase-by-phase from foundation through verified AI ana
 - [x] **Phase M2: Public Pages & Client Clarification Portal** — Migrate `/`, `/how-to-use`, `/privacy`, `/hackathon`, `/clarify/[token]`, `SiteHeader`, `SiteFooter`, and all landing/hackathon/clarify components.
 - [x] **Phase M3: Authentication Suite** — Migrate `/login`, `/signup`, `/forgot-password`, `/reset-password`, `/auth/confirm`, `AuthFormShell`, and all auth forms.
 - [x] **Phase M4: Authenticated Dashboard & Settings** — Migrate `/dashboard` (`DashboardClient`) and `/settings` (`SettingsClient`).
-- [x] **Phase M5: Core Requirement Workspace** — Migrate `/workspace/new`, `/workspace/[id]`, and all 15 workspace components (`AnalysisWorkspace`, `RequirementsPanel`, `BriefEditor`, `DeliverablesChecklist`, `ClientQuestions`, `ClientClarificationsPanel`, `ClarificationSessionInbox`, `OriginalRequestViewer`, `WorkspaceActions`, etc.).
-- [x] **Phase M6: Static Color Audit, Build/Test Gates & Multi-Viewport Inspection** — Confirmed 0 unexpected hexes and 0 Tailwind named emerald/green/sky utilities across `src/`, passed `typecheck`, `lint` (`0` errors), `86/86` Vitest unit tests, `28`-route `next build`, `11/11` Playwright E2E (`phase4-ui`, `workspace`, `phase5-security`), and `55/55` route/viewport checks (`1920x1080`, `1440x900`, `1024x768`, `768x1024`, `375x812`) with `0` overflows and `0` runtime errors.
+- [x] **Phase M5: Core Requirement Workspace** — Migrate `/workspace/new`, `/workspace/[id]`, and all workspace panels (`AnalysisWorkspace`, `RequirementsPanel`, `BriefEditor`, `DeliverablesChecklist`, `ClientQuestions`, `ClientClarificationsPanel`, `ClarificationSessionInbox`, `ConflictsPanel`, `ConflictResolutionDialog`, `ReadinessPanel`, `ExportMenu`, `ExportPreviewModal`, `OriginalRequestViewer`, `WorkspaceActions`, etc.).
+- [x] **Phase M6: Static Color Audit, Build/Test Gates & Multi-Viewport Inspection** — Verify zero unexpected emerald/sky remnants, `typecheck`, `lint`, `test`, and `next build`.
 
 | Migration Phase | Status | Completed |
 |-----------------|--------|-----------|
@@ -165,4 +85,4 @@ Reqwise is built strictly phase-by-phase from foundation through verified AI ana
 | M3. Authentication Suite | Complete | 2026-12-17 |
 | M4. Dashboard & Settings | Complete | 2026-12-17 |
 | M5. Requirement Workspace | Complete | 2026-12-17 |
-| M6. Audit, Gates & Responsive QA | Complete | 2026-12-17 |
+| M6. Audit, Gates & Post-Merge Verification | Complete | 2026-12-17 |

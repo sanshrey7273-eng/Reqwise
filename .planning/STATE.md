@@ -3,10 +3,10 @@ gsd_state_version: '1.0'
 status: active
 progress:
   total_phases: 17
-  completed_phases: 11
-  total_plans: 17
-  completed_plans: 12
-  percent: 71
+  completed_phases: 15
+  total_plans: 20
+  completed_plans: 17
+  percent: 88
 ---
 
 # Project State
@@ -16,20 +16,13 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-12)
 
 **Core value:** Separate explicitly Confirmed requirements from Unclear wording and Missing decisions with verified source evidence, never converting assumptions into facts.
-**Current focus:** Milestone 4 Phase 5 Complete — Added `/hackathon` Round 1/2/3 Showcase Page, `Hackathon` header navigation, and intentional 600ms global navigation loader; awaiting final owner approval for Phase 7 Production Deployment
+**Current focus:** **Phase 15 — Client-Ready PDF and Markdown Export + Critical Semantic & Consistency Corrections** synchronized with `origin/main` (`b6524a5`) and committed incrementally on `round3-dev` (`dtbgdgsjlynuqvofelzv`); ready for main PR review (`Phase 16+` not started).
 
 ## Current Position
 
-Phase: Milestone 4 Phase 5 — Hackathon Showcase & Global Page Loader (Complete)
-Status: Completed `/hackathon` showcase (9 sections faithfully built from Round 1 & Round 2 PDF submissions + Round 3 Promises 01–03), added `Hackathon` to `SiteHeader`/`SiteFooter`, and tuned `NavigationLoader` to a non-blocking 600ms minimum transition across all routes and back/forward navigation.
-Last activity: 2026-12-16 — Implemented `/hackathon` showcase page, updated navigation headers/footers, and calibrated global navigation loader minimum duration (`600ms`).
-**Current focus:** **Milestone 5 Complete (Holst Navy, Slate, Sage & Beige Color System Migration)** — Website-wide design migration across all routes, loaders, error boundaries, and shared components completed and verified; no commits/pushes made.
-
-## Current Position
-
-Phase: Milestone 5 Phases M1–M6 — Complete
-Status: Complete (Verified locally: `0` unexpected hexes / `0` Tailwind named color remnants in `src/`, `typecheck` 0 errors, `lint` 0 errors, `86/86` Vitest across `13` files, `28`-route `next build`, `11/11` Playwright E2E across `phase4-ui`, `workspace`, `phase5-security`, and `55/55` route/viewport checks across `1920x1080`, `1440x900`, `1024x768`, `768x1024`, `375x812` with `0` horizontal overflow and `0` runtime errors; authenticated `/dashboard`, `/settings`, `/workspace/[id]`, `/auth/confirm` visual styling verified via static audit + build/typecheck, live authenticated session screenshots not captured in unauthenticated Playwright run).
-Last activity: 2026-12-17 — Completed Milestone 5 website-wide Holst palette migration (Phases M1–M6) and verification.
+Phase: 15 of 17 Complete (Phases 0–7, 10–15, UI Integration & Holst Palette Migration Complete)
+Status: Merged `origin/main` Phase 12–15 functionality (threads, contradiction resolution, readiness scoring, PDF/Markdown/Excel exports) with `frontend` Milestone 5 Holst Navy/Slate/Sage/Beige visual system.
+Last activity: 2026-12-17 — Resolved `origin/main` -> `frontend` merge conflicts preserving both Phase 15 features and Holst design system.
 
 ## Accumulated Context
 
@@ -53,20 +46,39 @@ Last activity: 2026-12-17 — Completed Milestone 5 website-wide Holst palette m
 
 - Phase 11.3: Implemented unauthenticated `GET`/`HEAD /api/clarify/[token]` with isolated `SUPABASE_SECRET_KEY` `token_hash` lookup, strict DTO field allowlisting, consistent generic `404` on malformed/unknown tokens, non-leaking `410`/`409` status states, `30 RPM / 120 RPH` rate limiting, `X-Robots-Tag: noindex, nofollow, noarchive` + `Referrer-Policy: no-referrer` + `private, no-store` headers, and `/clarify/[token]` client Q&A portal (`Answered` / `Needs Discussion` / `Not Applicable`, `2,000`-char limit, submission disabled pending Phase 11.4).
 - Phase 11.4–11.7: Implemented continuous major-phase delivery (compile-checked during build, one comprehensive testing gate at phase end) for `POST /api/clarify/[token]/submit`, `GET .../sessions/[sessionId]`, `POST .../proposals`, `POST .../proposals/review`, `202612160004_phase11_batch_review_and_proposal_guards.sql` (`create_requirement_change_proposals` + `review_requirement_change_proposals_batch` with `reqwise.allow_proposal_rebase` non-conflicting sibling rebase), `ClarificationSessionInbox`, and workspace provenance/brief/deliverables sync without mutating `original_request` or `original_analysis`.
+- Phase 12 (12.1–12.7): Implemented `202612160005_phase12_client_messages_and_evidence.sql`, `client_messages` + `requirement_evidence` multi-source schema, `POST /api/projects/[id]/messages` & `POST /api/projects/[id]/messages/analyze`, `<<<REQWISE_MSG ...>>>` untrusted prompt fencing + per-message UTF-16 quote verification, `RequestInput` multi-message composer, expandable `OriginalRequestViewer` thread viewer with scroll-to-highlight, saved-project follow-up append + `pending_analysis` retry UI, `"From Follow-Up"` provenance badge, and Excel thread evidence attribution.
+- Post-Phase 12 Unified Architecture Migration:
+  - Discontinued temporary `fjafzenwowdlofkzqiiu` and dual-port local servers (`DEC-042`, superseding `DEC-041`).
+  - Established offline pre-migration backup (`D:\Reqwise-Backups\dtbgdgsjlynuqvofelzv-pre-round3-20261216\`) and applied `202612160001`–`202612160005` additively to permanent `dtbgdgsjlynuqvofelzv` (`auth.users=4`, `profiles=4`, `projects=3`, `client_messages=3`, `requirement_evidence=18` preserved).
+  - Configured `D:\Reqwise-Round3` as single local app on `http://localhost:3000` (`dtbgdgsjlynuqvofelzv`, `NEXT_PUBLIC_APP_URL=http://localhost:3000`), preserving `D:\PuneEncoders` untouched as local reference and leaving production `https://reqwise-analyser.vercel.app` Site URL, Gmail SMTP, and templates intact.
+
+### Phase 13.1 Update (2026-12-16)
+- Created offline logical backup (`D:\Reqwise-Backups\dtbgdgsjlynuqvofelzv-pre-phase13-1-20261216\`), rehearsed rollback + `202612160006` + 13-point DB security/integrity test on isolated `fjafzenwowdlofkzqiiu`, and applied `202612160006_phase13_contradiction_foundation` (`20261216113351`) additively to `dtbgdgsjlynuqvofelzv` (`DEC-043`).
+- Fixed saved-project `projectSummary` staleness in `src/lib/supabase/projects.ts` (`getSavedProjectById` recomputes `projectSummary` via `buildVerifiedProjectSummary` without touching `projects.original_analysis`).
+- Deferred team member's GitHub UI/UX improvements until the dedicated post-functional UI/UX integration phase (`DEC-044`).
+
+### Phase 13 Complete & Accuracy-Reviewed (13.1–13.6, 2026-12-16)
+- Implemented full Phase 13.1–13.6 pipeline plus Final Accuracy & Quality Review fixes: cross-category semantic deduplication + punctuation/word-digit normalization + supporting span preservation, sequential multi-message chaining + repeated-statement suppression + rejected-span / settled-history guards on re-analysis, compatible numeric-range/budget/milestone AI false-positive filtering, unique question/deliverable ID allocation, direct `Use Approved Client Answer` (`accept_revised`) resolution without manual retyping + contradictory decision warnings (`ConflictResolutionDialog`), and live 30/30 Gemini benchmark verification (`DEC-045`, `DEC-046`).
+
+### Phase 14 Complete (14.1–14.7 — Explainable Project Readiness Score, 2026-12-16)
+- Implemented `src/types/readiness.ts`, `src/lib/validation/readiness-schema.ts`, and pure deterministic `src/lib/readiness/` modules (`readiness-rules.ts`, `blocker-detector.ts`, `category-breakdown.ts`, `recommendations.ts`, `readiness-explanation.ts`, `readiness-calculator.ts`) with `READINESS_RULES_VERSION = "1.0"`, zero LLM calls, and zero DB schema migrations (`DEC-047`, `DEC-048`).
+- Mounted compact readiness card (`RequirementSummary`), full `ReadinessPanel` tab (`Readiness (score%)`) with `"Why This Score"`, action links (`View Requirement`, `Review Conflict`, `View Evidence`, `View Related Question`, `Ask Client`, `Open Brief`, `Review Client Response`, `Re-analyze Thread`), dashboard badges (`DashboardClient` + single-batch `listUserProjects` / `getSavedProjectById`), Copy All Output text, and server-recomputed Sheet 2 `.xlsx` export (`isThreadStale` parity included).
+
+### Phase 15 Complete (15.1–15.14 — Client-Ready PDF & Markdown Export, 2026-12-17)
+- Implemented unified canonical export normalization (`src/types/export-document.ts`, `src/lib/export/export-document-schema.ts`, `src/lib/export/export-file-name.ts`, `src/lib/export/export-privacy.ts`, `src/lib/export/build-export-document.ts`), UTF-8 GFM Markdown exporter (`src/lib/export/markdown-exporter.ts`), and server-only A4 light-theme `pdfkit` engine (`src/lib/export/pdf-theme.ts`, `pdf-fonts.ts`, `pdf-layout.ts`, `pdf-exporter.ts`) with Noto Sans + Noto Sans Devanagari (`DEC-050`, `DEC-051`).
+- Implemented server-authoritative `POST /api/export/pdf` and `POST /api/export/markdown` (`src/lib/export/resolve-export-payload.ts`), shared `ExportMenu` portal (`z-[70]`), CSP-safe `ExportPreviewModal` (`DEC-052`), and updated `/how-to-use` guide (`0` stale disabled notices).
+- Generated all 7 `.pdf` & `.md` samples in `D:\Reqwise-Exports\Phase15-Samples`, visually inspected Playwright+`pdfjs-dist` PNG page renders and UI screenshots across viewports (`375px`..`1440px`), and closed all defects (`spaceWidth` trim bug, `ExportMenu` stacking context, `Dialog` mobile `[overflow-wrap:anywhere]`, static font paths removing Turbopack whole-project NFT tracing warning).
 
 ### Pending Todos
-- Owner Approval: Explicitly authorise starting **Phase 12 (Multi-Message Client Thread Support)** inside `D:\Reqwise-Round3` (`round3-dev`).
-- Major-Phase Execution Policy: Implement sub-phases within each major phase continuously with lightweight `tsc`/`eslint` checks and run the single comprehensive unit/E2E/live verification gate at major-phase completion.
-- Optional Dev Auth Templates: Configure Custom SMTP on `Reqwise-Round3-Dev` (`fjafzenwowdlofkzqiiu`) ONLY if live dev inbox verification is needed beyond `admin.auth.admin` synthetic test accounts / default `2 emails/h` limit (production Gmail SMTP left untouched).
-- Carried-over Round 2 Production Item: Owner 12-step Gmail inbox password recovery check on `https://reqwise-analyser.vercel.app` (non-blocking for Round 3 dev).
+- Owner PR review and merge to `main`, followed by `Phase 16` authorization when ready.
 
 ### Blockers/Concerns
-- **Isolated Dev DB Provisioned (`fjafzenwowdlofkzqiiu`):** Round 2 (`initial_schema`, `rls_and_save_rpc`, `revoke_trigger_rpc`, `rate_limits`) and Phase 11.1 (`phase11_clarification_foundation`, `fix_session_question_fk_null_trigger`) migrations applied and verified; `Site URL = http://localhost:3000` and 3 narrow localhost redirect URLs persisted. Custom SMTP is OFF on `fjafzenwowdlofkzqiiu`.
-- **Remaining Technical Debt for Phase 12:** `original_request` `protect_project_immutables` trigger must stay intact when Phase 12 introduces `client_messages` (`message_index >= 1`, lazily synthesizing Message #1 for legacy Round 2 rows).
-- **Gemini Free-Tier Quota Guard:** Keep `500 RPD / 15 RPM` limits protected by mocking `ModelAnalysisProvider` in Vitest/Playwright.
+- **Permanent Unified DB (`dtbgdgsjlynuqvofelzv`, AWS `ap-south-1`, Free Tier):** Contains all Round 2 (`202612120001`..`202612120003` + `api_rate_limits`) + Round 3 (`202612160001`..`202612160007`) schema. Zero Phase 15 DB schema migrations required.
+- **Safe DB Testing Policy:** E2E suites requiring destructive `createUser`/`deleteUser` (`phase11-clarification-links` auth test, `phase11-full-workflow`, `phase12-multi-message` auth test) auto-skip (`3 skipped`) against `dtbgdgsjlynuqvofelzv`.
+- **Pre-Existing Dependency Advisories:** `npm audit --omit=dev` retains only the `8` pre-existing transitive `exceljs@4.4.0` advisories (`DEC-019`); new `pdfkit@^0.21.0` and `@expo-google-fonts/*` dependencies added `0` advisories.
 
 ## Session Continuity
 
-Last session: 2026-12-16
-Stopped at: Phase 11 (Sub-Phases 11.1–11.7) complete and comprehensively verified on D:\Reqwise-Round3 and Reqwise-Round3-Dev (fjafzenwowdlofkzqiiu); awaiting explicit approval to start Phase 12
+Last session: 2026-12-17
+Stopped at: Phase 15 complete, synchronized with `origin/main`, verified, and pushed incrementally to `origin/round3-dev` (`Phase 16+` not started).
 Resume file: None

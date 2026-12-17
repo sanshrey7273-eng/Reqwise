@@ -43,7 +43,7 @@ const ANSWER_STATUS_STYLE: Record<
 > = {
   answered: {
     label: "Answered",
-    className: "border-[#D4C4A8]/45 bg-[#D4C4A8]/15 text-[#D4C4A8]",
+    className: "border-[#778D7A]/48 bg-[#162829] text-[#E3ECE4]",
   },
   needs_discussion: {
     label: "Needs Discussion",
@@ -198,12 +198,18 @@ export function ClarificationSessionInbox({
       return;
     }
 
-    setWarnings(res.data.warnings);
+    const safeWarnings = Array.isArray(res.data.warnings)
+      ? res.data.warnings
+      : [];
+    const safeProposals = Array.isArray(res.data.proposals)
+      ? res.data.proposals
+      : [];
+    setWarnings(safeWarnings);
     setDetail((prev) =>
-      prev ? { ...prev, proposals: res.data.proposals } : prev
+      prev ? { ...prev, proposals: safeProposals } : prev
     );
     setSelectedIds(
-      res.data.proposals
+      safeProposals
         .filter((p) => p.reviewStatus === "pending")
         .map((p) => p.id)
     );
@@ -495,9 +501,9 @@ export function ClarificationSessionInbox({
             {reviewSuccessNotice && (
               <div
                 role="status"
-                className="flex items-center gap-2 rounded-lg border border-[#D4C4A8]/45 bg-[#162829]/25 px-3 py-2 text-xs text-[#D4C4A8]"
+                className="flex items-center gap-2 rounded-lg border border-[#778D7A]/48 bg-[#162829] px-3 py-2 text-xs text-[#E3ECE4]"
               >
-                <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-[#9DB3A0]" aria-hidden="true" />
                 <span>{reviewSuccessNotice}</span>
               </div>
             )}
@@ -686,7 +692,7 @@ export function ClarificationSessionInbox({
                       <span
                         className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold capitalize ${
                           proposal.reviewStatus === "approved"
-                            ? "border-[#D4C4A8]/40 bg-[#D4C4A8]/15 text-[#D4C4A8]"
+                            ? "border-[#778D7A]/48 bg-[#162829] text-[#E3ECE4]"
                             : "border-[#C97B7B]/40 bg-[#C97B7B]/15 text-[#C97B7B]"
                         }`}
                       >

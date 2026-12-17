@@ -70,9 +70,11 @@ async function SavedWorkspaceContent({
 
   return (
     <AnalysisWorkspace
+      key={saved.id}
       mode="saved"
       isAuthenticated={true}
       initialProjectId={saved.id}
+      initialScopeRevision={saved.scopeRevision}
       initialSession={saved.session}
     />
   );

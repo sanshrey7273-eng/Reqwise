@@ -915,6 +915,37 @@ export function DashboardClient({
                             </span>
                           </div>
                         </div>
+
+                        {project.readiness && (
+                          <div
+                            data-testid={`dashboard-readiness-${project.id}`}
+                            className="rounded-2xl border border-[#415A77]/36 bg-[#0D1B2A]/92 px-3 py-2 text-xs"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-medium text-[#C4CAD4]">
+                                Readiness
+                              </span>
+                              <span className="font-mono text-[11px] font-semibold text-[#F4F1DE]">
+                                <span className="text-[#D4C4A8]">
+                                  {project.readiness.score} / 100
+                                </span>{" "}
+                                · {project.readiness.status}
+                              </span>
+                            </div>
+                            <p className="mt-0.5 text-[11px] text-[#8FA2B6]">
+                              {project.readiness.criticalBlockerCount} critical
+                              blocker
+                              {project.readiness.criticalBlockerCount === 1
+                                ? ""
+                                : "s"}{" "}
+                              · {project.readiness.openConflictCount} open
+                              conflict
+                              {project.readiness.openConflictCount === 1
+                                ? ""
+                                : "s"}
+                            </p>
+                          </div>
+                        )}
                       </div>
 
                       {isConfirmingDelete ? (

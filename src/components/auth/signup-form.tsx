@@ -162,7 +162,6 @@ export function SignupForm() {
           Open the latest link in your inbox to activate your account. If you
           already registered with this email, sign in or reset your password.
         </Alert>
-
         {resendMessage && <Alert variant="success">{resendMessage}</Alert>}
         {resendError && <Alert variant="error">{resendError}</Alert>}
 
@@ -177,7 +176,6 @@ export function SignupForm() {
         >
           Resend Confirmation Email
         </Button>
-
         <Link
           href={loginHref}
           className={buttonVariants({

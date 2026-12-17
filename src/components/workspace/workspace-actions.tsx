@@ -4,139 +4,86 @@ import { useState } from "react";
 import Link from "next/link";
 import {
   Check,
-  ChevronDown,
   Copy,
-  Download,
   FilePlus2,
-  FileSpreadsheet,
   Info,
+  Link2,
   Save,
-  Table2,
 } from "lucide-react";
-import { AnimatePresence, motion, MotionConfig } from "motion/react";
+import { MotionConfig } from "motion/react";
 import { Alert } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
+import { ExportMenu } from "@/components/workspace/export-menu";
 
 interface WorkspaceActionsProps {
   mode: "new" | "saved";
   isAuthenticated: boolean;
+  isSavedProject?: boolean;
   hasSession: boolean;
   hasUnsavedEdits: boolean;
+  questionCount?: number;
+  pendingSubmittedSessionsCount?: number;
   isSaving: boolean;
   saveStatusMessage: string | null;
   saveErrorMessage: string | null;
   isExporting: boolean;
+  activeExportKind?: "pdf" | "markdown" | "excel" | null;
   exportStatusMessage: string | null;
   exportErrorMessage: string | null;
   copiedKey: string | null;
   clipboardFallback: { label: string; text: string; error: string } | null;
   onCopyAll: () => void;
+  onExportPdf: () => void;
+  onExportMarkdown: () => void;
+  onCopyMarkdown: () => void;
   onExportExcel: () => void;
+  onOpenExportPreview: () => void;
   onNewAnalysis: () => void;
   onSaveProject: () => void;
+  onShareWithClient?: () => void;
+  onAddQuestionsShortcut?: () => void;
   onCloseFallback: () => void;
 }
-
-const WORKBOOK_SHEETS_PREVIEW = [
-  {
-    id: "clarifications",
-    code: "01",
-    name: "Client Clarifications",
-    detail:
-      "Lists unclear and missing items with yellow reply cells and Status dropdowns.",
-    columns: ["ID", "Priority", "Clarification Question", "Client Answer", "Status"],
-    rows: [
-      ["Q-01", "HIGH", "What target launch date do you need?", "Waiting on client...", "Open"],
-      ["Q-02", "MEDIUM", "Which pages should be included?", "Waiting on client...", "Open"],
-    ],
-    highlightYellowCol: 3,
-  },
-  {
-    id: "overview",
-    code: "02",
-    name: "Project Overview",
-    detail:
-      "Exports every edited Project Brief section in a structured client sign-off layout.",
-    columns: ["#", "Brief Section", "Status", "Content Preview"],
-    rows: [
-      ["01", "Project Overview", "Extracted", "Confirmed goals and exclusions summary"],
-      ["06", "Constraints & Exclusions", "Verified", "Explicit client exclusions listed clearly"],
-    ],
-    highlightYellowCol: -1,
-  },
-  {
-    id: "confirmed",
-    code: "03",
-    name: "Confirmed Requirements",
-    detail:
-      "Includes only scope items backed directly by exact client words and exclusions.",
-    columns: ["Code", "Category", "Title", "Verification", "Cited Quote"],
-    rows: [
-      ["REQ-01", "Features", "User account login", "Verified", "\"login for users\""],
-      ["REQ-02", "Exclusions", "No payment gateway", "Verified", "\"No payment gateway\""],
-    ],
-    highlightYellowCol: -1,
-  },
-  {
-    id: "deliverables",
-    code: "04",
-    name: "Deliverables Checklist",
-    detail:
-      "Includes both AI-generated and custom items along with current completion status.",
-    columns: ["Code", "Deliverable", "Source", "State"],
-    rows: [
-      ["DEL-01", "Implement user login flow", "Source-backed", "Completed"],
-      ["DEL-02", "Client kickoff review call", "Manual item", "Pending"],
-    ],
-    highlightYellowCol: -1,
-  },
-  {
-    id: "evidence",
-    code: "05",
-    name: "Evidence Map",
-    detail:
-      "Auditable log mapping every requirement to exact character positions in the message.",
-    columns: ["Requirement", "Quote Span", "Start", "End", "Match Status"],
-    rows: [
-      ["REQ-01", "\"login for users\"", "38", "53", "Exact Substring"],
-      ["REQ-03", "\"modern\"", "11", "17", "Flagged Ambiguous"],
-    ],
-    highlightYellowCol: -1,
-  },
-] as const;
 
 export function WorkspaceActions({
   mode,
   isAuthenticated,
+  isSavedProject = mode === "saved",
   hasSession,
   hasUnsavedEdits,
+  questionCount = 0,
+  pendingSubmittedSessionsCount = 0,
   isSaving,
   saveStatusMessage,
   saveErrorMessage,
   isExporting,
+  activeExportKind = null,
   exportStatusMessage,
   exportErrorMessage,
   copiedKey,
   clipboardFallback,
   onCopyAll,
+  onExportPdf,
+  onExportMarkdown,
+  onCopyMarkdown,
   onExportExcel,
+  onOpenExportPreview,
   onNewAnalysis,
   onSaveProject,
+  onShareWithClient,
+  onAddQuestionsShortcut,
   onCloseFallback,
 }: WorkspaceActionsProps) {
   const [confirmingNew, setConfirmingNew] = useState(false);
   const [showGuestSavePrompt, setShowGuestSavePrompt] = useState(false);
-  const [showWorkbookPreview, setShowWorkbookPreview] = useState(false);
-  const [activeSheetId, setActiveSheetId] =
-    useState<(typeof WORKBOOK_SHEETS_PREVIEW)[number]["id"]>("clarifications");
+  const [showGuestSharePrompt, setShowGuestSharePrompt] = useState(false);
+  const [showSaveToSharePrompt, setShowSaveToSharePrompt] = useState(false);
+  const [showNoQuestionsPrompt, setShowNoQuestionsPrompt] = useState(false);
 
   const isCopiedAll = copiedKey === "all";
-  const activeSheet =
-    WORKBOOK_SHEETS_PREVIEW.find((s) => s.id === activeSheetId) ??
-    WORKBOOK_SHEETS_PREVIEW[0];
+  const isCopiedMarkdown = copiedKey === "markdown";
 
   function handleNewClick() {
     if (hasUnsavedEdits) {
@@ -157,6 +104,22 @@ export function WorkspaceActions({
       return;
     }
     onSaveProject();
+  }
+
+  function handleShareClick() {
+    if (!isAuthenticated) {
+      setShowGuestSharePrompt(true);
+      return;
+    }
+    if (!isSavedProject) {
+      setShowSaveToSharePrompt(true);
+      return;
+    }
+    if (questionCount === 0 && pendingSubmittedSessionsCount === 0) {
+      setShowNoQuestionsPrompt(true);
+      return;
+    }
+    onShareWithClient?.();
   }
 
   return (
@@ -206,40 +169,41 @@ export function WorkspaceActions({
                 {mode === "saved" ? "Save Changes" : "Save Project"}
               </Button>
 
-              <Button
-                type="button"
-                variant="secondary"
-                size="compact"
-                onClick={onExportExcel}
-                isLoading={isExporting}
-                loadingText="Exporting..."
-                className="rounded-full"
-              >
-                <FileSpreadsheet
-                  className="h-3.5 w-3.5 text-[#D4C4A8]"
-                  aria-hidden="true"
-                />
-                Export Excel
-              </Button>
+              {onShareWithClient && (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="compact"
+                  onClick={handleShareClick}
+                  data-testid="share-with-client-button"
+                  className="rounded-full border border-[#D4C4A8]/38 bg-[#23324D]/90 text-[#F4F1DE] hover:border-[#D4C4A8]/65 hover:bg-[#1B263B]"
+                >
+                  <Link2
+                    className="h-3.5 w-3.5 text-[#D4C4A8]"
+                    aria-hidden="true"
+                  />
+                  <span>
+                    {!isAuthenticated
+                      ? "Sign In to Share"
+                      : !isSavedProject
+                        ? "Save to Share"
+                        : pendingSubmittedSessionsCount > 0
+                          ? `Share / Inbox (${pendingSubmittedSessionsCount})`
+                          : "Share with Client"}
+                  </span>
+                </Button>
+              )}
 
-              <Button
-                type="button"
-                variant={showWorkbookPreview ? "outline" : "ghost"}
-                size="compact"
-                aria-expanded={showWorkbookPreview}
-                onClick={() => setShowWorkbookPreview((prev) => !prev)}
-                className="rounded-full px-3 text-[#D4C4A8] hover:text-[#F4F1DE]"
-              >
-                <Table2 className="h-3.5 w-3.5" aria-hidden="true" />
-                Preview Workbook
-                <ChevronDown
-                  className={cn(
-                    "h-3.5 w-3.5 transition-transform duration-200",
-                    showWorkbookPreview && "rotate-180"
-                  )}
-                  aria-hidden="true"
-                />
-              </Button>
+              <ExportMenu
+                isExporting={isExporting}
+                activeExportKind={activeExportKind}
+                copiedMarkdown={isCopiedMarkdown}
+                onDownloadPdf={onExportPdf}
+                onDownloadMarkdown={onExportMarkdown}
+                onCopyMarkdown={onCopyMarkdown}
+                onDownloadExcel={onExportExcel}
+                onOpenPreview={onOpenExportPreview}
+              />
 
               <Button
                 type="button"
@@ -297,115 +261,6 @@ export function WorkspaceActions({
             </div>
           )}
         </div>
-
-        <AnimatePresence>
-          {hasSession && showWorkbookPreview && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-              className="overflow-hidden"
-            >
-              <div className="rounded-[24px] bg-[#0D1B2A]/92 p-4 shadow-[0_20px_50px_-24px_rgba(5, 11, 20,0.9)] backdrop-blur-xl sm:p-5">
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
-                  <div>
-                    <span className="font-mono text-[10.5px] font-semibold tracking-[0.06em] text-[#D4C4A8]">
-                      5-SHEET .XLSX WORKBOOK PREVIEW
-                    </span>
-                    <p className="mt-0.5 text-xs text-[#C4CAD4]">
-                      {activeSheet.detail}
-                    </p>
-                  </div>
-
-                  <Button
-                    type="button"
-                    variant="outline-accent"
-                    size="compact"
-                    onClick={onExportExcel}
-                    isLoading={isExporting}
-                    loadingText="Preparing..."
-                    className="rounded-full"
-                  >
-                    <Download
-                      className="h-3.5 w-3.5 text-[#D4C4A8]"
-                      aria-hidden="true"
-                    />
-                    Download .XLSX
-                  </Button>
-                </div>
-
-                <div className="overflow-x-auto rounded-2xl bg-[#1B263B]">
-                  <table className="w-full min-w-[540px] border-collapse text-left text-xs">
-                    <thead>
-                      <tr className="border-b border-[#415A77]/36 bg-[#1B263B]">
-                        {activeSheet.columns.map((col) => (
-                          <th
-                            key={col}
-                            className="px-3.5 py-2 font-mono text-[10.5px] font-semibold text-[#C4CAD4]"
-                          >
-                            {col}
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#415A77]/30">
-                      {activeSheet.rows.map((row, rIdx) => (
-                        <tr key={`${activeSheet.id}-${rIdx}`}>
-                          {row.map((cell, cIdx) => (
-                            <td
-                              key={`${activeSheet.id}-${rIdx}-${cIdx}`}
-                              className={cn(
-                                "px-3.5 py-2",
-                                cIdx === activeSheet.highlightYellowCol
-                                  ? "bg-[#282520]/55 font-medium text-[#F4ECD8]"
-                                  : cIdx === 0
-                                    ? "font-mono text-[11px] text-[#D4C4A8]"
-                                    : "text-[#F4F1DE]"
-                              )}
-                            >
-                              {cell}
-                            </td>
-                          ))}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-
-                <div
-                  role="tablist"
-                  aria-label="Workbook sheets preview"
-                  className="mt-3 flex flex-wrap items-center gap-1.5"
-                >
-                  {WORKBOOK_SHEETS_PREVIEW.map((sheet) => {
-                    const active = sheet.id === activeSheet.id;
-                    return (
-                      <button
-                        key={sheet.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={active}
-                        onClick={() => setActiveSheetId(sheet.id)}
-                        className={cn(
-                          "cursor-pointer rounded-full px-3 py-1 text-[11.5px] font-medium transition-colors",
-                          active
-                            ? "bg-[#1B263B] text-[#D4C4A8] shadow-[inset_0_0_0_1px_rgba(212, 196, 168,0.45)]"
-                            : "bg-white/[0.04] text-[#8FA2B6] hover:text-[#F4F1DE]"
-                        )}
-                      >
-                        <span className="mr-1.5 font-mono text-[10px] opacity-80">
-                          {sheet.code}
-                        </span>
-                        {sheet.name}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
 
         {exportStatusMessage && !exportErrorMessage && (
           <Alert variant="success" className="rounded-2xl break-all">
@@ -476,6 +331,114 @@ export function WorkspaceActions({
               Create Account
             </Link>
           </div>
+        </div>
+      </Dialog>
+
+      <Dialog
+        open={showGuestSharePrompt}
+        onClose={() => setShowGuestSharePrompt(false)}
+        ariaLabel="Sign in required to share with client"
+        title="Sign in required to share clarification links"
+        description="Client Q&A links persist securely to your project in Supabase with expiration and revocation controls. Copy your output first if you want to keep this guest session."
+      >
+        <div className="flex flex-col gap-2">
+          <Button
+            type="button"
+            variant="secondary"
+            size="md"
+            onClick={onCopyAll}
+            className="w-full rounded-full"
+          >
+            <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+            Copy Output Before Leaving
+          </Button>
+          <div className="grid grid-cols-2 gap-2 pt-1">
+            <Link
+              href="/login?next=/workspace/new"
+              className={buttonVariants({
+                variant: "primary",
+                size: "md",
+                className: "rounded-full",
+              })}
+            >
+              Sign In
+            </Link>
+            <Link
+              href="/signup"
+              className={buttonVariants({
+                variant: "outline",
+                size: "md",
+                className: "rounded-full",
+              })}
+            >
+              Create Account
+            </Link>
+          </div>
+        </div>
+      </Dialog>
+
+      <Dialog
+        open={showSaveToSharePrompt}
+        onClose={() => setShowSaveToSharePrompt(false)}
+        ariaLabel="Save project to generate client clarification link"
+        title="Save project to share with your client"
+        description="Clarification links snapshot your questions inside a saved project workspace so client replies can be tracked and approved safely."
+      >
+        <div className="flex flex-wrap justify-end gap-2">
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={() => setShowSaveToSharePrompt(false)}
+            className="rounded-full"
+          >
+            Cancel
+          </Button>
+          <Button
+            type="button"
+            variant="primary"
+            size="sm"
+            onClick={() => {
+              setShowSaveToSharePrompt(false);
+              onSaveProject();
+            }}
+            className="rounded-full"
+          >
+            <Save className="h-3.5 w-3.5" aria-hidden="true" />
+            Save Project to Share
+          </Button>
+        </div>
+      </Dialog>
+
+      <Dialog
+        open={showNoQuestionsPrompt}
+        onClose={() => setShowNoQuestionsPrompt(false)}
+        ariaLabel="Add clarification questions before sharing"
+        title="No open clarification questions yet"
+        description="Client Q&A links share the questions queued in the Client Questions tab. Add at least one question before generating a link (or review existing session history)."
+      >
+        <div className="flex flex-wrap justify-end gap-2">
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={() => setShowNoQuestionsPrompt(false)}
+            className="rounded-full"
+          >
+            Cancel
+          </Button>
+          <Button
+            type="button"
+            variant="primary"
+            size="sm"
+            onClick={() => {
+              setShowNoQuestionsPrompt(false);
+              (onAddQuestionsShortcut ?? onShareWithClient)?.();
+            }}
+            className="rounded-full"
+          >
+            Go to Client Questions
+          </Button>
         </div>
       </Dialog>
 

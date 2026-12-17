@@ -1,6 +1,6 @@
 import { CLIENT_ANALYSIS_TIMEOUT_MS } from "@/lib/ai/timeouts";
 import { AnalysisResultSchema } from "@/lib/validation/analysis-schema";
-import type { AnalysisResult } from "@/types/analysis";
+import type { AnalysisResult, ClientMessageItem } from "@/types/analysis";
 
 const CLIENT_TIMEOUT_MS = CLIENT_ANALYSIS_TIMEOUT_MS;
 
@@ -20,17 +20,25 @@ export interface AnalyzeApiError {
 export async function analyzeClientRequestViaApi(params: {
   projectTitle?: string;
   request: string;
+  messages?: ClientMessageItem[];
 }): Promise<AnalyzeApiSuccess | AnalyzeApiError> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), CLIENT_TIMEOUT_MS);
 
   try {
-    const payload: { projectTitle?: string; request: string } = {
+    const payload: {
+      projectTitle?: string;
+      request: string;
+      messages?: ClientMessageItem[];
+    } = {
       request: params.request,
     };
     const trimmedTitle = params.projectTitle?.trim();
     if (trimmedTitle) {
       payload.projectTitle = trimmedTitle;
+    }
+    if (params.messages && params.messages.length > 0) {
+      payload.messages = params.messages;
     }
 
     const response = await fetch("/api/analyze", {

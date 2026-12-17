@@ -1,4 +1,9 @@
 import type { RequirementProvenanceType } from "@/types/clarification";
+import type {
+  ConflictDetectionStatus,
+  RawModelContradictionCandidate,
+  WorkspaceContradictionItem,
+} from "@/types/contradiction";
 
 export type RequirementStatus = "confirmed" | "unclear" | "missing";
 
@@ -34,6 +39,39 @@ export type ProjectTypeContext =
   | "api_backend"
   | "other";
 
+export type ClientMessageSourceType =
+  | "original_request"
+  | "client_chat"
+  | "follow_up_email"
+  | "other";
+
+export type ClientMessageAnalysisStatus = "pending_analysis" | "analyzed";
+
+export interface ClientMessageItem {
+  id: string;
+  sequenceNumber: number;
+  label: string;
+  sourceType: ClientMessageSourceType;
+  body: string;
+  clientSentAt?: string | null;
+  analysisStatus?: ClientMessageAnalysisStatus;
+  createdAt?: string;
+}
+
+export interface EvidenceReference {
+  messageId: string;
+  messageSequence?: number;
+  messageLabel?: string;
+  evidenceQuote: string;
+  evidenceStart: number;
+  evidenceEnd: number;
+}
+
+export interface RawModelEvidenceRef {
+  messageId: string;
+  evidenceQuote: string;
+}
+
 export interface Requirement {
   id: string;
   category: RequirementCategory;
@@ -47,7 +85,9 @@ export interface Requirement {
   explanation: string;
   provenanceType?: RequirementProvenanceType;
   sourceAnswerId?: string | null;
+  sourceMessageId?: string | null;
   approvedAt?: string | null;
+  evidenceReferences?: EvidenceReference[];
 }
 
 export interface ClarificationQuestion {
@@ -90,12 +130,15 @@ export interface AnalysisResult {
   projectTitle: string;
   projectSummary: string;
   originalRequest: string;
+  messages?: ClientMessageItem[];
   requirements: Requirement[];
   brief: ProjectBrief;
   deliverables: DeliverableItem[];
   clarificationQuestions: ClarificationQuestion[];
   analysisWarnings: string[];
   summaryCounts: SummaryCounts;
+  contradictions?: WorkspaceContradictionItem[];
+  conflictDetectionStatus?: ConflictDetectionStatus;
 }
 
 export interface RawModelRequirement {
@@ -105,6 +148,7 @@ export interface RawModelRequirement {
   description: string;
   status: RequirementStatus;
   evidenceQuote: string | null;
+  evidenceRefs?: RawModelEvidenceRef[];
   isExplicitExclusion?: boolean;
   explanation: string;
 }
@@ -129,5 +173,6 @@ export interface RawModelAnalysisOutput {
   requirements: RawModelRequirement[];
   deliverables: RawModelDeliverable[];
   clarificationQuestions: RawModelQuestion[];
+  contradictionCandidates?: RawModelContradictionCandidate[];
   modelWarnings?: string[];
 }

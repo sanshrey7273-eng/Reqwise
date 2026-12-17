@@ -302,10 +302,11 @@ test.describe("Phase 2 Analysis Workspace (Deterministic Mocked API)", () => {
     expect(clipboardText).toContain("Edited clothing overview");
     expect(clipboardText).toContain("Client kickoff call [Manual item]");
 
-    // Export Excel downloads a genuine .xlsx workbook reflecting edits
+    // Export Excel via Export menu downloads a genuine .xlsx workbook reflecting edits
+    await page.getByTestId("workspace-export-menu-button").click();
     const [download] = await Promise.all([
       page.waitForEvent("download"),
-      page.getByRole("button", { name: "Export Excel" }).click(),
+      page.getByRole("menuitem", { name: /Download Excel/i }).click(),
     ]);
     expect(download.suggestedFilename()).toBe(
       "Reqwise_Clothing_Website_Client_Clarification.xlsx"

@@ -7,8 +7,8 @@ import { cn } from "@/lib/utils";
 export interface TabItem<T extends string = string> {
   id: T;
   label: string;
-  count?: number | null;
-  countVariant?: "neutral" | "unclear";
+  count?: number | string | null;
+  countVariant?: "neutral" | "unclear" | "danger";
 }
 
 interface UnderlineTabsProps<T extends string = string> {
@@ -64,11 +64,13 @@ export function UnderlineTabs<T extends string = string>({
                 <span
                   className={cn(
                     "rounded-full px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums leading-none transition-colors duration-150",
-                    item.countVariant === "unclear"
-                      ? "bg-[#282520] text-[#F4ECD8] border border-[#D4C4A8]/40"
-                      : isActive
-                        ? "bg-[#23324D] text-[#D4C4A8] border border-[#D4C4A8]/38"
-                        : "bg-[#1B263B] text-[#C4CAD4] border border-[#415A77]/36"
+                    item.countVariant === "danger"
+                      ? "bg-[#2A1C24] text-[#F6DDDD] border border-[#C97B7B]/45"
+                      : item.countVariant === "unclear"
+                        ? "bg-[#282520] text-[#F4ECD8] border border-[#D4C4A8]/40"
+                        : isActive
+                          ? "bg-[#23324D] text-[#D4C4A8] border border-[#D4C4A8]/38"
+                          : "bg-[#1B263B] text-[#C4CAD4] border border-[#415A77]/36"
                   )}
                 >
                   {item.count}

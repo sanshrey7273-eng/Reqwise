@@ -30,6 +30,7 @@ async function NewWorkspaceContent({
 
   return (
     <AnalysisWorkspace
+      key={initialExample ? `workspace-new-${initialExample}` : "workspace-new"}
       mode="new"
       isAuthenticated={isAuthenticated}
       initialExample={initialExample}
