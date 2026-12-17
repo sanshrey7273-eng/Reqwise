@@ -6,7 +6,9 @@ import type {
 } from "@/types/analysis";
 
 export type WorkspaceTab =
+  | "readiness"
   | "requirements"
+  | "conflicts"
   | "brief"
   | "deliverables"
   | "questions";
@@ -29,9 +31,20 @@ export interface EditableBriefState {
   editedFields: BriefFieldKey[];
 }
 
+export interface ApprovedClarificationContext {
+  answerId: string;
+  stableQuestionId: string | null;
+  targetSourceRequirementId: string | null;
+  questionText: string;
+  answerText: string;
+  approvedAt?: string | null;
+}
+
 export interface WorkspaceAnalysisSession {
   originalResult: AnalysisResult;
   briefState: EditableBriefState;
   deliverables: WorkspaceDeliverable[];
   questions: WorkspaceQuestion[];
+  approvedClarifications?: ApprovedClarificationContext[];
+  pendingSubmittedSessionsCount?: number;
 }

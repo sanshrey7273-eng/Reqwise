@@ -43,8 +43,13 @@
 
 ## Round 3 Commitments (Source of Truth: `reqwise-Round-2.pdf` Page 7)
 - [x] **R3-01 (Phase 11)**: Interactive Client Clarification Engine — Shareable tokenized client Q&A links, no-signup client answer submission, AI-proposed requirement reclassification & brief/deliverable diffs requiring human review & approval while preserving original text/evidence
-- [ ] **R3-02 (Phases 12–13)**: Multi-Message Threads & Advanced Evidence / Contradiction Detection — Multi-message client thread intake with per-message offsets, cross-message contradiction detection (deadlines, features, inclusions/exclusions, numeric constraints), clearer multi-phrase source highlights & human-approved resolution
-- [ ] **R3-03 (Phases 14–15)**: Explainable Project Readiness Score & Client-Ready Export — Transparent rule-based Readiness Indicator from Confirmed/Unclear/Missing ratios, blockers & conflicts (never a guarantee of success), plus one-click Markdown and downloadable client-ready PDF export
+- [x] **R3-02 (Phases 12–13)**: Multi-Message Threads & Advanced Evidence / Contradiction Detection — Multi-message client thread intake with per-message offsets, clearer multi-phrase source highlights **(Phase 12 Complete)**; additive contradiction DB foundation, hybrid deterministic + AI contradiction detection, Side A/B conflict highlighting UI, Before/After human conflict resolution, atomic DB persistence/reconciliation, conflict-aware `.xlsx`/text exports, and 30-case benchmark verification **(Phase 13.1–13.6 Complete)**
+- [~] **R3-03 (Phases 14–15)**: Explainable Project Readiness Score & Client-Ready Export — Transparent rule-based Readiness Indicator from Confirmed/Unclear/Missing/Disputed ratios, safety caps, context-aware blockers, interactive action links, dashboard parity, Sheet 2 Excel & Copy Output integration, and honest disclaimer **(Phase 14 Complete)**; one-click Markdown and downloadable client-ready PDF exports remain pending **(Phase 15)**
+
+### Release & Compatibility Acceptance Criteria (Mandatory Unified Production Gates)
+- [ ] **REL-01**: Canonical production (`https://reqwise-analyser.vercel.app` + `dtbgdgsjlynuqvofelzv`) runs unified Round 2 + Round 3 via strictly additive backward-compatible migrations, preserving all existing accounts, password hashes, UUIDs, projects, requests, analyses, Custom SMTP, `/auth/confirm`, `/reset-password`, and RLS (zero dev DB replacement).
+- [ ] **REL-02**: Safe codebase integration reconciles the 6 preserved `D:\PuneEncoders` working-tree diffs (`analyze/route.ts`, `export/excel/route.ts`, `redirects.ts`, `request-guards.ts`, `security-hardening.test.ts`, `vercel.json`) and reconciles `supabase_migrations.schema_migrations` version history before any production migration.
+- [ ] **REL-03**: Judge demonstration readiness checklist (`UNIFIED-PRODUCTION-RELEASE-PLAN.md` §4 — 18 gates covering guest, multi-message, signup/login/recovery, save/reopen, cross-device `/clarify/[token]`, AI proposals/approvals, Phase 13 contradictions, Phase 14 readiness, Phase 15 Excel/Markdown/PDF exports, responsive desktop/mobile, demo account, zero dev URLs/secrets, zero console errors, quota sizing).
 
 ## Traceability
 
@@ -61,5 +66,6 @@
 | DOC-01 | Phase 8 | Pending |
 | SUB-01 | Phase 9 | Reference Delivered |
 | R3-01 (Planning -> Execution) | Phase 10 -> 11, 16, 17 | Phase 11 Complete (Integration & Regression in 16–17) |
-| R3-02 (Planning -> Execution) | Phase 10 -> 12, 13, 16, 17 | Planned (Phase 10 Complete) |
-| R3-03 (Planning -> Execution) | Phase 10 -> 14, 15, 16, 17 | Planned (Phase 10 Complete) |
+| R3-02 (Planning -> Execution) | Phase 10 -> 12, 13, 16, 17 | Phases 12 & 13 Complete (Integration & Regression in 16–17) |
+| R3-03 (Planning -> Execution) | Phase 10 -> 14, 15, 16, 17 | Phase 14 Complete; Phase 15 Markdown/PDF Exports Pending |
+| REL-01 .. REL-03 (Unified Release) | Phases 13 -> 16, 17 | Strategy Recorded (`UNIFIED-PRODUCTION-RELEASE-PLAN.md`) |

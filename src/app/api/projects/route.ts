@@ -16,7 +16,7 @@ import {
 } from "@/lib/supabase/projects";
 import { SaveProjectRequestSchema } from "@/lib/validation/project-schema";
 
-const MAX_PROJECT_SAVE_BYTES = 256 * 1024;
+const MAX_PROJECT_SAVE_BYTES = 384 * 1024;
 
 function noStoreJson(
   body: unknown,

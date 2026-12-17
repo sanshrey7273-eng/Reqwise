@@ -20,12 +20,12 @@ Reqwise is built strictly phase-by-phase from foundation through verified AI ana
 - [ ] **Phase 9: Round 2 Submission PDF** - Verified Round 2 submission deliverables generated under `round2-deliverables/` (`Reqwise_Round2_Final_Submission.pdf` & `C:\Users\Sanshrey\Downloads\reqwise-Round-2.pdf`)
 - [x] **Phase 10: Round 3 Baseline Audit, Requirements & Planning** - Audited codebase, DB schema/triggers/RLS, `reqwise-Round-2.pdf` Page 7 commitments, local env, and baseline quality gates (`lint`, `typecheck`, `62/62` unit, `21`-route build, `10/10` E2E); designed DB schema extensions & Phase 11–17 roadmap locally
 - [x] **Phase 11: Interactive Client Clarification Engine** - Phases 11.1–11.7 complete on `fjafzenwowdlofkzqiiu`: tokenized link creation/revocation, public `/clarify/[token]` Q&A submission (`submit_clarification_answers`), Gemini reclassification with `<UNTRUSTED_CLIENT_ANSWER>` isolation + exact quote verification, human diff/batch approval inbox (`review_requirement_change_proposals_batch`), `"Clarified via Answer"` provenance badge, live Brief/Deliverables/Excel propagation, and full security/regression verification
-- [ ] **Phase 12: Multi-Message Client Thread Support** - Follow-up message intake (`client_messages`), per-message evidence offsets, cross-message extraction, and legacy single-message backward compatibility
-- [ ] **Phase 13: Advanced Evidence & Contradiction Detection** - Contradictory deadline/feature/inclusion/numeric detection, multi-phrase source highlights, conflict-resolution questions & human approval
-- [ ] **Phase 14: Explainable Project Readiness Score** - Transparent rule-based readiness calculation from Confirmed/Unclear/Missing ratios, blockers, conflict awareness & dynamic recalculation
+- [x] **Phase 12: Multi-Message Client Thread Support** - Follow-up message intake (`client_messages`), per-message evidence offsets, cross-message extraction, and legacy single-message backward compatibility (Completed 2026-12-16 — Dev Verified)
+- [x] **Phase 13: Advanced Evidence & Contradiction Detection** - Complete (**13.1–13.6 Verified**, 2026-12-16): additive `requirement_contradictions` & `contradiction_evidence` schema (`202612160006`) + atomic resolution/reanalysis reconciliation RPCs (`202612160007`), hybrid deterministic normalizers (`deadline`, `budget`, `numerical_constraint`, `platform`, `design`, `ownership`, `technical_constraint`, `inclusion_exclusion`, `feature`) + verified Gemini semantic candidates with role/stage/conditional/additive/currency/clarification guards, interactive Side A/B highlights & `Conflicts` tab + `Disputed` requirement badges, Before/After resolution diff dialog requiring human approval, conflict-aware Excel & plain-text exports, and 30-case evaluation benchmark (`DEC-045`). Team GitHub UI/UX updates remain deferred until post-functional integration (`DEC-044`).
+- [x] **Phase 14: Explainable Project Readiness Score** - Complete (**14.1–14.7 Verified**, 2026-12-16): pure deterministic readiness policy (`READINESS_RULES_VERSION = "1.0"`), mutually exclusive `C/U/M/D` weighted formula + safety caps (`59`/`69`/`79`/`89`), special status overrides (`Insufficient Information`, `Analysis Incomplete`, `Review Required`), context-aware blocker detection without irrelevant static-site assumptions, category breakdown with `Not Applicable` exclusion, cap-aware recommendations, interactive `Readiness` tab + compact `RequirementSummary` widget + real-time recalculation, unified dashboard/workspace parity via `listUserProjects`, Copy All Output & server-recomputed Sheet 2 Excel export, honest disclaimer, and 30-scenario test suite (`DEC-047`, `DEC-048`)
 - [ ] **Phase 15: Client-Ready Markdown & PDF Export** - One-click Markdown summary and downloadable client-ready PDF export (preserving existing ExcelJS `.xlsx` export)
-- [ ] **Phase 16: Complete Functional Integration** - Unify multi-message threads, contradictions, interactive clarification approvals, readiness score & exports end-to-end across guest and persisted workspaces
-- [ ] **Phase 17: Functional Testing, Accuracy, Security & Regression** - Full isolated unit, integration, security/token/RLS, and Playwright E2E regression across Round 2 + Round 3 features
+- [ ] **Phase 16: Complete Functional Integration** - Unify multi-message threads, contradictions, interactive clarification approvals, readiness score & exports end-to-end across guest and persisted workspaces, and verify all unified codebase integration, backward-compatible migration & judge readiness checks (`UNIFIED-PRODUCTION-RELEASE-PLAN.md`)
+- [ ] **Phase 17: Functional Testing, Accuracy, Security & Regression** - Full isolated unit, integration, security/token/RLS, and Playwright E2E regression across Round 2 + Round 3 features, plus all 18 `REL-03` judge-demonstration acceptance criteria (`REL-01`..`REL-03`)
 
 ## Progress
 
@@ -45,9 +45,9 @@ Reqwise is built strictly phase-by-phase from foundation through verified AI ana
 | 9. Round 2 Submission PDF | Reference Delivered (`reqwise-Round-2.pdf`) | 2026-12-14 |
 | 10. Round 3 Baseline Audit & Planning | Complete (Local) | 2026-12-15 |
 | 11. Interactive Client Clarification Engine | Complete (11.1–11.7 Verified) | 2026-12-16 |
-| 12. Multi-Message Client Thread Support | Not started | - |
-| 13. Advanced Evidence & Contradiction Detection | Not started | - |
-| 14. Explainable Project Readiness Score | Not started | - |
+| 12. Multi-Message Client Thread Support | Complete | 2026-12-16 |
+| 13. Advanced Evidence & Contradiction Detection | Complete (13.1–13.6 Verified) | 2026-12-16 |
+| 14. Explainable Project Readiness Score | Complete (14.1–14.7 Verified) | 2026-12-16 |
 | 15. Client-Ready Markdown & PDF Export | Not started | - |
 | 16. Complete Functional Integration | Not started | - |
 | 17. Testing, Accuracy, Security & Regression | Not started | - |

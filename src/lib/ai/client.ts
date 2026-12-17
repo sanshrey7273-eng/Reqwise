@@ -9,13 +9,18 @@ import {
 } from "@/lib/ai/timeouts";
 import {
   buildAnalyzeUserPrompt,
+  buildMultiMessageAnalyzeUserPrompt,
   REQWISE_SYSTEM_INSTRUCTION,
 } from "@/lib/ai/prompts";
 import {
   GeminiWireSchema,
   ModelAnalysisOutputSchema,
 } from "@/lib/validation/analysis-schema";
-import type { RawModelAnalysisOutput } from "@/types/analysis";
+import type {
+  ClientMessageItem,
+  RawModelAnalysisOutput,
+  Requirement,
+} from "@/types/analysis";
 
 export const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash";
 const DEFAULT_TIMEOUT_MS = AI_REQUEST_TIMEOUT_MS;
@@ -25,6 +30,8 @@ export interface GeminiClientOptions {
   apiKey?: string;
   model?: string;
   timeoutMs?: number;
+  messages?: ClientMessageItem[];
+  approvedRequirements?: Requirement[];
   onAttempt?: () => Promise<void> | void;
 }
 
@@ -86,7 +93,14 @@ export async function generateStructuredAnalysisWithGemini(
   const { apiKey, model, timeoutMs } = resolveGeminiConfig(options);
   const ai = new GoogleGenAI({ apiKey });
   const jsonSchema = z.toJSONSchema(GeminiWireSchema);
-  const userPrompt = buildAnalyzeUserPrompt(originalRequest, projectTitle);
+  const userPrompt =
+    options.messages && options.messages.length > 1
+      ? buildMultiMessageAnalyzeUserPrompt(
+          options.messages,
+          projectTitle,
+          options.approvedRequirements
+        )
+      : buildAnalyzeUserPrompt(originalRequest, projectTitle);
 
   let lastError: unknown;
 

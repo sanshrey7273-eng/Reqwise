@@ -198,12 +198,18 @@ export function ClarificationSessionInbox({
       return;
     }
 
-    setWarnings(res.data.warnings);
+    const safeWarnings = Array.isArray(res.data.warnings)
+      ? res.data.warnings
+      : [];
+    const safeProposals = Array.isArray(res.data.proposals)
+      ? res.data.proposals
+      : [];
+    setWarnings(safeWarnings);
     setDetail((prev) =>
-      prev ? { ...prev, proposals: res.data.proposals } : prev
+      prev ? { ...prev, proposals: safeProposals } : prev
     );
     setSelectedIds(
-      res.data.proposals
+      safeProposals
         .filter((p) => p.reviewStatus === "pending")
         .map((p) => p.id)
     );

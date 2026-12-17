@@ -3,10 +3,10 @@ gsd_state_version: '1.0'
 status: active
 progress:
   total_phases: 17
-  completed_phases: 11
-  total_plans: 17
-  completed_plans: 12
-  percent: 71
+  completed_phases: 14
+  total_plans: 19
+  completed_plans: 16
+  percent: 84
 ---
 
 # Project State
@@ -16,13 +16,13 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-12)
 
 **Core value:** Separate explicitly Confirmed requirements from Unclear wording and Missing decisions with verified source evidence, never converting assumptions into facts.
-**Current focus:** **Phase 11 (11.1–11.7 Interactive Client Clarification Engine)** Complete inside `D:\Reqwise-Round3` (`round3-dev` from `6c1cf48`) on isolated `Reqwise-Round3-Dev` (`fjafzenwowdlofkzqiiu`); awaiting explicit approval to begin **Phase 12 (Multi-Message Client Thread Support)**
+**Current focus:** **Phase 14 (14.1–14.7 — Explainable Project Readiness Score)** complete & verified in `D:\Reqwise-Round3` (`round3-dev` on `http://localhost:3000`, `dtbgdgsjlynuqvofelzv`); **STOPPED awaiting explicit owner approval to begin Phase 15**
 
 ## Current Position
 
-Phase: 11 of 17 (Interactive Client Clarification Engine — Sub-Phases 11.1–11.7 Complete)
-Status: Complete (Locally Verified on Dev DB & Live Gemini — Zero Commits/Pushes, Zero Production Mutations; Awaiting Phase 12 Approval) — Completed end-to-end client clarification loop: `POST /api/clarify/[token]/submit` (`submit_clarification_answers` RPC), `GET .../sessions/[sessionId]` developer inbox, `POST .../proposals` Gemini reclassification pipeline with `<UNTRUSTED_CLIENT_ANSWER>` prompt-injection isolation + verbatim answer quote/semantic verification + zero auto-approval (`create_requirement_change_proposals` RPC), `POST .../proposals/review` (`review_requirement_change_proposals_batch` RPC with `reqwise.trusted_mutation`, single `scope_revision` bump, non-conflicting sibling rebasing, and `STALE_PROPOSAL`/`CONFLICTING_PROPOSALS` guards), `ClarificationSessionInbox` diff/batch approval UI, `"Clarified via Answer"` badge in `RequirementsPanel`, and live Brief/Deliverables/Excel propagation. Verified `eslint`, `tsc`, `86/86` Vitest across `13` files, `28`-route Next.js production `build`, `15/15` Chromium E2E (`--workers=1`), and live dev DB + real Gemini `3.5-flash-lite` + 5-sheet Excel + XSS/CSRF/RLS/immutability integration (cleaned up to `0` synthetic rows).
-Last activity: 2026-12-16 — Completed Phase 11 (11.4–11.7) client clarification submission, AI reclassification, human approval workspace updates, and comprehensive QA in `D:\Reqwise-Round3`.
+Phase: 14 of 17 Complete (14.1–14.7 Verified; Phase 15 Pending Owner Approval)
+Status: Complete & Verified (Zero Commits/Pushes/Pulls/Merges/Deploys; Ready for Phase 15 Upon Approval) — Delivered pure deterministic Explainable Project Readiness Score engine (`src/types/readiness.ts`, `src/lib/validation/readiness-schema.ts`, `src/lib/readiness/*`, `READINESS_RULES_VERSION = "1.0"`, zero LLM calls, zero DB schema changes), mutually exclusive `C/U/M/D` weighted clarity formula + safety caps (`59`/`69`/`79`/`89`), special status gates (`Insufficient Information`, `Analysis Incomplete`, `Review Required`), context-aware blocker detection excluding `status === "missing"` requirements from project-context inference, `Not Applicable` empty-category handling, cap-aware improvement previews, interactive `ReadinessPanel` + compact `RequirementSummary` widget + real-time recalculation, unified `/dashboard` and `/workspace/[id]` parity via single-batch `listUserProjects` & `getSavedProjectById`, Copy All Output & server-recomputed Sheet 2 Excel export (`isThreadStale` parity included), mandatory verbatim disclaimer, **`139/139` Vitest (`21` files incl. 31 tests across all 30 scenarios)**, **`32`-route `next build` (+`/_not-found`)**, **`16 passed / 3 skipped` Playwright Chromium (`phase14-readiness.spec.ts` across `1440`/`1024`/`768`/`375px`)**, `0` client bundle secrets, and preserved genuine data (`users=4, projects=3, migrations=10, contradictions=0`). Team GitHub UI/UX updates remain deferred (`DEC-044`). Note: `R3-03` remains partial (`[~]`) pending Phase 15 Markdown & PDF exports.
+Last activity: 2026-12-16 — Completed and verified Phase 14 (14.1–14.7) Explainable Project Readiness Score in `D:\Reqwise-Round3`.
 
 ## Accumulated Context
 
@@ -46,20 +46,36 @@ Last activity: 2026-12-16 — Completed Phase 11 (11.4–11.7) client clarificat
 
 - Phase 11.3: Implemented unauthenticated `GET`/`HEAD /api/clarify/[token]` with isolated `SUPABASE_SECRET_KEY` `token_hash` lookup, strict DTO field allowlisting, consistent generic `404` on malformed/unknown tokens, non-leaking `410`/`409` status states, `30 RPM / 120 RPH` rate limiting, `X-Robots-Tag: noindex, nofollow, noarchive` + `Referrer-Policy: no-referrer` + `private, no-store` headers, and `/clarify/[token]` client Q&A portal (`Answered` / `Needs Discussion` / `Not Applicable`, `2,000`-char limit, submission disabled pending Phase 11.4).
 - Phase 11.4–11.7: Implemented continuous major-phase delivery (compile-checked during build, one comprehensive testing gate at phase end) for `POST /api/clarify/[token]/submit`, `GET .../sessions/[sessionId]`, `POST .../proposals`, `POST .../proposals/review`, `202612160004_phase11_batch_review_and_proposal_guards.sql` (`create_requirement_change_proposals` + `review_requirement_change_proposals_batch` with `reqwise.allow_proposal_rebase` non-conflicting sibling rebase), `ClarificationSessionInbox`, and workspace provenance/brief/deliverables sync without mutating `original_request` or `original_analysis`.
+- Phase 12 (12.1–12.7): Implemented `202612160005_phase12_client_messages_and_evidence.sql`, `client_messages` + `requirement_evidence` multi-source schema, `POST /api/projects/[id]/messages` & `POST /api/projects/[id]/messages/analyze`, `<<<REQWISE_MSG ...>>>` untrusted prompt fencing + per-message UTF-16 quote verification, `RequestInput` multi-message composer, expandable `OriginalRequestViewer` thread viewer with scroll-to-highlight, saved-project follow-up append + `pending_analysis` retry UI, `"From Follow-Up"` provenance badge, and Excel thread evidence attribution.
+- Post-Phase 12 Unified Architecture Migration:
+  - Discontinued temporary `fjafzenwowdlofkzqiiu` and dual-port local servers (`DEC-042`, superseding `DEC-041`).
+  - Established offline pre-migration backup (`D:\Reqwise-Backups\dtbgdgsjlynuqvofelzv-pre-round3-20261216\`) and applied `202612160001`–`202612160005` additively to permanent `dtbgdgsjlynuqvofelzv` (`auth.users=4`, `profiles=4`, `projects=3`, `client_messages=3`, `requirement_evidence=18` preserved).
+  - Configured `D:\Reqwise-Round3` as single local app on `http://localhost:3000` (`dtbgdgsjlynuqvofelzv`, `NEXT_PUBLIC_APP_URL=http://localhost:3000`), preserving `D:\PuneEncoders` untouched as local reference and leaving production `https://reqwise-analyser.vercel.app` Site URL, Gmail SMTP, and templates intact.
+
+### Phase 13.1 Update (2026-12-16)
+- Created offline logical backup (`D:\Reqwise-Backups\dtbgdgsjlynuqvofelzv-pre-phase13-1-20261216\`), rehearsed rollback + `202612160006` + 13-point DB security/integrity test on isolated `fjafzenwowdlofkzqiiu`, and applied `202612160006_phase13_contradiction_foundation` (`20261216113351`) additively to `dtbgdgsjlynuqvofelzv` (`DEC-043`).
+- Fixed saved-project `projectSummary` staleness in `src/lib/supabase/projects.ts` (`getSavedProjectById` recomputes `projectSummary` via `buildVerifiedProjectSummary` without touching `projects.original_analysis`).
+- Deferred team member's GitHub UI/UX improvements until the dedicated post-functional UI/UX integration phase (`DEC-044`).
+
+### Phase 13 Complete & Accuracy-Reviewed (13.1–13.6, 2026-12-16)
+- Implemented full Phase 13.1–13.6 pipeline plus Final Accuracy & Quality Review fixes: cross-category semantic deduplication + punctuation/word-digit normalization + supporting span preservation, sequential multi-message chaining + repeated-statement suppression + rejected-span / settled-history guards on re-analysis, compatible numeric-range/budget/milestone AI false-positive filtering, unique question/deliverable ID allocation, direct `Use Approved Client Answer` (`accept_revised`) resolution without manual retyping + contradictory decision warnings (`ConflictResolutionDialog`), and live 30/30 Gemini benchmark verification (`DEC-045`, `DEC-046`).
+
+### Phase 14 Complete (14.1–14.7 — Explainable Project Readiness Score, 2026-12-16)
+- Implemented `src/types/readiness.ts`, `src/lib/validation/readiness-schema.ts`, and pure deterministic `src/lib/readiness/` modules (`readiness-rules.ts`, `blocker-detector.ts`, `category-breakdown.ts`, `recommendations.ts`, `readiness-explanation.ts`, `readiness-calculator.ts`) with `READINESS_RULES_VERSION = "1.0"`, zero LLM calls, and zero DB schema migrations (`DEC-047`, `DEC-048`).
+- Mounted compact readiness card (`RequirementSummary`), full `ReadinessPanel` tab (`Readiness (score%)`) with `"Why This Score"`, action links (`View Requirement`, `Review Conflict`, `View Evidence`, `View Related Question`, `Ask Client`, `Open Brief`, `Review Client Response`, `Re-analyze Thread`), dashboard badges (`DashboardClient` + single-batch `listUserProjects` / `getSavedProjectById`), Copy All Output text, and server-recomputed Sheet 2 `.xlsx` export (`isThreadStale` parity included).
 
 ### Pending Todos
-- Owner Approval: Explicitly authorise starting **Phase 12 (Multi-Message Client Thread Support)** inside `D:\Reqwise-Round3` (`round3-dev`).
-- Major-Phase Execution Policy: Implement sub-phases within each major phase continuously with lightweight `tsc`/`eslint` checks and run the single comprehensive unit/E2E/live verification gate at major-phase completion.
-- Optional Dev Auth Templates: Configure Custom SMTP on `Reqwise-Round3-Dev` (`fjafzenwowdlofkzqiiu`) ONLY if live dev inbox verification is needed beyond `admin.auth.admin` synthetic test accounts / default `2 emails/h` limit (production Gmail SMTP left untouched).
-- Carried-over Round 2 Production Item: Owner 12-step Gmail inbox password recovery check on `https://reqwise-analyser.vercel.app` (non-blocking for Round 3 dev).
+- Owner Interactive Check: Sign into `http://localhost:3000/login` and test the `Readiness` breakdown tab, compact score widget, Dashboard project card readiness parity, Copy All Output, and Sheet 2 `.xlsx` export.
+- Owner Approval: Explicitly authorise starting **Phase 15** (Client-Ready Markdown & PDF Export) inside `D:\Reqwise-Round3` (`round3-dev`).
+- Post-Functional UI/UX Integration Phase: Review and merge team member's pushed GitHub UI/UX improvements safely after Round 3 functional phases complete (`DEC-044`).
 
 ### Blockers/Concerns
-- **Isolated Dev DB Provisioned (`fjafzenwowdlofkzqiiu`):** Round 2 (`initial_schema`, `rls_and_save_rpc`, `revoke_trigger_rpc`, `rate_limits`) and Phase 11.1 (`phase11_clarification_foundation`, `fix_session_question_fk_null_trigger`) migrations applied and verified; `Site URL = http://localhost:3000` and 3 narrow localhost redirect URLs persisted. Custom SMTP is OFF on `fjafzenwowdlofkzqiiu`.
-- **Remaining Technical Debt for Phase 12:** `original_request` `protect_project_immutables` trigger must stay intact when Phase 12 introduces `client_messages` (`message_index >= 1`, lazily synthesizing Message #1 for legacy Round 2 rows).
-- **Gemini Free-Tier Quota Guard:** Keep `500 RPD / 15 RPM` limits protected by mocking `ModelAnalysisProvider` in Vitest/Playwright.
+- **Permanent Unified DB (`dtbgdgsjlynuqvofelzv`, AWS `ap-south-1`, Free Tier):** Contains all Round 2 (`202612120001`..`202612120003` + `api_rate_limits`) + Round 3 (`202612160001`..`202612160006`) schema. Because Free Tier lacks automated PITR/daily snapshots, logical backups (`D:\Reqwise-Backups\`) must always be captured before any future schema migration, and NO destructive cleanup scripts or blanket deletions may run against `dtbgdgsjlynuqvofelzv`.
+- **Safe DB Testing Policy:** E2E suites requiring destructive `createUser`/`deleteUser` (`phase11-clarification-links` auth test, `phase11-full-workflow`, `phase12-multi-message` auth test) auto-skip (`3 skipped`) unless targeting an isolated DB; live checks on `dtbgdgsjlynuqvofelzv` must use clearly labelled scoped `[VERIFY-TEST]` records deleted strictly by UUID and never touch genuine rows.
+- **Gemini Free-Tier Quota Guard:** Keep `500 RPD / 15 RPM` limits protected by mocking `ModelAnalysisProvider` in Vitest/Playwright and spacing live checks cleanly (`502` bursts retried conservatively).
 
 ## Session Continuity
 
 Last session: 2026-12-16
-Stopped at: Phase 11 (Sub-Phases 11.1–11.7) complete and comprehensively verified on D:\Reqwise-Round3 and Reqwise-Round3-Dev (fjafzenwowdlofkzqiiu); awaiting explicit approval to start Phase 12
+Stopped at: Phase 14 (14.1–14.7) Explainable Project Readiness Score complete and verified (`D:\Reqwise-Round3`, `dtbgdgsjlynuqvofelzv`); awaiting explicit owner approval for Phase 15
 Resume file: None

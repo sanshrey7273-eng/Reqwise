@@ -114,9 +114,22 @@ export function reviewAnalysisConsistency(params: {
     validDeliverables.push({ ...item, isCompleted: false });
   }
 
-  // 3. Ensure clarification questions reference valid unresolved requirements and deduplicate by normalized question text
+  // 3. Ensure deliverables & clarification questions have unique IDs and valid unresolved parents
+  const usedDelivIds = new Set<string>();
+  const dedupedDeliverables: DeliverableItem[] = validDeliverables.map((d, idx) => {
+    let id = d.id || `del-${idx + 1}`;
+    let sfx = 2;
+    while (usedDelivIds.has(id)) {
+      id = `${d.id || "del"}-${sfx}`;
+      sfx += 1;
+    }
+    usedDelivIds.add(id);
+    return id === d.id ? d : { ...d, id };
+  });
+
   const validQuestions: ClarificationQuestion[] = [];
   const seenQuestionSignatures = new Set<string>();
+  const usedQuestionIds = new Set<string>();
 
   for (const q of params.clarificationQuestions) {
     const parent = reqById.get(q.requirementId);
@@ -125,12 +138,20 @@ export function reviewAnalysisConsistency(params: {
     const sig = normalizeWords(q.question).join(" ");
     if (sig && seenQuestionSignatures.has(sig)) continue;
     if (sig) seenQuestionSignatures.add(sig);
-    validQuestions.push(q);
+
+    let qId = q.id || `q-${validQuestions.length + 1}`;
+    let sfx = 2;
+    while (usedQuestionIds.has(qId)) {
+      qId = `${q.id || "q"}-${sfx}`;
+      sfx += 1;
+    }
+    usedQuestionIds.add(qId);
+    validQuestions.push(qId === q.id ? q : { ...q, id: qId });
   }
 
   return {
     requirements: normalizedRequirements,
-    deliverables: validDeliverables,
+    deliverables: dedupedDeliverables,
     clarificationQuestions: validQuestions,
     warnings,
   };

@@ -5,6 +5,10 @@ import {
   RequirementSchema,
   SummaryCountsSchema,
 } from "@/lib/validation/analysis-schema";
+import {
+  ConflictDetectionStatusSchema,
+  WorkspaceContradictionItemSchema,
+} from "@/lib/validation/contradiction-base-schema";
 
 const BriefFieldKeySchema = z.enum([
   "projectOverview",
@@ -49,6 +53,11 @@ export const ExcelExportPayloadSchema = z.object({
   editedBriefFields: z.array(BriefFieldKeySchema).max(11),
   deliverables: z.array(ExportDeliverableSchema).max(80),
   questions: z.array(ExportQuestionSchema).max(80),
+  contradictions: z.array(WorkspaceContradictionItemSchema).max(50).optional(),
+  conflictDetectionStatus: ConflictDetectionStatusSchema.optional(),
+  analysisWarnings: z.array(z.string().max(500)).max(25).optional(),
+  pendingSubmittedSessionsCount: z.number().int().min(0).max(50).optional(),
+  isThreadStale: z.boolean().optional(),
   exportedAtIso: z.string().max(40).optional(),
 }).strict();
 

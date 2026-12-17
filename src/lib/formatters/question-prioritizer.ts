@@ -229,6 +229,22 @@ function expandCompoundQuestion(
   return [{ question }];
 }
 
+function allocateUniqueQuestionId(
+  preferred: string | undefined,
+  usedIds: Set<string>,
+  fallbackIndex: number
+): string {
+  const base = preferred?.trim() || `q-${fallbackIndex}`;
+  let candidate = base;
+  let suffix = 2;
+  while (usedIds.has(candidate)) {
+    candidate = `${base}-${suffix}`;
+    suffix += 1;
+  }
+  usedIds.add(candidate);
+  return candidate;
+}
+
 /**
  * Produces deduplicated, client-friendly, prioritised questions strictly for
  * unresolved (unclear or missing) requirements. Supports multiple distinct
@@ -247,6 +263,7 @@ export function prioritizeClarificationQuestions(
 
   const questions: ClarificationQuestion[] = [];
   const seenSignatures = new Set<string>();
+  const usedIds = new Set<string>();
 
   for (const raw of rawQuestions) {
     const targetReq = unresolvedById.get(raw.requirementId);
@@ -264,10 +281,13 @@ export function prioritizeClarificationQuestions(
       if (sig) seenSignatures.add(sig);
 
       questions.push({
-        id:
+        id: allocateUniqueQuestionId(
           expanded.length === 1 && raw.id
             ? raw.id
             : `${raw.id || "q"}-${questions.length + 1}`,
+          usedIds,
+          questions.length + 1
+        ),
         requirementId: targetReq.id,
         question: piece.question,
         priority: effectivePriority(piece.priority ?? raw.priority, targetReq),
@@ -291,7 +311,7 @@ export function prioritizeClarificationQuestions(
         if (sig) seenSignatures.add(sig);
 
         questions.push({
-          id: `q-${questions.length + 1}`,
+          id: allocateUniqueQuestionId(undefined, usedIds, questions.length + 1),
           requirementId: req.id,
           question: piece.question,
           priority: piece.priority ?? inferQuestionPriority(req),
@@ -308,7 +328,7 @@ export function prioritizeClarificationQuestions(
       if (!seenSignatures.has(sig)) {
         seenSignatures.add(sig);
         questions.push({
-          id: `q-${questions.length + 1}`,
+          id: allocateUniqueQuestionId(undefined, usedIds, questions.length + 1),
           requirementId: req.id,
           question: refundQ,
           priority: "MEDIUM",
