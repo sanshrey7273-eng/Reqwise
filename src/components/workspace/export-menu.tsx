@@ -25,10 +25,70 @@ export interface ExportMenuProps {
   onOpenPreview: () => void;
 }
 
-interface MenuCoords {
+export interface MenuCoords {
   top: number;
   left: number;
   width: number;
+  maxHeight: number;
+}
+
+const VIEWPORT_PADDING = 8;
+const MENU_GAP = 8;
+const FALLBACK_MENU_HEIGHT = 320;
+
+export function computeExportMenuCoords(params: {
+  triggerRect: Pick<DOMRect, "top" | "bottom" | "left" | "right">;
+  viewportWidth: number;
+  viewportHeight: number;
+  measuredMenuHeight?: number;
+}): MenuCoords {
+  const {
+    triggerRect,
+    viewportWidth,
+    viewportHeight,
+    measuredMenuHeight = FALLBACK_MENU_HEIGHT,
+  } = params;
+
+  const availableWidth = Math.max(160, viewportWidth - VIEWPORT_PADDING * 2);
+  const desiredWidth = Math.min(288, availableWidth);
+  const maxLeft = Math.max(
+    VIEWPORT_PADDING,
+    viewportWidth - desiredWidth - VIEWPORT_PADDING
+  );
+  // Align right edge with trigger when space allows, otherwise clamp strictly inside viewport
+  const alignedRightLeft = triggerRect.right - desiredWidth;
+  const preferredLeft =
+    alignedRightLeft >= VIEWPORT_PADDING ? alignedRightLeft : triggerRect.left;
+  const left = Math.max(VIEWPORT_PADDING, Math.min(preferredLeft, maxLeft));
+
+  const maxHeight = Math.max(140, viewportHeight - VIEWPORT_PADDING * 2);
+  const effectiveHeight = Math.min(
+    Math.max(140, measuredMenuHeight),
+    maxHeight
+  );
+  const maxTop = Math.max(
+    VIEWPORT_PADDING,
+    viewportHeight - VIEWPORT_PADDING - effectiveHeight
+  );
+
+  const belowTop = triggerRect.bottom + MENU_GAP;
+  const aboveTop = triggerRect.top - effectiveHeight - MENU_GAP;
+  const spaceBelow = viewportHeight - VIEWPORT_PADDING - belowTop;
+  const spaceAbove = triggerRect.top - MENU_GAP - VIEWPORT_PADDING;
+
+  let preferredTop = belowTop;
+  if (spaceBelow < effectiveHeight && spaceAbove > spaceBelow) {
+    preferredTop = aboveTop;
+  }
+
+  const top = Math.max(VIEWPORT_PADDING, Math.min(preferredTop, maxTop));
+
+  return {
+    top,
+    left,
+    width: desiredWidth,
+    maxHeight,
+  };
 }
 
 export function ExportMenu({
@@ -50,15 +110,16 @@ export function ExportMenu({
     const el = triggerWrapRef.current;
     if (!el || typeof window === "undefined") return null;
     const rect = el.getBoundingClientRect();
-    const desiredWidth = Math.min(288, window.innerWidth - 16);
-    // Align right edge with trigger on wide screens, clamp within 8px..innerWidth-8px
-    let left = rect.right - desiredWidth;
-    if (left < 8) {
-      left = Math.max(8, Math.min(rect.left, window.innerWidth - desiredWidth - 8));
-    }
-    const maxTop = Math.max(8, window.innerHeight - 280);
-    const top = Math.min(rect.bottom + 8, maxTop);
-    return { top, left, width: desiredWidth };
+    const measuredHeight =
+      portalMenuRef.current?.getBoundingClientRect().height ||
+      portalMenuRef.current?.offsetHeight ||
+      FALLBACK_MENU_HEIGHT;
+    return computeExportMenuCoords({
+      triggerRect: rect,
+      viewportWidth: window.innerWidth,
+      viewportHeight: window.innerHeight,
+      measuredMenuHeight: measuredHeight,
+    });
   }
 
   useEffect(() => {
@@ -68,6 +129,15 @@ export function ExportMenu({
       const next = computeMenuCoords();
       if (next) setCoords(next);
     };
+
+    const rafId = window.requestAnimationFrame(updatePosition);
+    const resizeObserver =
+      typeof ResizeObserver !== "undefined" && portalMenuRef.current
+        ? new ResizeObserver(updatePosition)
+        : null;
+    if (resizeObserver && portalMenuRef.current) {
+      resizeObserver.observe(portalMenuRef.current);
+    }
 
     function handleOutsideClick(event: MouseEvent) {
       const target = event.target as Node;
@@ -90,11 +160,17 @@ export function ExportMenu({
     window.addEventListener("keydown", handleKeyDown);
     window.addEventListener("resize", updatePosition);
     window.addEventListener("scroll", updatePosition, true);
+    window.visualViewport?.addEventListener("resize", updatePosition);
+    window.visualViewport?.addEventListener("scroll", updatePosition);
     return () => {
+      window.cancelAnimationFrame(rafId);
+      resizeObserver?.disconnect();
       document.removeEventListener("mousedown", handleOutsideClick);
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("resize", updatePosition);
       window.removeEventListener("scroll", updatePosition, true);
+      window.visualViewport?.removeEventListener("resize", updatePosition);
+      window.visualViewport?.removeEventListener("scroll", updatePosition);
     };
   }, [open]);
 
@@ -126,8 +202,9 @@ export function ExportMenu({
               top: `${coords.top}px`,
               left: `${coords.left}px`,
               width: `${coords.width}px`,
+              maxHeight: `${coords.maxHeight}px`,
             }}
-            className="fixed z-[70] rounded-2xl border border-[#415A77]/50 bg-[#1B263B]/98 p-1.5 shadow-2xl shadow-black/85 backdrop-blur-xl"
+            className="fixed z-[70] overflow-y-auto rounded-2xl border border-[#415A77]/50 bg-[#1B263B]/98 p-1.5 shadow-2xl shadow-black/85 backdrop-blur-xl"
           >
             <button
               type="button"
@@ -239,7 +316,7 @@ export function ExportMenu({
       : null;
 
   return (
-    <div ref={triggerWrapRef} className="relative inline-block">
+    <div ref={triggerWrapRef} className="relative inline-block scroll-mt-24">
       <Button
         type="button"
         variant="secondary"

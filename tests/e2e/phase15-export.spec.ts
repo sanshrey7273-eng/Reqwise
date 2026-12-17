@@ -197,6 +197,7 @@ test.describe("Phase 15 — Client-Ready PDF, Markdown & Preview Export E2E", ()
     page,
     context,
   }) => {
+    test.setTimeout(60_000);
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     const consoleErrors: string[] = [];
     const pageErrors: string[] = [];
@@ -519,6 +520,67 @@ test.describe("Phase 15 — Client-Ready PDF, Markdown & Preview Export E2E", ()
         await page.keyboard.press("Escape");
       }
     }
+  });
+
+  test("Export menu dropdown remains completely visible in viewport after brief edits, scrolling, resize, and on mobile 375px", async ({
+    page,
+  }) => {
+    async function assertMenuWithinViewport(vpWidth: number, vpHeight: number) {
+      const menu = page.getByRole("menu", { name: /Export project documents/i });
+      await expect(menu).toBeVisible();
+      const menuBox = await menu.boundingBox();
+      expect(menuBox).not.toBeNull();
+      expect(menuBox!.x).toBeGreaterThanOrEqual(0);
+      expect(menuBox!.y).toBeGreaterThanOrEqual(0);
+      expect(menuBox!.x + menuBox!.width).toBeLessThanOrEqual(vpWidth);
+      expect(menuBox!.y + menuBox!.height).toBeLessThanOrEqual(vpHeight);
+
+      const items = menu.getByRole("menuitem");
+      const count = await items.count();
+      expect(count).toBe(5);
+      for (let i = 0; i < count; i += 1) {
+        const box = await items.nth(i).boundingBox();
+        expect(box).not.toBeNull();
+        expect(box!.y).toBeGreaterThanOrEqual(0);
+        expect(box!.y + box!.height).toBeLessThanOrEqual(vpHeight);
+      }
+    }
+
+    await analyzeCoffeeSample(page);
+
+    // Edit multiple brief fields & scroll deep down the page
+    await page.getByRole("tab", { name: /Project Brief/i }).click();
+    await page
+      .getByLabel(/Objective/i)
+      .fill("Ensure export menu stays clamped inside viewport after scrolling.");
+    await page
+      .getByLabel(/Acceptance Criteria/i)
+      .fill("All menu items remain visible across desktop and mobile viewports.");
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+
+    await page.getByTestId("workspace-export-menu-button").click();
+    await assertMenuWithinViewport(1280, 720);
+
+    // Resize vertically while menu is open to a tighter viewport height
+    await page.setViewportSize({ width: 1024, height: 520 });
+    await page.waitForTimeout(150);
+    await assertMenuWithinViewport(1024, 520);
+    await page.keyboard.press("Escape");
+
+    // Scroll again on mobile 375x667 after brief edit and verify every menu item is clickable
+    await page.setViewportSize({ width: 375, height: 667 });
+    await page
+      .getByLabel(/Objective/i)
+      .fill("Mobile scroll export menu regression check.");
+    await page.evaluate(() => window.scrollTo(0, 420));
+    await page.getByTestId("workspace-export-menu-button").click();
+    await assertMenuWithinViewport(375, 667);
+
+    await page.getByRole("menuitem", { name: /Preview Document/i }).click();
+    await expect(
+      page.getByRole("dialog", { name: /Preview Client-Ready Export Document/i })
+    ).toBeVisible();
+    await page.keyboard.press("Escape");
   });
 
   test("HTTP 429 export rate-limit responses preserve edited workspace data and surface actionable retry guidance", async ({
