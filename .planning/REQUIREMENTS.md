@@ -76,4 +76,17 @@
 
 **Source of Truth:** Teammate UI/UX redesign (`origin/main` `005d545`).
 
-- [x] **REDESIGN-01..07 & ELEV-01..06 (Integrated on `integration/round3-ui-functionality`):** Midnight Obsidian / Deep Forest / Electric Jade / Muted Champagne tokens in [globals.css](src/app/globals.css), `Changa One` / `Libre Baskerville` / `Inter` / `JetBrains Mono` fonts, shared `AppShell`, `GlobalBackground`, `CustomDropdown`, `SourceSidebarInsights`, `/hackathon`, redesigned public & auth routes, and Round 3 workspace components adapted into the unified design system.
+- [x] **REDESIGN-01..07 & ELEV-01..06 (Integrated via `origin/main`):** Shared `AppShell`, `GlobalBackground`, `CustomDropdown`, `SourceSidebarInsights`, `/hackathon`, redesigned public & auth routes, and Round 3 workspace components integrated into a unified architecture.
+
+---
+
+## Milestone 5: Holst Navy, Slate, Sage & Beige Color System Migration (M1–M6)
+
+**Single Source of Truth:** `.planning/DESIGN.md` & `.planning/UI-SPEC.md`
+
+- [x] **HOLST-01 (Phase M1):** Replace global CSS tokens, Tailwind `@theme` variables, `GlobalBackground` (`LightRays`), `NavigationLoader`, `GlobalPageTransition`, `AppShell`, `ReqwiseLogo`, `icon.svg`, error/404/loading states, and shared UI primitives (`Button`, `Input`, `Card`, `Badge`, `Alert`, `Dialog`, `Tabs`) with the Deep Navy (`#0D1B2A`), Midnight Blue (`#1B263B`), Slate Blue (`#415A77`), Muted Sage (`#778D7A`), Warm Beige (`#D4C4A8`), and Ivory (`#F4F1DE`) system.
+- [x] **HOLST-02 (Phase M2):** Migrate all public pages (`/`, `/how-to-use`, `/privacy`, `/hackathon`, `/clarify/[token]`) and their landing/portal components while keeping React Bits animations, motion, and E2E selectors intact.
+- [x] **HOLST-03 (Phase M3):** Migrate the entire authentication suite (`/login`, `/signup`, `/forgot-password`, `/reset-password`, `/auth/confirm`, `AuthFormShell`) while preserving all Supabase Auth flows and `"Continue as Guest"` navigation.
+- [x] **HOLST-04 (Phase M4):** Migrate authenticated `/dashboard` and `/settings` under the unified `AppShell` without modifying Supabase data queries or mutations.
+- [x] **HOLST-05 (Phase M5):** Migrate `/workspace/new` and `/workspace/[id]` across all workspace panels (`AnalysisWorkspace`, `RequestInput`, `OriginalRequestViewer`, `EvidenceHighlight`, `RequirementsPanel`, `BriefEditor`, `DeliverablesChecklist`, `ClientQuestions`, `ClientClarificationsPanel`, `ClarificationSessionInbox`, `ConflictsPanel`, `ConflictResolutionDialog`, `ReadinessPanel`, `ExportMenu`, `ExportPreviewModal`, `WorkspaceActions`, `WorkspaceGuide`, `RequirementSummary`, `SourceSidebarInsights`, `CustomDropdown`) preserving offsets, verification attributes, and `.xlsx`/`.md`/`.pdf` exports.
+- [x] **HOLST-06 (Phase M6):** Complete zero-emerald static audit across `src/`, run `typecheck`, `lint`, `test`, `build`, and verify multi-viewport responsiveness (`1920x1080`, `1440x900`, `1024x768`, `768x1024`, `375x812`).

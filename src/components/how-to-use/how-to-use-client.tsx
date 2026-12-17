@@ -211,7 +211,7 @@ export function HowToUseClient() {
           size="lg"
           onClick={() => setShowSampleExplorer((prev) => !prev)}
         >
-          <Eye className="h-4 w-4 text-[#D5C6A1]" aria-hidden="true" />
+          <Eye className="h-4 w-4 text-[#D4C4A8]" aria-hidden="true" />
           {showSampleExplorer ? "Hide Sample Output" : "Explore Sample Output"}
         </Button>
       </div>
@@ -230,11 +230,11 @@ export function HowToUseClient() {
             baseOpacity={0.25}
             baseRotation={0}
             enableBlur={false}
-            textClassName="text-headline-md font-headline font-bold text-[#F1F5F2] lg:text-headline-lg"
+            textClassName="text-headline-md font-headline font-bold text-[#F4F1DE] lg:text-headline-lg"
           >
             How Reqwise Works — Step by Step
           </ScrollReveal>
-          <p className="max-w-3xl text-body-sm leading-[1.6] text-[#9AA69F]">
+          <p className="max-w-3xl text-body-sm leading-[1.6] text-[#C4CAD4]">
             From initial vague message intake and multi-message follow-ups to
             live client Q&amp;A links, contradiction resolution, deterministic
             readiness scoring, and client-ready PDF, Markdown, and Excel exports.
@@ -245,27 +245,27 @@ export function HowToUseClient() {
           {GUIDE_STEPS.map((step) => (
             <MotionStaggerItem key={step.code} className="h-full">
               <InteractiveSpotlightCard
-                spotlightColor="#36E6A0"
-                intensity={0.17}
-                borderGlow={0.72}
-                className="relative flex h-full flex-col justify-between gap-5 rounded-2xl border-white/[0.085] bg-[#0B0F0E]/88 p-6"
+                spotlightColor="#D4C4A8"
+                intensity={0.15}
+                borderGlow={0.68}
+                className="relative flex h-full flex-col justify-between gap-5 rounded-2xl border-[#415A77]/36 bg-[#1B263B]/86 p-6"
               >
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#36E6A0]/50 to-transparent"
+                  className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#D4C4A8]/50 to-transparent"
                 />
                 <div className="space-y-2.5">
-                  <span className="font-mono text-[11px] font-semibold tracking-[0.07em] text-[#36E6A0]">
+                  <span className="font-mono text-[11px] font-semibold tracking-[0.07em] text-[#D4C4A8]">
                     {step.code}
                   </span>
-                  <h3 className="type-h3 text-[#F1F5F2]">
+                  <h3 className="type-h3 text-[#F4F1DE]">
                     {step.title}
                   </h3>
-                  <p className="text-body-sm leading-[1.68] text-[#9AA69F]">
+                  <p className="text-body-sm leading-[1.68] text-[#C4CAD4]">
                     {step.body}
                   </p>
                 </div>
-                <div className="border-t border-white/[0.07] pt-3.5 font-mono text-[10.5px] text-[#7D8C84]">
+                <div className="border-t border-[#415A77]/30 pt-3.5 font-mono text-[10.5px] text-[#8FA2B6]">
                   REQWISE WORKFLOW PROTOCOL
                 </div>
               </InteractiveSpotlightCard>
@@ -289,7 +289,7 @@ export function HowToUseClient() {
               baseOpacity={0.25}
               baseRotation={0}
               enableBlur={false}
-              textClassName="font-editorial text-headline-md font-bold text-[#F1F5F2] lg:text-headline-lg"
+              textClassName="font-editorial text-headline-md font-bold text-[#F4F1DE] lg:text-headline-lg"
             >
               Understanding Confirmed, Unclear, and Missing
             </ScrollReveal>
@@ -303,33 +303,33 @@ export function HowToUseClient() {
             blurAmount={0}
             unfocusedOpacity={0.45}
             focusScale={1.02}
-            borderColor="#36E6A0"
-            glowColor="rgba(54,230,160,0.3)"
+            borderColor="#D4C4A8"
+            glowColor="rgba(212,196,168,0.32)"
             cornerSize={10}
             borderWidth={2}
             animationDuration={0.45}
             pauseBetweenAnimations={1.2}
-            className="gap-4 font-sans text-xs font-semibold tracking-[0.06em] text-[#C9FFE6] uppercase"
+            className="gap-4 font-sans text-xs font-semibold tracking-[0.06em] text-[#F4F1DE] uppercase"
           />
         </MotionSectionReveal>
 
         <MotionStaggerGroup className="grid grid-cols-1 gap-6 md:grid-cols-3">
           <MotionStaggerItem className="h-full">
             <InteractiveSpotlightCard
-              spotlightColor="#36E6A0"
-              intensity={0.18}
-              borderGlow={0.72}
-              className="relative flex h-full flex-col gap-3 rounded-2xl border-[#36E6A0]/35 bg-[#0B0F0E]/88 p-6"
+              spotlightColor="#778D7A"
+              intensity={0.16}
+              borderGlow={0.7}
+              className="relative flex h-full flex-col gap-3 rounded-2xl border-[#778D7A]/42 bg-[#1B263B]/88 p-6"
             >
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#36E6A0]/70 to-transparent"
+                className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#778D7A]/70 to-transparent"
               />
-              <div className="flex items-center gap-2 text-sm font-semibold text-[#36E6A0]">
+              <div className="flex items-center gap-2 text-sm font-semibold text-[#9DB3A0]">
                 <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                 Confirmed
               </div>
-              <p className="text-body-sm leading-[1.68] text-[#9AA69F]">
+              <p className="text-body-sm leading-[1.68] text-[#C4CAD4]">
                 Explicitly stated facts and explicit exclusions (such as &ldquo;No
                 payment gateway&rdquo;) backed by an exact quote and character
                 offsets.
@@ -339,20 +339,20 @@ export function HowToUseClient() {
 
           <MotionStaggerItem className="h-full">
             <InteractiveSpotlightCard
-              spotlightColor="#F5B942"
-              intensity={0.18}
-              borderGlow={0.72}
-              className="relative flex h-full flex-col gap-3 rounded-2xl border-[#F5B942]/35 bg-[#0B0F0E]/88 p-6"
+              spotlightColor="#D4C4A8"
+              intensity={0.16}
+              borderGlow={0.7}
+              className="relative flex h-full flex-col gap-3 rounded-2xl border-[#D4C4A8]/40 bg-[#1B263B]/88 p-6"
             >
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#F5B942]/70 to-transparent"
+                className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#D4C4A8]/70 to-transparent"
               />
-              <div className="flex items-center gap-2 text-sm font-semibold text-[#F5B942]">
+              <div className="flex items-center gap-2 text-sm font-semibold text-[#D4B483]">
                 <HelpCircle className="h-4 w-4" aria-hidden="true" />
                 Unclear
               </div>
-              <p className="text-body-sm leading-[1.68] text-[#9AA69F]">
+              <p className="text-body-sm leading-[1.68] text-[#C4CAD4]">
                 Mentioned with vague or subjective phrasing such as
                 &ldquo;modern&rdquo;, &ldquo;simple&rdquo;, or &ldquo;ASAP&rdquo;.
                 Also backed by source evidence so you can ask the client what they
@@ -363,20 +363,20 @@ export function HowToUseClient() {
 
           <MotionStaggerItem className="h-full">
             <InteractiveSpotlightCard
-              spotlightColor="#EF6464"
-              intensity={0.18}
-              borderGlow={0.72}
-              className="relative flex h-full flex-col gap-3 rounded-2xl border-[#EF6464]/35 bg-[#0B0F0E]/88 p-6"
+              spotlightColor="#C97B7B"
+              intensity={0.16}
+              borderGlow={0.7}
+              className="relative flex h-full flex-col gap-3 rounded-2xl border-[#C97B7B]/40 bg-[#1B263B]/88 p-6"
             >
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#EF6464]/70 to-transparent"
+                className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#C97B7B]/70 to-transparent"
               />
-              <div className="flex items-center gap-2 text-sm font-semibold text-[#EF6464]">
+              <div className="flex items-center gap-2 text-sm font-semibold text-[#C97B7B]">
                 <XCircle className="h-4 w-4" aria-hidden="true" />
                 Missing
               </div>
-              <p className="text-body-sm leading-[1.68] text-[#9AA69F]">
+              <p className="text-body-sm leading-[1.68] text-[#C4CAD4]">
                 Important omitted project decisions (pages, deadline, content
                 owner, acceptance criteria). Never carries fabricated quotes.
               </p>
@@ -390,10 +390,10 @@ export function HowToUseClient() {
         <GlareHover
           width="100%"
           height="auto"
-          background="rgba(13, 17, 16, 0.88)"
-          borderColor="rgba(241, 245, 242, 0.09)"
+          background="rgba(27, 38, 59, 0.88)"
+          borderColor="rgba(65, 90, 119, 0.42)"
           borderRadius="16px"
-          glareColor="#36E6A0"
+          glareColor="#D4C4A8"
           glareOpacity={0.08}
           variant="sheen"
           className="backdrop-blur-md"
@@ -402,7 +402,7 @@ export function HowToUseClient() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <span className="text-eyebrow block">WALKTHROUGH</span>
-                <h2 className="mt-1 text-headline-sm text-[#F1F5F2]">
+                <h2 className="mt-1 text-headline-sm text-[#F4F1DE]">
                   Example Client Request (Illustrative)
                 </h2>
               </div>
@@ -414,35 +414,35 @@ export function HowToUseClient() {
               </Badge>
             </div>
 
-            <blockquote className="rounded-xl border border-white/[0.085] bg-[#090B0A]/85 p-4 font-mono text-xs leading-relaxed text-[#F1F5F2] sm:text-sm">
+            <blockquote className="rounded-xl border border-[#415A77]/36 bg-[#0D1B2A]/88 p-4 font-mono text-xs leading-relaxed text-[#F4F1DE] sm:text-sm">
               &ldquo;{ILLUSTRATIVE_EXAMPLE_REQUEST}&rdquo;
             </blockquote>
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-              <div className="rounded-xl border border-[#36E6A0]/30 bg-[#131816]/90 p-4">
-                <h3 className="font-editorial text-sm font-bold text-[#36E6A0]">
+              <div className="rounded-xl border border-[#778D7A]/40 bg-[#162829]/82 p-4">
+                <h3 className="font-editorial text-sm font-bold text-[#9DB3A0]">
                   Confirmed
                 </h3>
-                <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-[#9AA69F]">
+                <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-[#C4CAD4]">
                   <li>Clothing business website</li>
                   <li>Login functionality</li>
                   <li>Payment gateway is explicitly excluded</li>
                 </ul>
               </div>
-              <div className="rounded-xl border border-[#F5B942]/30 bg-[#131816]/90 p-4">
-                <h3 className="font-editorial text-sm font-bold text-[#F5B942]">
+              <div className="rounded-xl border border-[#D4C4A8]/38 bg-[#282520]/82 p-4">
+                <h3 className="font-editorial text-sm font-bold text-[#D4B483]">
                   Unclear
                 </h3>
-                <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-[#9AA69F]">
+                <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-[#C4CAD4]">
                   <li>Meaning of &ldquo;modern&rdquo; design</li>
                   <li>Exact deadline represented by &ldquo;ASAP&rdquo;</li>
                 </ul>
               </div>
-              <div className="rounded-xl border border-[#EF6464]/30 bg-[#131816]/90 p-4">
-                <h3 className="font-editorial text-sm font-bold text-[#EF6464]">
+              <div className="rounded-xl border border-[#C97B7B]/40 bg-[#2A1C24]/82 p-4">
+                <h3 className="font-editorial text-sm font-bold text-[#C97B7B]">
                   Missing
                 </h3>
-                <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-[#9AA69F]">
+                <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-[#C4CAD4]">
                   <li>Required pages</li>
                   <li>Content ownership</li>
                   <li>Responsibilities &amp; acceptance criteria</li>
@@ -457,9 +457,9 @@ export function HowToUseClient() {
       {showSampleExplorer && (
         <section
           aria-label="Illustrative sample workspace demonstration"
-          className="space-y-5 rounded-2xl border border-[#36E6A0]/40 bg-[#0B0F0D]/90 p-6 backdrop-blur-md"
+          className="space-y-5 rounded-2xl border border-[#D4C4A8]/38 bg-[#1B263B]/90 p-6 backdrop-blur-md"
         >
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.085] pb-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#415A77]/34 pb-4">
             <div className="space-y-1.5">
               <Badge
                 variant="unclear"
@@ -467,7 +467,7 @@ export function HowToUseClient() {
               >
                 Illustrative Sample Output · Static Demonstration (No AI Quota Used)
               </Badge>
-              <h2 className="text-headline-sm text-[#F1F5F2]">
+              <h2 className="text-headline-sm text-[#F4F1DE]">
                 Interactive Sample Workspace Explorer
               </h2>
             </div>
@@ -497,7 +497,7 @@ export function HowToUseClient() {
               />
             </div>
 
-            <div className="space-y-4 rounded-[14px] border border-white/[0.09] bg-[#101614]/92 p-5 lg:col-span-7">
+            <div className="space-y-4 rounded-[14px] border border-[#415A77]/38 bg-[#0D1B2A]/88 p-5 lg:col-span-7">
               <UnderlineTabs
                 items={sampleTabs}
                 activeId={activeTab}

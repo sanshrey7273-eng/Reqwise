@@ -72,18 +72,18 @@ export function SourceSidebarInsights({
         {citedRequirements.length > 0 && (
           <section
             aria-label="Cited evidence phrases"
-            className="rounded-[24px] bg-[#090E0C]/88 p-4 shadow-[0_16px_40px_-24px_rgba(0,0,0,0.85)] backdrop-blur-xl"
+            className="rounded-[24px] bg-[#0D1B2A]/88 p-4 shadow-[0_16px_40px_-24px_rgba(5, 11, 20,0.85)] backdrop-blur-xl"
           >
             <div className="flex items-center justify-between gap-2 pb-2.5">
               <div className="flex items-center gap-2">
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#10221A] text-[#36E6A0]">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#1B263B] text-[#D4C4A8]">
                   <Quote className="h-3 w-3" aria-hidden="true" />
                 </span>
-                <h3 className="font-editorial text-[13.5px] font-bold text-[#F1F5F2]">
+                <h3 className="font-editorial text-[13.5px] font-bold text-[#F4F1DE]">
                   Extracted Quotes
                 </h3>
               </div>
-              <span className="rounded-full bg-[#10221A] px-2.5 py-0.5 font-mono text-[10px] text-[#36E6A0]">
+              <span className="rounded-full bg-[#1B263B] px-2.5 py-0.5 font-mono text-[10px] text-[#D4C4A8]">
                 {citedRequirements.length} SPANS
               </span>
             </div>
@@ -98,14 +98,14 @@ export function SourceSidebarInsights({
                     type="button"
                     onClick={() => onSelectRequirement(req.id)}
                     className={cn(
-                      "inline-flex max-w-full cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] transition-all duration-150 focus-visible:outline-2 focus-visible:outline-[#36E6A0]",
+                      "inline-flex max-w-full cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] transition-all duration-150 focus-visible:outline-2 focus-visible:outline-[#D4C4A8]",
                       isSelected
                         ? isConfirmed
-                          ? "bg-[#36E6A0] font-semibold text-[#051B10]"
-                          : "bg-[#F5B942] font-semibold text-[#1B1200]"
+                          ? "bg-[#D4C4A8] font-semibold text-[#0D1B2A]"
+                          : "bg-[#D4B483] font-semibold text-[#282520]"
                         : isConfirmed
-                          ? "bg-[#10221A]/85 text-[#C9FFE6] hover:bg-[#163125]"
-                          : "bg-[#241B07]/85 text-[#FFE2A3] hover:bg-[#33270B]"
+                          ? "bg-[#1B263B]/85 text-[#E3ECE4] hover:bg-[#1B263B]"
+                          : "bg-[#282520]/85 text-[#F4ECD8] hover:bg-[#282520]"
                     )}
                   >
                     <span className="truncate max-w-[160px]">
@@ -124,68 +124,68 @@ export function SourceSidebarInsights({
         {/* 2. Evidence Grounding & Scope Breakdown */}
         <section
           aria-label="Evidence coverage and scope breakdown"
-          className="rounded-[24px] bg-[#090E0C]/88 p-4 shadow-[0_16px_40px_-24px_rgba(0,0,0,0.85)] backdrop-blur-xl"
+          className="rounded-[24px] bg-[#0D1B2A]/88 p-4 shadow-[0_16px_40px_-24px_rgba(5, 11, 20,0.85)] backdrop-blur-xl"
         >
           <div className="flex items-center justify-between gap-2 pb-3">
             <div className="flex items-center gap-2">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#10221A] text-[#36E6A0]">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#1B263B] text-[#D4C4A8]">
                 <Activity className="h-3 w-3" aria-hidden="true" />
               </span>
-              <h3 className="font-editorial text-[13.5px] font-bold text-[#F1F5F2]">
+              <h3 className="font-editorial text-[13.5px] font-bold text-[#F4F1DE]">
                 Source Coverage
               </h3>
             </div>
-            <span className="rounded-full bg-white/[0.05] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#D5C6A1]">
+            <span className="rounded-full bg-white/[0.05] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#D4C4A8]">
               {coveragePct}% VERIFIED
             </span>
           </div>
 
           <div
             aria-hidden="true"
-            className="h-1.5 w-full overflow-hidden rounded-full bg-[#050807]"
+            className="h-1.5 w-full overflow-hidden rounded-full bg-[#091420]"
           >
             <motion.div
               initial={false}
               animate={{ width: `${coveragePct}%` }}
               transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-              className="h-full rounded-full bg-gradient-to-r from-[#36E6A0] to-[#D5C6A1]"
+              className="h-full rounded-full bg-gradient-to-r from-[#D4C4A8] to-[#D4C4A8]"
             />
           </div>
 
           <div className="mt-3 grid grid-cols-3 gap-2 text-center">
-            <div className="rounded-2xl bg-[#060908]/90 px-2 py-2">
-              <p className="font-sans text-sm font-bold text-[#F1F5F2] tabular-nums">
+            <div className="rounded-2xl bg-[#091420]/90 px-2 py-2">
+              <p className="font-sans text-sm font-bold text-[#F4F1DE] tabular-nums">
                 {wordCount}
               </p>
-              <p className="text-[10.5px] text-[#7D8C84]">Words</p>
+              <p className="text-[10.5px] text-[#8FA2B6]">Words</p>
             </div>
-            <div className="rounded-2xl bg-[#060908]/90 px-2 py-2">
-              <p className="font-sans text-sm font-bold text-[#36E6A0] tabular-nums">
+            <div className="rounded-2xl bg-[#091420]/90 px-2 py-2">
+              <p className="font-sans text-sm font-bold text-[#D4C4A8] tabular-nums">
                 {citedRequirements.length}
               </p>
-              <p className="text-[10.5px] text-[#7D8C84]">Cited spans</p>
+              <p className="text-[10.5px] text-[#8FA2B6]">Cited spans</p>
             </div>
-            <div className="rounded-2xl bg-[#060908]/90 px-2 py-2">
-              <p className="font-sans text-sm font-bold text-[#EF6464] tabular-nums">
+            <div className="rounded-2xl bg-[#091420]/90 px-2 py-2">
+              <p className="font-sans text-sm font-bold text-[#C97B7B] tabular-nums">
                 {missingCount}
               </p>
-              <p className="text-[10.5px] text-[#7D8C84]">Missing info</p>
+              <p className="text-[10.5px] text-[#8FA2B6]">Missing info</p>
             </div>
           </div>
 
           {categories.length > 0 && (
-            <div className="mt-3 border-t border-white/[0.06] pt-3">
-              <p className="mb-2 text-[10.5px] font-medium text-[#84928B]">
+            <div className="mt-3 border-t border-[#415A77]/36 pt-3">
+              <p className="mb-2 text-[10.5px] font-medium text-[#8FA2B6]">
                 TOPICS DETECTED
               </p>
               <div className="flex flex-wrap gap-1.5">
                 {categories.map(([cat, count]) => (
                   <span
                     key={cat}
-                    className="inline-flex items-center gap-1 rounded-full bg-white/[0.045] px-2.5 py-0.5 text-[11px] text-[#C8D4CE] capitalize"
+                    className="inline-flex items-center gap-1 rounded-full bg-white/[0.045] px-2.5 py-0.5 text-[11px] text-[#C4CAD4] capitalize"
                   >
                     <span>{cat}</span>
-                    <span className="font-mono text-[10px] text-[#36E6A0]">
+                    <span className="font-mono text-[10px] text-[#D4C4A8]">
                       {count}
                     </span>
                   </span>
@@ -198,21 +198,21 @@ export function SourceSidebarInsights({
         {/* 3. Workspace Readiness & Priority Questions Preview */}
         <section
           aria-label="Scope readiness snapshot"
-          className="rounded-[24px] bg-gradient-to-br from-[#0C1612]/90 to-[#080B0A]/92 p-4 shadow-[0_16px_40px_-24px_rgba(0,0,0,0.85)] backdrop-blur-xl"
+          className="rounded-[24px] bg-gradient-to-br from-[#1B263B]/90 to-[#0D1B2A]/92 p-4 shadow-[0_16px_40px_-24px_rgba(5, 11, 20,0.85)] backdrop-blur-xl"
         >
           <div className="flex items-center justify-between gap-2 pb-2.5">
             <div className="flex items-center gap-2">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#1B170B] text-[#F5B942]">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#282520] text-[#D4B483]">
                 <HelpCircle className="h-3 w-3" aria-hidden="true" />
               </span>
-              <h3 className="font-editorial text-[13.5px] font-bold text-[#F1F5F2]">
+              <h3 className="font-editorial text-[13.5px] font-bold text-[#F4F1DE]">
                 Next Client Actions
               </h3>
             </div>
             <button
               type="button"
               onClick={() => onSwitchTab("questions")}
-              className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-medium text-[#36E6A0] hover:underline"
+              className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-medium text-[#D4C4A8] hover:underline"
             >
               Open queue
               <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -224,51 +224,51 @@ export function SourceSidebarInsights({
               {previewQuestions.map((q) => (
                 <li
                   key={q.id}
-                  className="rounded-2xl bg-[#060908]/88 px-3 py-2.5 text-xs"
+                  className="rounded-2xl bg-[#091420]/88 px-3 py-2.5 text-xs"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span
                       className={cn(
                         "rounded-full px-2 py-0.5 font-mono text-[9.5px] font-semibold",
                         q.priority === "HIGH"
-                          ? "bg-[#311010] text-[#FFDAD6]"
-                          : "bg-[#2B1F06] text-[#FFE2A3]"
+                          ? "bg-[#2A1C24] text-[#F6DDDD]"
+                          : "bg-[#282520] text-[#F4ECD8]"
                       )}
                     >
                       {q.priority} PRIORITY
                     </span>
                     <MessageCircleQuestion
-                      className="h-3 w-3 text-[#7D8C84]"
+                      className="h-3 w-3 text-[#8FA2B6]"
                       aria-hidden="true"
                     />
                   </div>
-                  <p className="mt-1.5 leading-snug text-[#E4EDE8]">
+                  <p className="mt-1.5 leading-snug text-[#F4F1DE]">
                     {q.question}
                   </p>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="rounded-2xl bg-[#060908]/88 px-3 py-2.5 text-xs text-[#9AA69F]">
+            <p className="rounded-2xl bg-[#091420]/88 px-3 py-2.5 text-xs text-[#C4CAD4]">
               No open client questions remain.
             </p>
           )}
 
           {/* Quick Progress Shortcuts */}
-          <div className="mt-3 grid grid-cols-2 gap-2 border-t border-white/[0.06] pt-3">
+          <div className="mt-3 grid grid-cols-2 gap-2 border-t border-[#415A77]/36 pt-3">
             <button
               type="button"
               onClick={() => onSwitchTab("brief")}
-              className="flex cursor-pointer items-center justify-between rounded-2xl bg-[#060908]/88 px-3 py-2 text-left transition-colors hover:bg-white/[0.05]"
+              className="flex cursor-pointer items-center justify-between rounded-2xl bg-[#091420]/88 px-3 py-2 text-left transition-colors hover:bg-white/[0.05]"
             >
               <div>
-                <p className="text-[10.5px] text-[#84928B]">Brief Draft</p>
-                <p className="font-mono text-xs font-semibold text-[#F1F5F2]">
+                <p className="text-[10.5px] text-[#8FA2B6]">Brief Draft</p>
+                <p className="font-mono text-xs font-semibold text-[#F4F1DE]">
                   {briefEditedCount}/11 edited
                 </p>
               </div>
               <FileCheck2
-                className="h-3.5 w-3.5 text-[#D5C6A1]"
+                className="h-3.5 w-3.5 text-[#D4C4A8]"
                 aria-hidden="true"
               />
             </button>
@@ -276,16 +276,16 @@ export function SourceSidebarInsights({
             <button
               type="button"
               onClick={() => onSwitchTab("deliverables")}
-              className="flex cursor-pointer items-center justify-between rounded-2xl bg-[#060908]/88 px-3 py-2 text-left transition-colors hover:bg-white/[0.05]"
+              className="flex cursor-pointer items-center justify-between rounded-2xl bg-[#091420]/88 px-3 py-2 text-left transition-colors hover:bg-white/[0.05]"
             >
               <div>
-                <p className="text-[10.5px] text-[#84928B]">Tasks</p>
-                <p className="font-mono text-xs font-semibold text-[#36E6A0]">
+                <p className="text-[10.5px] text-[#8FA2B6]">Tasks</p>
+                <p className="font-mono text-xs font-semibold text-[#D4C4A8]">
                   {deliverablesDone}/{session.deliverables.length} done
                 </p>
               </div>
               <CheckCircle2
-                className="h-3.5 w-3.5 text-[#36E6A0]"
+                className="h-3.5 w-3.5 text-[#D4C4A8]"
                 aria-hidden="true"
               />
             </button>

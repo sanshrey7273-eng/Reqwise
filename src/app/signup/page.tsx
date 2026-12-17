@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { AuthFormShell } from "@/components/auth/auth-form-shell";
 import { SignupForm } from "@/components/auth/signup-form";
@@ -13,7 +14,13 @@ export default function SignupPage() {
       title="Create your Reqwise account"
       subtitle="Save requirement analyses, edit project briefs over time, and manage deliverables."
     >
-      <SignupForm />
+      <Suspense
+        fallback={
+          <p className="text-xs text-[#C4CAD4]">Loading sign-up form...</p>
+        }
+      >
+        <SignupForm />
+      </Suspense>
     </AuthFormShell>
   );
 }

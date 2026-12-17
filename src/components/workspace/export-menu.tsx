@@ -127,24 +127,24 @@ export function ExportMenu({
               left: `${coords.left}px`,
               width: `${coords.width}px`,
             }}
-            className="fixed z-[70] rounded-2xl border border-white/[0.14] bg-[#0B110E]/98 p-1.5 shadow-2xl shadow-black/85 backdrop-blur-xl"
+            className="fixed z-[70] rounded-2xl border border-[#415A77]/50 bg-[#1B263B]/98 p-1.5 shadow-2xl shadow-black/85 backdrop-blur-xl"
           >
             <button
               type="button"
               role="menuitem"
               disabled={isExporting}
               onClick={() => runAndClose(onDownloadPdf)}
-              className="flex w-full cursor-pointer items-start gap-2.5 rounded-xl px-3 py-2 text-left transition-colors hover:bg-[#10221A] disabled:opacity-50"
+              className="flex w-full cursor-pointer items-start gap-2.5 rounded-xl px-3 py-2 text-left transition-colors hover:bg-[#23324D] disabled:opacity-50"
             >
               <FileDown
-                className="mt-0.5 h-4 w-4 shrink-0 text-[#36E6A0]"
+                className="mt-0.5 h-4 w-4 shrink-0 text-[#D4C4A8]"
                 aria-hidden="true"
               />
               <span className="min-w-0">
-                <span className="block text-xs font-semibold text-[#F1F5F2]">
+                <span className="block text-xs font-semibold text-[#F4F1DE]">
                   Download PDF (.pdf)
                 </span>
-                <span className="block text-[11px] text-[#8E9B94]">
+                <span className="block text-[11px] text-[#8FA2B6]">
                   Client-ready formatted A4 Project Brief
                 </span>
               </span>
@@ -155,17 +155,17 @@ export function ExportMenu({
               role="menuitem"
               disabled={isExporting}
               onClick={() => runAndClose(onDownloadMarkdown)}
-              className="flex w-full cursor-pointer items-start gap-2.5 rounded-xl px-3 py-2 text-left transition-colors hover:bg-[#10221A] disabled:opacity-50"
+              className="flex w-full cursor-pointer items-start gap-2.5 rounded-xl px-3 py-2 text-left transition-colors hover:bg-[#23324D] disabled:opacity-50"
             >
               <FileCode2
-                className="mt-0.5 h-4 w-4 shrink-0 text-[#89C2FF]"
+                className="mt-0.5 h-4 w-4 shrink-0 text-[#89A4C2]"
                 aria-hidden="true"
               />
               <span className="min-w-0">
-                <span className="block text-xs font-semibold text-[#F1F5F2]">
+                <span className="block text-xs font-semibold text-[#F4F1DE]">
                   Download Markdown (.md)
                 </span>
-                <span className="block text-[11px] text-[#8E9B94]">
+                <span className="block text-[11px] text-[#8FA2B6]">
                   GitHub, Notion &amp; docs-ready UTF-8 brief
                 </span>
               </span>
@@ -175,17 +175,17 @@ export function ExportMenu({
               type="button"
               role="menuitem"
               onClick={() => runAndClose(onCopyMarkdown)}
-              className="flex w-full cursor-pointer items-start gap-2.5 rounded-xl px-3 py-2 text-left transition-colors hover:bg-[#10221A]"
+              className="flex w-full cursor-pointer items-start gap-2.5 rounded-xl px-3 py-2 text-left transition-colors hover:bg-[#23324D]"
             >
               <Copy
-                className="mt-0.5 h-4 w-4 shrink-0 text-[#C9FFE6]"
+                className="mt-0.5 h-4 w-4 shrink-0 text-[#9DB3A0]"
                 aria-hidden="true"
               />
               <span className="min-w-0">
-                <span className="block text-xs font-semibold text-[#F1F5F2]">
+                <span className="block text-xs font-semibold text-[#F4F1DE]">
                   {copiedMarkdown ? "Copied Markdown" : "Copy Markdown"}
                 </span>
-                <span className="block text-[11px] text-[#8E9B94]">
+                <span className="block text-[11px] text-[#8FA2B6]">
                   Copy formatted Markdown brief to clipboard
                 </span>
               </span>
@@ -196,39 +196,39 @@ export function ExportMenu({
               role="menuitem"
               disabled={isExporting}
               onClick={() => runAndClose(onDownloadExcel)}
-              className="flex w-full cursor-pointer items-start gap-2.5 rounded-xl px-3 py-2 text-left transition-colors hover:bg-[#10221A] disabled:opacity-50"
+              className="flex w-full cursor-pointer items-start gap-2.5 rounded-xl px-3 py-2 text-left transition-colors hover:bg-[#23324D] disabled:opacity-50"
             >
               <FileSpreadsheet
-                className="mt-0.5 h-4 w-4 shrink-0 text-[#D5C6A1]"
+                className="mt-0.5 h-4 w-4 shrink-0 text-[#D4C4A8]"
                 aria-hidden="true"
               />
               <span className="min-w-0">
-                <span className="block text-xs font-semibold text-[#F1F5F2]">
+                <span className="block text-xs font-semibold text-[#F4F1DE]">
                   Download Excel (.xlsx)
                 </span>
-                <span className="block text-[11px] text-[#8E9B94]">
+                <span className="block text-[11px] text-[#8FA2B6]">
                   Editable 5-sheet client Q&amp;A workbook
                 </span>
               </span>
             </button>
 
-            <div className="my-1 border-t border-white/[0.08]" />
+            <div className="my-1 border-t border-[#415A77]/36" />
 
             <button
               type="button"
               role="menuitem"
               onClick={() => runAndClose(onOpenPreview)}
-              className="flex w-full cursor-pointer items-start gap-2.5 rounded-xl px-3 py-2 text-left transition-colors hover:bg-[#10221A]"
+              className="flex w-full cursor-pointer items-start gap-2.5 rounded-xl px-3 py-2 text-left transition-colors hover:bg-[#23324D]"
             >
               <Eye
-                className="mt-0.5 h-4 w-4 shrink-0 text-[#9AA69F]"
+                className="mt-0.5 h-4 w-4 shrink-0 text-[#C4CAD4]"
                 aria-hidden="true"
               />
               <span className="min-w-0">
-                <span className="block text-xs font-semibold text-[#F1F5F2]">
+                <span className="block text-xs font-semibold text-[#F4F1DE]">
                   Preview Document
                 </span>
-                <span className="block text-[11px] text-[#8E9B94]">
+                <span className="block text-[11px] text-[#8FA2B6]">
                   Inspect formatted brief &amp; Markdown source
                 </span>
               </span>
@@ -258,11 +258,11 @@ export function ExportMenu({
         }
         className="rounded-full"
       >
-        <Download className="h-3.5 w-3.5 text-[#36E6A0]" aria-hidden="true" />
+        <Download className="h-3.5 w-3.5 text-[#D4C4A8]" aria-hidden="true" />
         <span>Export</span>
         <ChevronDown
           className={cn(
-            "h-3.5 w-3.5 text-[#9AA69F] transition-transform duration-150",
+            "h-3.5 w-3.5 text-[#C4CAD4] transition-transform duration-150",
             open && "rotate-180"
           )}
           aria-hidden="true"

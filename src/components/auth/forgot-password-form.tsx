@@ -7,6 +7,9 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { mapRecoveryError } from "@/lib/supabase/auth-errors";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function ForgotPasswordForm() {
   const [email, setEmail] = useState("");
@@ -18,8 +21,13 @@ export function ForgotPasswordForm() {
     e.preventDefault();
     setErrorMessage(null);
 
+    if (!isSupabaseConfigured()) {
+      setErrorMessage("Authentication service is not configured.");
+      return;
+    }
+
     const trimmedEmail = email.trim();
-    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+    if (!trimmedEmail || !EMAIL_REGEX.test(trimmedEmail)) {
       setErrorMessage("Please enter a valid email address.");
       return;
     }
@@ -53,7 +61,7 @@ export function ForgotPasswordForm() {
       <div className="space-y-4">
         <Alert variant="success">
           If an account exists for{" "}
-          <strong className="text-[#F1F5F2]">{email.trim()}</strong>, a password
+          <strong className="text-[#F4F1DE]">{email.trim()}</strong>, a password
           reset link has been sent to that inbox.
         </Alert>
         <Link
@@ -77,7 +85,7 @@ export function ForgotPasswordForm() {
       <div>
         <label
           htmlFor="forgot-email"
-          className="block text-xs font-medium text-[#9AA69F]"
+          className="block text-xs font-medium text-[#C4CAD4]"
         >
           Email Address
         </label>
@@ -88,7 +96,10 @@ export function ForgotPasswordForm() {
           required
           value={email}
           disabled={isLoading}
-          onChange={(e) => setEmail(e.target.value)}
+          onChange={(e) => {
+            setEmail(e.target.value);
+            if (errorMessage) setErrorMessage(null);
+          }}
           placeholder="you@example.com"
           className="mt-2"
         />
@@ -105,9 +116,9 @@ export function ForgotPasswordForm() {
         Send Reset Link
       </Button>
 
-      <p className="border-t border-white/[0.085] pt-4 text-center text-xs text-[#9AA69F]">
+      <p className="border-t border-[#415A77]/32 pt-4 text-center text-xs text-[#C4CAD4]">
         Remembered your password?{" "}
-        <Link href="/login" className="font-medium text-[#36E6A0] hover:underline">
+        <Link href="/login" className="font-medium text-[#D4C4A8] hover:underline">
           Sign in
         </Link>
       </p>

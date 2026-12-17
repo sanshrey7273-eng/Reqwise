@@ -126,14 +126,14 @@ export function WorkspaceActions({
     <MotionConfig reducedMotion="user">
       <div className="space-y-2.5">
         {/* Clean Pill Dock Toolbar (Zero heavy outer rectangular framing) */}
-        <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-[24px] bg-[#0B110E]/75 px-4 py-2.5 backdrop-blur-xl xl:rounded-full">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-[#9AA69F]">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-[24px] bg-[#1B263B]/75 px-4 py-2.5 backdrop-blur-xl xl:rounded-full">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-[#C4CAD4]">
             {isAuthenticated ? (
               <>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#10221A] px-3 py-1 font-medium text-[#36E6A0]">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1B263B] px-3 py-1 font-medium text-[#D4C4A8]">
                   <span
                     aria-hidden="true"
-                    className="h-1.5 w-1.5 rounded-full bg-[#36E6A0]"
+                    className="h-1.5 w-1.5 rounded-full bg-[#778D7A]"
                   />
                   {mode === "saved" ? "Saved Project" : "Signed In"}
                 </span>
@@ -145,7 +145,7 @@ export function WorkspaceActions({
               </>
             ) : (
               <>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#D5C6A1]/12 px-3 py-1 font-medium text-[#D5C6A1]">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#D4C4A8]/12 px-3 py-1 font-medium text-[#D4C4A8]">
                   <Info className="h-3.5 w-3.5" aria-hidden="true" />
                   Guest Workspace
                 </span>
@@ -158,14 +158,14 @@ export function WorkspaceActions({
             <div className="flex flex-wrap items-center gap-1.5">
               <Button
                 type="button"
-                variant="outline-emerald"
+                variant="outline-accent"
                 size="compact"
                 onClick={handleSaveClick}
                 isLoading={isSaving}
                 loadingText="Saving..."
                 className="rounded-full"
               >
-                <Save className="h-3.5 w-3.5 text-[#36E6A0]" aria-hidden="true" />
+                <Save className="h-3.5 w-3.5 text-[#D4C4A8]" aria-hidden="true" />
                 {mode === "saved" ? "Save Changes" : "Save Project"}
               </Button>
 
@@ -176,10 +176,10 @@ export function WorkspaceActions({
                   size="compact"
                   onClick={handleShareClick}
                   data-testid="share-with-client-button"
-                  className="rounded-full border border-[#36E6A0]/30 bg-[#10221A]/85 text-[#C9FFE6] hover:border-[#36E6A0]/60 hover:bg-[#142D22]"
+                  className="rounded-full border border-[#D4C4A8]/38 bg-[#23324D]/90 text-[#F4F1DE] hover:border-[#D4C4A8]/65 hover:bg-[#1B263B]"
                 >
                   <Link2
-                    className="h-3.5 w-3.5 text-[#36E6A0]"
+                    className="h-3.5 w-3.5 text-[#D4C4A8]"
                     aria-hidden="true"
                   />
                   <span>
@@ -238,21 +238,21 @@ export function WorkspaceActions({
                     New Analysis
                   </Button>
                 ) : (
-                  <div className="flex flex-wrap items-center gap-1.5 rounded-full bg-[#2B1F06]/85 px-3 py-1">
-                    <span className="text-xs text-[#FFE2A3]">
+                  <div className="flex flex-wrap items-center gap-1.5 rounded-full bg-[#282520]/85 px-3 py-1">
+                    <span className="text-xs text-[#F4ECD8]">
                       Discard unsaved edits?
                     </span>
                     <button
                       type="button"
                       onClick={handleConfirmNew}
-                      className="cursor-pointer rounded-full bg-[#F5B942] px-2.5 py-0.5 text-xs font-semibold text-[#1F1400]"
+                      className="cursor-pointer rounded-full bg-[#D4B483] px-2.5 py-0.5 text-xs font-semibold text-[#0D1B2A]"
                     >
                       Yes, Start New
                     </button>
                     <button
                       type="button"
                       onClick={() => setConfirmingNew(false)}
-                      className="cursor-pointer rounded-full px-2 py-0.5 text-xs text-[#9AA69F] hover:text-[#F1F5F2]"
+                      className="cursor-pointer rounded-full px-2 py-0.5 text-xs text-[#C4CAD4] hover:text-[#F4F1DE]"
                     >
                       Keep Editing
                     </button>
@@ -298,7 +298,7 @@ export function WorkspaceActions({
           >
             {isCopiedAll ? (
               <>
-                <Check className="h-3.5 w-3.5 text-[#36E6A0]" aria-hidden="true" />
+                <Check className="h-3.5 w-3.5 text-[#D4C4A8]" aria-hidden="true" />
                 Copied Output
               </>
             ) : (

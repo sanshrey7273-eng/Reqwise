@@ -61,4 +61,28 @@ Reqwise is built strictly phase-by-phase from foundation through verified AI ana
 |------------------|--------|-----------|
 | Milestone 2 (Stitch Foundation R1–R2) | Complete | 2026-12-14 |
 | Milestone 3 (Elevation Phases E1–E6) | Complete | 2026-12-14 |
-| Milestone 4 (Dark Emerald, `Changa One`/`Libre Baskerville`, Workspace Editor, `/hackathon` Showcase & 600ms Navigation Loader) | Complete (`origin/main` @ `005d545`) | 2026-12-16 |
+| Milestone 4 (UI Elevation, Workspace Editor, `/hackathon` Showcase & 600ms Navigation Loader) | Complete (`origin/main` @ `005d545`) | 2026-12-16 |
+
+---
+
+## Milestone 5: Website-Wide Holst Navy, Slate, Sage & Beige Design Migration (Phases M1–M6)
+
+**Design System Source of Truth:** `.planning/DESIGN.md`, `.planning/UI-SPEC.md`, `.planning/STACK.md`  
+**Core Palette:** Deep Navy (`#0D1B2A`), Midnight Blue (`#1B263B`), Slate Blue (`#415A77`), Muted Sage (`#778D7A` — restrained secondary accent only), Warm Beige (`#D4C4A8` — primary highlights/CTAs), Ivory (`#F4F1DE`).  
+**Protected Backend Boundaries:** `src/lib/{ai,verification,security,validation,supabase,export}/**`, `src/app/api/**`, `src/app/auth/**`, `src/proxy.ts`, `supabase/migrations/**`, `next.config.ts`, `package.json`.
+
+- [x] **Phase M1: Design Foundation, Loaders, Shell & Shared UI Primitives** — Migrate `globals.css`, `layout.tsx`, `icon.svg`, `loading.tsx`, `hackathon/loading.tsx`, `error.tsx`, `not-found.tsx`, `GlobalBackground`, `GlobalPageTransition`, `NavigationLoader`, `AppShell`, `ReqwiseLogo`, `ui/*`, and React Bits visual wrappers.
+- [x] **Phase M2: Public Pages & Client Clarification Portal** — Migrate `/`, `/how-to-use`, `/privacy`, `/hackathon`, `/clarify/[token]`, `SiteHeader`, `SiteFooter`, and all landing/hackathon/clarify components.
+- [x] **Phase M3: Authentication Suite** — Migrate `/login`, `/signup`, `/forgot-password`, `/reset-password`, `/auth/confirm`, `AuthFormShell`, and all auth forms.
+- [x] **Phase M4: Authenticated Dashboard & Settings** — Migrate `/dashboard` (`DashboardClient`) and `/settings` (`SettingsClient`).
+- [x] **Phase M5: Core Requirement Workspace** — Migrate `/workspace/new`, `/workspace/[id]`, and all workspace panels (`AnalysisWorkspace`, `RequirementsPanel`, `BriefEditor`, `DeliverablesChecklist`, `ClientQuestions`, `ClientClarificationsPanel`, `ClarificationSessionInbox`, `ConflictsPanel`, `ConflictResolutionDialog`, `ReadinessPanel`, `ExportMenu`, `ExportPreviewModal`, `OriginalRequestViewer`, `WorkspaceActions`, etc.).
+- [x] **Phase M6: Static Color Audit, Build/Test Gates & Multi-Viewport Inspection** — Verify zero unexpected emerald/sky remnants, `typecheck`, `lint`, `test`, and `next build`.
+
+| Migration Phase | Status | Completed |
+|-----------------|--------|-----------|
+| M1. Design Foundation & Primitives | Complete | 2026-12-17 |
+| M2. Public Pages & Clarify Portal | Complete | 2026-12-17 |
+| M3. Authentication Suite | Complete | 2026-12-17 |
+| M4. Dashboard & Settings | Complete | 2026-12-17 |
+| M5. Requirement Workspace | Complete | 2026-12-17 |
+| M6. Audit, Gates & Post-Merge Verification | Complete | 2026-12-17 |

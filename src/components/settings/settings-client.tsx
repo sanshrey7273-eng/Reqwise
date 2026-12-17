@@ -169,12 +169,12 @@ export function SettingsClient({
           : 3;
 
   const sidebarSecurityWidget = (
-    <div className="space-y-2 rounded-[20px] bg-gradient-to-br from-[#0F2018]/92 to-[#090D0B]/95 p-3">
+    <div className="space-y-2 rounded-[20px] bg-gradient-to-br from-[#1B263B]/92 to-[#0D1B2A]/95 p-3">
       <div className="flex items-center justify-between gap-2">
-        <span className="font-mono text-[10px] font-semibold tracking-[0.06em] text-[#36E6A0]">
+        <span className="font-mono text-[10px] font-semibold tracking-[0.06em] text-[#D4C4A8]">
           SECURITY GUARD
         </span>
-        <span className="inline-flex items-center gap-1 rounded-full bg-[#10221A] px-2 py-0.5 font-mono text-[9.5px] text-[#36E6A0]">
+        <span className="inline-flex items-center gap-1 rounded-full bg-[#1B263B] px-2 py-0.5 font-mono text-[9.5px] text-[#D4C4A8]">
           <Lock className="h-2.5 w-2.5" aria-hidden="true" />
           TLS
         </span>
@@ -182,24 +182,24 @@ export function SettingsClient({
       <div className="space-y-1 text-[11px]">
         <a
           href="#profile-section"
-          className="flex items-center justify-between rounded-xl bg-[#070B09]/88 px-2.5 py-1.5 text-[#D3DDD7] transition-colors hover:bg-white/[0.06] hover:text-[#36E6A0]"
+          className="flex items-center justify-between rounded-xl bg-[#0D1B2A]/88 px-2.5 py-1.5 text-[#F4F1DE] transition-colors hover:bg-white/[0.06] hover:text-[#D4C4A8]"
         >
           <span>Profile Identity</span>
-          <span className="font-mono text-[10px] text-[#36E6A0]">01</span>
+          <span className="font-mono text-[10px] text-[#D4C4A8]">01</span>
         </a>
         <a
           href="#password-section"
-          className="flex items-center justify-between rounded-xl bg-[#070B09]/88 px-2.5 py-1.5 text-[#D3DDD7] transition-colors hover:bg-white/[0.06] hover:text-[#D5C6A1]"
+          className="flex items-center justify-between rounded-xl bg-[#0D1B2A]/88 px-2.5 py-1.5 text-[#F4F1DE] transition-colors hover:bg-white/[0.06] hover:text-[#D4C4A8]"
         >
           <span>Password Update</span>
-          <span className="font-mono text-[10px] text-[#D5C6A1]">02</span>
+          <span className="font-mono text-[10px] text-[#D4C4A8]">02</span>
         </a>
         <a
           href="#storage-section"
-          className="flex items-center justify-between rounded-xl bg-[#070B09]/88 px-2.5 py-1.5 text-[#D3DDD7] transition-colors hover:bg-white/[0.06] hover:text-[#36E6A0]"
+          className="flex items-center justify-between rounded-xl bg-[#0D1B2A]/88 px-2.5 py-1.5 text-[#F4F1DE] transition-colors hover:bg-white/[0.06] hover:text-[#D4C4A8]"
         >
           <span>Storage &amp; RLS</span>
-          <span className="font-mono text-[10px] text-[#8E9B94]">03</span>
+          <span className="font-mono text-[10px] text-[#8FA2B6]">03</span>
         </a>
       </div>
     </div>
@@ -215,8 +215,8 @@ export function SettingsClient({
       headerTitle="Account Settings"
       headerSubtitle="Manage your profile identity, password credentials, and review how saved project data stays isolated."
       headerBadge={
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#10221A]/90 px-3 py-1 font-mono text-[10.5px] font-medium text-[#36E6A0]">
-          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#36E6A0]" />
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1B263B]/90 px-3 py-1 font-mono text-[10.5px] font-medium text-[#D4C4A8]">
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#778D7A]" />
           ACTIVE SESSION
         </span>
       }
@@ -241,21 +241,21 @@ export function SettingsClient({
           <div className="lg:col-span-7">
             <InteractiveSpotlightCard
               id="profile-section"
-              spotlightColor="#36E6A0"
+              spotlightColor="#D4C4A8"
               intensity={0.18}
               borderGlow={0.75}
-              className="flex h-full scroll-mt-20 flex-col justify-between rounded-[24px] bg-gradient-to-br from-[#0F1B16]/94 via-[#0A100D]/95 to-[#080B0A]/96 p-4.5 shadow-[0_18px_46px_-26px_rgba(0,0,0,0.9)]"
+              className="flex h-full scroll-mt-20 flex-col justify-between rounded-[24px] bg-gradient-to-br from-[#1B263B]/94 via-[#142234]/95 to-[#0D1B2A]/96 p-4.5 shadow-[0_18px_46px_-26px_rgba(5, 11, 20,0.9)]"
             >
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] pb-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#415A77]/36 pb-3">
                 <div className="flex items-center gap-3">
                   <div
                     aria-hidden="true"
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#36E6A0]/25 to-[#10221A] font-sans text-xs font-bold text-[#36E6A0] ring-1 ring-[#36E6A0]/45"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#D4C4A8]/25 to-[#1B263B] font-sans text-xs font-bold text-[#D4C4A8] ring-1 ring-[#D4C4A8]/45"
                   >
                     {initials}
                   </div>
                   <div>
-                    <span className="font-mono text-[10px] font-semibold tracking-[0.06em] text-[#36E6A0]">
+                    <span className="font-mono text-[10px] font-semibold tracking-[0.06em] text-[#D4C4A8]">
                       01 · IDENTITY
                     </span>
                     <ScrollReveal
@@ -268,14 +268,14 @@ export function SettingsClient({
                       baseOpacity={0.25}
                       baseRotation={0}
                       enableBlur={false}
-                      textClassName="font-editorial text-[17px] font-bold leading-snug text-[#F1F5F2]"
+                      textClassName="font-editorial text-[17px] font-bold leading-snug text-[#F4F1DE]"
                     >
                       Profile Details
                     </ScrollReveal>
                   </div>
                 </div>
 
-                <span className="rounded-full bg-[#0A291C] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#C9FFE6]">
+                <span className="rounded-full bg-[#162829] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#E3ECE4]">
                   VERIFIED ACCOUNT
                 </span>
               </div>
@@ -296,10 +296,10 @@ export function SettingsClient({
                   <div>
                     <label
                       htmlFor="settings-name"
-                      className="flex items-center gap-1.5 text-xs font-medium text-[#A9B7AF]"
+                      className="flex items-center gap-1.5 text-xs font-medium text-[#C4CAD4]"
                     >
                       <User
-                        className="h-3 w-3 text-[#36E6A0]"
+                        className="h-3 w-3 text-[#D4C4A8]"
                         aria-hidden="true"
                       />
                       Full Name
@@ -311,17 +311,17 @@ export function SettingsClient({
                       value={fullName}
                       disabled={isSavingProfile}
                       onChange={(e) => setFullName(e.target.value)}
-                      className="mt-1 rounded-2xl border-white/[0.08] bg-[#070B09]/92 py-1.5 text-xs"
+                      className="mt-1 rounded-2xl border-[#415A77]/36 bg-[#0D1B2A]/92 py-1.5 text-xs"
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="settings-email"
-                      className="flex items-center gap-1.5 text-xs font-medium text-[#A9B7AF]"
+                      className="flex items-center gap-1.5 text-xs font-medium text-[#C4CAD4]"
                     >
                       <Mail
-                        className="h-3 w-3 text-[#D5C6A1]"
+                        className="h-3 w-3 text-[#D4C4A8]"
                         aria-hidden="true"
                       />
                       Email Address
@@ -331,17 +331,17 @@ export function SettingsClient({
                       type="email"
                       readOnly
                       value={email}
-                      className="mt-1 cursor-not-allowed rounded-2xl border-white/[0.06] bg-[#070B09]/65 py-1.5 text-xs text-[#7D8C84]"
+                      className="mt-1 cursor-not-allowed rounded-2xl border-[#415A77]/36 bg-[#0D1B2A]/65 py-1.5 text-xs text-[#8FA2B6]"
                     />
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-2.5">
-                  <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#8E9B94]">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#415A77]/36 pt-2.5">
+                  <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#8FA2B6]">
                     <span className="rounded-full bg-white/[0.04] px-2.5 py-0.5 font-mono text-[10px]">
                       Member since {formattedCreatedDate}
                     </span>
-                    <span className="hidden text-[#6E7B74] sm:inline">
+                    <span className="hidden text-[#8FA2B6] sm:inline">
                       Email managed via auth
                     </span>
                   </div>
@@ -352,7 +352,7 @@ export function SettingsClient({
                     size="compact"
                     isLoading={isSavingProfile}
                     loadingText="Saving..."
-                    className="rounded-full px-5 shadow-[0_0_20px_-6px_rgba(54,230,160,0.45)]"
+                    className="rounded-full px-5 shadow-[0_0_20px_-6px_rgba(212, 196, 168,0.45)]"
                   >
                     Save Profile
                   </Button>
@@ -363,50 +363,50 @@ export function SettingsClient({
 
           <div className="lg:col-span-5">
             <InteractiveSpotlightCard
-              spotlightColor="#36E6A0"
-              className="flex h-full flex-col justify-between rounded-[24px] bg-gradient-to-br from-[#0E1713]/92 to-[#080B0A]/95 p-4.5"
+              spotlightColor="#D4C4A8"
+              className="flex h-full flex-col justify-between rounded-[24px] bg-gradient-to-br from-[#1B263B]/92 to-[#0D1B2A]/95 p-4.5"
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
-                  <div className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#10221A] text-[#36E6A0]">
+                  <div className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#1B263B] text-[#D4C4A8]">
                     <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />
                   </div>
                   <div>
-                    <span className="font-mono text-[9.5px] font-semibold tracking-[0.06em] text-[#36E6A0]">
+                    <span className="font-mono text-[9.5px] font-semibold tracking-[0.06em] text-[#D4C4A8]">
                       SESSION
                     </span>
-                    <h3 className="font-editorial text-[15px] font-bold text-[#F1F5F2]">
+                    <h3 className="font-editorial text-[15px] font-bold text-[#F4F1DE]">
                       Account Access Summary
                     </h3>
                   </div>
                 </div>
-                <span className="rounded-full bg-white/[0.05] px-2 py-0.5 font-mono text-[9.5px] text-[#36E6A0]">
+                <span className="rounded-full bg-white/[0.05] px-2 py-0.5 font-mono text-[9.5px] text-[#D4C4A8]">
                   AUTHENTICATED
                 </span>
               </div>
 
-              <dl className="mt-3 space-y-2 rounded-2xl bg-[#070B09]/92 p-3 text-xs">
+              <dl className="mt-3 space-y-2 rounded-2xl bg-[#0D1B2A]/92 p-3 text-xs">
                 <div className="flex items-center justify-between gap-2">
-                  <dt className="text-[#8E9B94]">Signed-in Email</dt>
-                  <dd className="truncate font-mono text-[11px] text-[#F1F5F2]">
+                  <dt className="text-[#8FA2B6]">Signed-in Email</dt>
+                  <dd className="truncate font-mono text-[11px] text-[#F4F1DE]">
                     {email}
                   </dd>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <dt className="text-[#8E9B94]">Display Name</dt>
-                  <dd className="truncate font-medium text-[#F1F5F2]">
+                  <dt className="text-[#8FA2B6]">Display Name</dt>
+                  <dd className="truncate font-medium text-[#F4F1DE]">
                     {displayName}
                   </dd>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <dt className="text-[#8E9B94]">Auth Provider</dt>
-                  <dd className="font-mono text-[11px] text-[#D5C6A1]">
+                  <dt className="text-[#8FA2B6]">Auth Provider</dt>
+                  <dd className="font-mono text-[11px] text-[#D4C4A8]">
                     Supabase Auth
                   </dd>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <dt className="text-[#8E9B94]">Isolation Mode</dt>
-                  <dd className="font-mono text-[11px] text-[#36E6A0]">
+                  <dt className="text-[#8FA2B6]">Isolation Mode</dt>
+                  <dd className="font-mono text-[11px] text-[#D4C4A8]">
                     PostgreSQL RLS · TLS
                   </dd>
                 </div>
@@ -418,18 +418,18 @@ export function SettingsClient({
           <div className="lg:col-span-7">
             <InteractiveSpotlightCard
               id="password-section"
-              spotlightColor="#D5C6A1"
+              spotlightColor="#D4C4A8"
               intensity={0.18}
               borderGlow={0.75}
-              className="flex h-full scroll-mt-20 flex-col justify-between rounded-[24px] bg-gradient-to-br from-[#141712]/94 via-[#0A0E0C]/95 to-[#080B0A]/96 p-4.5 shadow-[0_18px_46px_-26px_rgba(0,0,0,0.9)]"
+              className="flex h-full scroll-mt-20 flex-col justify-between rounded-[24px] bg-gradient-to-br from-[#1B263B]/94 via-[#0D1B2A]/95 to-[#0D1B2A]/96 p-4.5 shadow-[0_18px_46px_-26px_rgba(5, 11, 20,0.9)]"
             >
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] pb-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#415A77]/36 pb-3">
                 <div className="flex items-center gap-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#D5C6A1]/25 to-[#1B1810] text-[#D5C6A1] ring-1 ring-[#D5C6A1]/35">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#D4C4A8]/25 to-[#282520] text-[#D4C4A8] ring-1 ring-[#D4C4A8]/35">
                     <KeyRound className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <div>
-                    <span className="font-mono text-[10px] font-semibold tracking-[0.06em] text-[#D5C6A1]">
+                    <span className="font-mono text-[10px] font-semibold tracking-[0.06em] text-[#D4C4A8]">
                       02 · SECURITY CREDENTIALS
                     </span>
                     <ScrollReveal
@@ -442,7 +442,7 @@ export function SettingsClient({
                       baseOpacity={0.25}
                       baseRotation={0}
                       enableBlur={false}
-                      textClassName="font-editorial text-[17px] font-bold leading-snug text-[#F1F5F2]"
+                      textClassName="font-editorial text-[17px] font-bold leading-snug text-[#F4F1DE]"
                     >
                       Update Password
                     </ScrollReveal>
@@ -451,7 +451,7 @@ export function SettingsClient({
 
                 <Link
                   href="/forgot-password"
-                  className="rounded-full bg-white/[0.045] px-3 py-1 text-[11px] font-medium text-[#36E6A0] transition-colors hover:bg-[#10221A]"
+                  className="rounded-full bg-white/[0.045] px-3 py-1 text-[11px] font-medium text-[#D4C4A8] transition-colors hover:bg-[#1B263B]"
                 >
                   Reset via Email →
                 </Link>
@@ -474,16 +474,16 @@ export function SettingsClient({
                     <div className="flex items-center justify-between gap-2">
                       <label
                         htmlFor="settings-new-password"
-                        className="text-xs font-medium text-[#A9B7AF]"
+                        className="text-xs font-medium text-[#C4CAD4]"
                       >
                         New Password{" "}
-                        <span className="text-[#7D8C84]">(8+ chars)</span>
+                        <span className="text-[#8FA2B6]">(8+ chars)</span>
                       </label>
                       {newPassword.length > 0 && (
                         <span
                           className={cn(
                             "font-mono text-[10px]",
-                            hasMinLength ? "text-[#36E6A0]" : "text-[#F5B942]"
+                            hasMinLength ? "text-[#D4C4A8]" : "text-[#D4B483]"
                           )}
                         >
                           {hasMinLength
@@ -501,7 +501,7 @@ export function SettingsClient({
                         disabled={isUpdatingPassword}
                         onChange={(e) => setNewPassword(e.target.value)}
                         placeholder="At least 8 characters"
-                        className="rounded-2xl border-white/[0.08] bg-[#070B09]/92 py-1.5 pr-9 text-xs"
+                        className="rounded-2xl border-[#415A77]/36 bg-[#0D1B2A]/92 py-1.5 pr-9 text-xs"
                       />
                       <button
                         type="button"
@@ -509,7 +509,7 @@ export function SettingsClient({
                         aria-label={
                           showNewPassword ? "Hide password" : "Show password"
                         }
-                        className="absolute inset-y-0 right-0 flex items-center px-3 text-[#8E9B94] hover:text-[#F1F5F2]"
+                        className="absolute inset-y-0 right-0 flex items-center px-3 text-[#8FA2B6] hover:text-[#F4F1DE]"
                       >
                         {showNewPassword ? (
                           <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
@@ -524,12 +524,12 @@ export function SettingsClient({
                     <div className="flex items-center justify-between gap-2">
                       <label
                         htmlFor="settings-confirm-password"
-                        className="text-xs font-medium text-[#A9B7AF]"
+                        className="text-xs font-medium text-[#C4CAD4]"
                       >
                         Confirm New Password
                       </label>
                       {passwordsMatch && (
-                        <span className="inline-flex items-center gap-1 font-mono text-[10px] text-[#36E6A0]">
+                        <span className="inline-flex items-center gap-1 font-mono text-[10px] text-[#D4C4A8]">
                           <CheckCircle2
                             className="h-3 w-3"
                             aria-hidden="true"
@@ -547,7 +547,7 @@ export function SettingsClient({
                         disabled={isUpdatingPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
                         placeholder="Re-enter password"
-                        className="rounded-2xl border-white/[0.08] bg-[#070B09]/92 py-1.5 pr-9 text-xs"
+                        className="rounded-2xl border-[#415A77]/36 bg-[#0D1B2A]/92 py-1.5 pr-9 text-xs"
                       />
                       <button
                         type="button"
@@ -557,7 +557,7 @@ export function SettingsClient({
                             ? "Hide confirm password"
                             : "Show confirm password"
                         }
-                        className="absolute inset-y-0 right-0 flex items-center px-3 text-[#8E9B94] hover:text-[#F1F5F2]"
+                        className="absolute inset-y-0 right-0 flex items-center px-3 text-[#8FA2B6] hover:text-[#F4F1DE]"
                       >
                         {showConfirmPassword ? (
                           <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
@@ -569,7 +569,7 @@ export function SettingsClient({
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#415A77]/36 pt-2.5">
                   <div className="flex items-center gap-2">
                     <div className="flex gap-1" aria-hidden="true">
                       {[1, 2, 3].map((bar) => (
@@ -582,17 +582,17 @@ export function SettingsClient({
                           className={cn(
                             "h-1.5 w-7 rounded-full transition-colors",
                             strengthScore >= 3
-                              ? "bg-[#36E6A0]"
+                              ? "bg-[#778D7A]"
                               : strengthScore === 2
-                                ? "bg-[#D5C6A1]"
+                                ? "bg-[#D4C4A8]"
                                 : strengthScore === 1
-                                  ? "bg-[#EF6464]"
+                                  ? "bg-[#C97B7B]"
                                   : "bg-white/30"
                           )}
                         />
                       ))}
                     </div>
-                    <span className="font-mono text-[10.5px] text-[#8E9B94]">
+                    <span className="font-mono text-[10.5px] text-[#8FA2B6]">
                       {strengthScore === 0
                         ? "Password strength"
                         : strengthScore === 1
@@ -605,7 +605,7 @@ export function SettingsClient({
 
                   <Button
                     type="submit"
-                    variant="outline-emerald"
+                    variant="outline-accent"
                     size="compact"
                     isLoading={isUpdatingPassword}
                     loadingText="Updating..."
@@ -620,33 +620,33 @@ export function SettingsClient({
 
           <div className="lg:col-span-5">
             <InteractiveSpotlightCard
-              spotlightColor="#D5C6A1"
-              className="flex h-full flex-col justify-between rounded-[24px] bg-gradient-to-br from-[#121614]/92 to-[#080B0A]/95 p-4.5"
+              spotlightColor="#D4C4A8"
+              className="flex h-full flex-col justify-between rounded-[24px] bg-gradient-to-br from-[#1B263B]/92 to-[#0D1B2A]/95 p-4.5"
             >
               <div className="flex items-center gap-2.5">
-                <div className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#1B1810] text-[#D5C6A1]">
+                <div className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#282520] text-[#D4C4A8]">
                   <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                 </div>
                 <div>
-                  <span className="font-mono text-[9.5px] font-semibold tracking-[0.06em] text-[#D5C6A1]">
+                  <span className="font-mono text-[9.5px] font-semibold tracking-[0.06em] text-[#D4C4A8]">
                     WORKSPACE QUOTAS
                   </span>
-                  <h3 className="font-editorial text-[15px] font-bold text-[#F1F5F2]">
+                  <h3 className="font-editorial text-[15px] font-bold text-[#F4F1DE]">
                     Verified Capabilities &amp; Limits
                   </h3>
                 </div>
               </div>
 
               <dl className="mt-3 grid grid-cols-2 gap-2 text-xs">
-                <div className="rounded-xl bg-[#070B09]/92 px-3 py-2">
-                  <dt className="text-[10px] text-[#84928B]">Max Input</dt>
-                  <dd className="mt-0.5 font-mono text-xs font-semibold text-[#F1F5F2]">
+                <div className="rounded-xl bg-[#0D1B2A]/92 px-3 py-2">
+                  <dt className="text-[10px] text-[#8FA2B6]">Max Input</dt>
+                  <dd className="mt-0.5 font-mono text-xs font-semibold text-[#F4F1DE]">
                     {DEFAULT_MAX_REQUEST_CHARS.toLocaleString()} chars
                   </dd>
                 </div>
-                <div className="rounded-xl bg-[#070B09]/92 px-3 py-2">
-                  <dt className="text-[10px] text-[#84928B]">Export Format</dt>
-                  <dd className="mt-0.5 flex items-center gap-1 font-mono text-xs font-semibold text-[#36E6A0]">
+                <div className="rounded-xl bg-[#0D1B2A]/92 px-3 py-2">
+                  <dt className="text-[10px] text-[#8FA2B6]">Export Format</dt>
+                  <dd className="mt-0.5 flex items-center gap-1 font-mono text-xs font-semibold text-[#D4C4A8]">
                     <FileSpreadsheet
                       className="h-3 w-3 shrink-0"
                       aria-hidden="true"
@@ -654,19 +654,19 @@ export function SettingsClient({
                     5-Sheet .XLSX
                   </dd>
                 </div>
-                <div className="rounded-xl bg-[#070B09]/92 px-3 py-2">
-                  <dt className="text-[10px] text-[#84928B]">
+                <div className="rounded-xl bg-[#0D1B2A]/92 px-3 py-2">
+                  <dt className="text-[10px] text-[#8FA2B6]">
                     Brief Structure
                   </dt>
-                  <dd className="mt-0.5 font-mono text-xs font-semibold text-[#D5C6A1]">
+                  <dd className="mt-0.5 font-mono text-xs font-semibold text-[#D4C4A8]">
                     11 Sections
                   </dd>
                 </div>
-                <div className="rounded-xl bg-[#070B09]/92 px-3 py-2">
-                  <dt className="text-[10px] text-[#84928B]">
+                <div className="rounded-xl bg-[#0D1B2A]/92 px-3 py-2">
+                  <dt className="text-[10px] text-[#8FA2B6]">
                     Evidence Check
                   </dt>
-                  <dd className="mt-0.5 font-mono text-xs font-semibold text-[#F1F5F2]">
+                  <dd className="mt-0.5 font-mono text-xs font-semibold text-[#F4F1DE]">
                     Exact [start–end]
                   </dd>
                 </div>
@@ -679,43 +679,43 @@ export function SettingsClient({
             <MotionSectionReveal className="h-full">
               <InteractiveSpotlightCard
                 id="storage-section"
-                spotlightColor="#36E6A0"
-                className="flex h-full scroll-mt-20 flex-col justify-between rounded-[24px] bg-gradient-to-br from-[#0D1612]/92 to-[#080B0A]/95 p-4.5"
+                spotlightColor="#D4C4A8"
+                className="flex h-full scroll-mt-20 flex-col justify-between rounded-[24px] bg-gradient-to-br from-[#1B263B]/92 to-[#0D1B2A]/95 p-4.5"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5">
                   <div className="flex items-center gap-2.5">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#10221A] text-[#36E6A0]">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#1B263B] text-[#D4C4A8]">
                       <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
                     </span>
                     <div>
-                      <span className="font-mono text-[9.5px] font-semibold tracking-[0.06em] text-[#36E6A0]">
+                      <span className="font-mono text-[9.5px] font-semibold tracking-[0.06em] text-[#D4C4A8]">
                         03 · STORAGE ARCHITECTURE
                       </span>
-                      <h3 className="font-editorial text-[15px] font-bold text-[#F1F5F2]">
+                      <h3 className="font-editorial text-[15px] font-bold text-[#F4F1DE]">
                         Saved Account vs Guest Workspace
                       </h3>
                     </div>
                   </div>
-                  <span className="rounded-full bg-[#10221A] px-2.5 py-0.5 font-mono text-[9.5px] text-[#36E6A0]">
+                  <span className="rounded-full bg-[#1B263B] px-2.5 py-0.5 font-mono text-[9.5px] text-[#D4C4A8]">
                     ZERO CROSS-USER ACCESS
                   </span>
                 </div>
 
                 <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                  <div className="rounded-2xl bg-[#070B09]/90 p-3 text-xs">
-                    <p className="font-semibold text-[#36E6A0]">
+                  <div className="rounded-2xl bg-[#0D1B2A]/90 p-3 text-xs">
+                    <p className="font-semibold text-[#D4C4A8]">
                       Signed-In Workspace
                     </p>
-                    <p className="mt-1 text-[11px] leading-relaxed text-[#9AA69F]">
+                    <p className="mt-1 text-[11px] leading-relaxed text-[#C4CAD4]">
                       Explicitly saves projects, briefs, checklists, and
                       questions into PostgreSQL under strict user-ID RLS policies.
                     </p>
                   </div>
-                  <div className="rounded-2xl bg-[#070B09]/90 p-3 text-xs">
-                    <p className="font-semibold text-[#D5C6A1]">
+                  <div className="rounded-2xl bg-[#0D1B2A]/90 p-3 text-xs">
+                    <p className="font-semibold text-[#D4C4A8]">
                       Guest Workspace
                     </p>
-                    <p className="mt-1 text-[11px] leading-relaxed text-[#9AA69F]">
+                    <p className="mt-1 text-[11px] leading-relaxed text-[#C4CAD4]">
                       Stays strictly in temporary browser tab memory with zero
                       database storage and clears immediately on reload.
                     </p>
@@ -728,31 +728,31 @@ export function SettingsClient({
           <div className="lg:col-span-5">
             <MotionSectionReveal className="h-full">
               <InteractiveSpotlightCard
-                spotlightColor="#36E6A0"
-                className="flex h-full flex-col justify-between rounded-[24px] bg-gradient-to-br from-[#0E1512]/92 to-[#080B0A]/95 p-4.5"
+                spotlightColor="#D4C4A8"
+                className="flex h-full flex-col justify-between rounded-[24px] bg-gradient-to-br from-[#1B263B]/92 to-[#0D1B2A]/95 p-4.5"
               >
                 <div>
                   <div className="flex items-center gap-2.5">
-                    <div className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#10221A] text-[#36E6A0]">
+                    <div className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#1B263B] text-[#D4C4A8]">
                       <Database className="h-3.5 w-3.5" aria-hidden="true" />
                     </div>
                     <div>
-                      <span className="font-mono text-[9.5px] font-semibold tracking-[0.06em] text-[#36E6A0]">
+                      <span className="font-mono text-[9.5px] font-semibold tracking-[0.06em] text-[#D4C4A8]">
                         GOVERNANCE
                       </span>
-                      <h3 className="font-editorial text-[15px] font-bold text-[#F1F5F2]">
+                      <h3 className="font-editorial text-[15px] font-bold text-[#F4F1DE]">
                         Data Privacy &amp; Deletions
                       </h3>
                     </div>
                   </div>
-                  <p className="mt-2.5 text-[11.5px] leading-relaxed text-[#9AA69F]">
+                  <p className="mt-2.5 text-[11.5px] leading-relaxed text-[#C4CAD4]">
                     Submitted messages are analysed by Google Gemini and isolated
                     under Supabase RLS. Deleting a project from the Dashboard
                     removes all linked rows permanently.
                   </p>
                 </div>
 
-                <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-white/[0.06] pt-2.5">
+                <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#415A77]/36 pt-2.5">
                   <Link
                     href="/privacy"
                     className={buttonVariants({
@@ -762,7 +762,7 @@ export function SettingsClient({
                     })}
                   >
                     <ShieldCheck
-                      className="h-3.5 w-3.5 text-[#36E6A0]"
+                      className="h-3.5 w-3.5 text-[#D4C4A8]"
                       aria-hidden="true"
                     />
                     Privacy Architecture
@@ -776,7 +776,7 @@ export function SettingsClient({
                     })}
                   >
                     <BookOpen
-                      className="h-3.5 w-3.5 text-[#D5C6A1]"
+                      className="h-3.5 w-3.5 text-[#D4C4A8]"
                       aria-hidden="true"
                     />
                     Guide

@@ -56,7 +56,7 @@ export default function ConfirmPage({ searchParams }: ConfirmPageProps) {
     >
       <Suspense
         fallback={
-          <p className="text-xs text-[#A1A1AA]">
+          <p className="text-xs text-[#C4CAD4]">
             Preparing verification step...
           </p>
         }

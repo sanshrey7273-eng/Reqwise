@@ -40,7 +40,7 @@ export function ProductFaq() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <section className="relative border-b border-white/[0.075] py-20 lg:py-28">
+      <section className="relative border-b border-[#415A77]/28 py-20 lg:py-28">
         <div className="reqwise-container">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
             {/* Left Intro Column */}
@@ -59,11 +59,11 @@ export function ProductFaq() {
                   enableBlur={true}
                   blurStrength={2}
                   containerClassName="type-gap-h2"
-                  textClassName="type-h2 text-[#F1F5F2]"
+                  textClassName="type-h2 text-[#F4F1DE]"
                 >
                   Answers before you scope.
                 </ScrollReveal>
-                <p className="type-body-sm mt-3 leading-[1.68] text-[#9AA69F]">
+                <p className="type-body-sm mt-3 leading-[1.68] text-[#C4CAD4]">
                   Clear details on evidence verification, guest usage, editable project
                   briefs, and multi-sheet Excel exports.
                 </p>
@@ -96,28 +96,28 @@ export function ProductFaq() {
                     className={cn(
                       "overflow-hidden rounded-2xl border transition-colors duration-200",
                       isOpen
-                        ? "border-[#36E6A0]/35 bg-[#0E1512]/90"
-                        : "border-white/[0.085] bg-[#0B0F0E]/82 hover:border-white/[0.16]"
+                        ? "border-[#D4C4A8]/42 bg-[#23324D]/90"
+                        : "border-[#415A77]/34 bg-[#1B263B]/80 hover:border-[#415A77]/60"
                     )}
                   >
                     <button
                       type="button"
                       aria-expanded={isOpen}
                       onClick={() => setOpenIndex(isOpen ? null : index)}
-                      className="flex w-full items-center justify-between gap-4 px-5 py-4.5 text-left sm:px-6 sm:py-5"
+                      className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4.5 text-left sm:px-6 sm:py-5"
                     >
                       <div className="flex items-center gap-3.5">
-                        <span className="font-mono text-[11px] font-medium text-[#36E6A0]">
+                        <span className="font-mono text-[11px] font-medium text-[#D4C4A8]">
                           0{index + 1}
                         </span>
-                        <span className="font-sans text-[15px] font-semibold text-[#F1F5F2] sm:text-[16px]">
+                        <span className="font-sans text-[15px] font-semibold text-[#F4F1DE] sm:text-[16px]">
                           {item.q}
                         </span>
                       </div>
                       <ChevronDown
                         className={cn(
-                          "h-4 w-4 shrink-0 text-[#9AA69F] transition-transform duration-200",
-                          isOpen && "rotate-180 text-[#36E6A0]"
+                          "h-4 w-4 shrink-0 text-[#C4CAD4] transition-transform duration-200",
+                          isOpen && "rotate-180 text-[#D4C4A8]"
                         )}
                         aria-hidden="true"
                       />
@@ -132,7 +132,7 @@ export function ProductFaq() {
                           transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
                           className="overflow-hidden"
                         >
-                          <p className="border-t border-white/[0.065] px-5 pt-3.5 pb-5 pl-12 font-sans text-[14px] leading-[1.7] text-[#A8B3AC] sm:px-6 sm:pl-14">
+                          <p className="border-t border-[#415A77]/28 px-5 pt-3.5 pb-5 pl-12 font-sans text-[14px] leading-[1.7] text-[#C4CAD4] sm:px-6 sm:pl-14">
                             {item.a}
                           </p>
                         </motion.div>

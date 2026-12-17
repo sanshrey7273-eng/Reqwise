@@ -35,6 +35,13 @@ export function mapSignInError(err: AuthErrorLike): {
     };
   }
 
+  if (code === "user_banned" || msg.includes("user is banned")) {
+    return {
+      message: "This account is currently restricted. Please contact support.",
+      needsVerification: false,
+    };
+  }
+
   if (isRateLimitError(err)) {
     return {
       message:
@@ -54,9 +61,20 @@ export function mapSignInError(err: AuthErrorLike): {
  * external account exists unless the caller submitted a malformed password/input.
  */
 export function mapSignupOrResendError(err: AuthErrorLike): string {
+  const code = (err.code ?? "").toLowerCase();
   const msg = (err.message ?? "").toLowerCase();
+
   if (isRateLimitError(err)) {
     return "Email rate limit reached. Please wait a few minutes before requesting another confirmation email.";
+  }
+  if (code === "signup_disabled" || msg.includes("signups not allowed")) {
+    return "New account registrations are currently disabled.";
+  }
+  if (
+    code === "email_address_invalid" ||
+    (msg.includes("invalid") && msg.includes("email"))
+  ) {
+    return "Please enter a valid email address.";
   }
   if (msg.includes("sending") || msg.includes("smtp") || msg.includes("mail")) {
     return "Unable to deliver confirmation email right now. Please try again shortly or contact support.";
@@ -75,4 +93,23 @@ export function mapRecoveryError(err: AuthErrorLike): string {
     return "Too many password reset requests right now. Please wait a few minutes before trying again.";
   }
   return "Unable to send recovery email right now. Please try again shortly.";
+}
+
+/**
+ * Maps password-update errors on the reset-password screen.
+ */
+export function mapPasswordUpdateError(err: AuthErrorLike): string {
+  const code = (err.code ?? "").toLowerCase();
+  const msg = (err.message ?? "").toLowerCase();
+
+  if (isRateLimitError(err)) {
+    return "Too many password update attempts. Please wait a moment and try again.";
+  }
+  if (code === "same_password" || msg.includes("different from the old password")) {
+    return "Please choose a new password that is different from your current one.";
+  }
+  if (msg.includes("password")) {
+    return err.message ?? "Password does not meet security requirements.";
+  }
+  return "Unable to update password. Please request a fresh recovery link.";
 }

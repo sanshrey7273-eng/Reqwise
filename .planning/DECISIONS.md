@@ -72,9 +72,17 @@
 
 | ID | Decision | Rationale | Status |
 |----|----------|-----------|--------|
-| DEC-UI-01 | Refine Reqwise palette to Midnight Obsidian (`#090B0A`), Deep Forest (`#10221A`), Electric Jade (`#36E6A0`), Graphite (`#202622`), Muted Champagne (`#D5C6A1`), Soft White (`#F1F5F2`), and Secondary Grey (`#9AA69F`) | Adds restrained luxury contrast and visual sophistication while keeping `#36E6A0` (Confirmed), `#F5B942` (Unclear), and `#EF6464` (Missing) clear and accessible instead of saturating every element in green. | Active |
+| DEC-UI-01 | Refine Reqwise palette to Midnight Obsidian (`#090B0A`), Deep Forest (`#10221A`), Electric Jade (`#36E6A0`), Graphite (`#202622`), Muted Champagne (`#D5C6A1`), Soft White (`#F1F5F2`), and Secondary Grey (`#9AA69F`) | Adds restrained luxury contrast and visual sophistication while keeping `#36E6A0` (Confirmed), `#F5B942` (Unclear), and `#EF6464` (Missing) clear and accessible instead of saturating every element in green. | Superseded (See DEC-HOLST-01) |
 | DEC-UI-02 | Pair `Changa One` display headings with `Libre Baskerville` editorial titles, `Inter` body text, and `JetBrains Mono` IDs/offsets (`next/font/google` self-hosted) | Establishes distinctive editorial display authority alongside high-density workspace readability with zero external font CDNs under CSP. | Active |
 | DEC-UI-03 | Expand public and authenticated routes with shared `AppShell`, `GlobalBackground`, `CustomDropdown`, `SourceSidebarInsights`, `/hackathon`, and unified `Button`/`motion-primitives.tsx`/`gsap` interactions | Eliminates sparse empty sections across `/`, `/dashboard`, and `/settings`, enforces unified UI primitives across all routes, and keeps interactive features grounded in real backend data. | Active |
+
+## Milestone 5 — Holst Navy, Slate, Sage & Beige Color Transformation
+
+| ID | Decision | Rationale | Status |
+|----|----------|-----------|--------|
+| DEC-HOLST-01 | Supersede the emerald/jade visual identity with the official Holst palette: Deep Navy (`#0D1B2A`), Midnight Blue (`#1B263B`), Slate Blue (`#415A77`), Muted Sage (`#778D7A`, restrained secondary accent only), Warm Beige (`#D4C4A8`, primary highlights/CTAs), and Ivory (`#F4F1DE`) — documented in `.planning/DESIGN.md` and `.planning/UI-SPEC.md` | Delivers a calm, refined, cohesive luxury SaaS aesthetic across every public, auth, workspace, clarification, and error/loading route while removing all bright/neon green accents. | Active |
+| DEC-HOLST-02 | Map verification semantics to restrained palette-aligned tokens: Confirmed (`#778D7A` Muted Sage), Unclear (`#D4B483` Warm Beige-Amber), Missing/Error (`#C97B7B` Muted Terracotta), and Clarified Provenance (`#415A77` Slate Blue) | Preserves clear 3-state visual differentiation and WCAG AA contrast without introducing fluorescent or off-palette colors. | Active |
+| DEC-HOLST-03 | Preserve all backend AI, verification, validation, database, auth, security, and export behavior untouched during the color-system migration | Guarantees zero functional regressions across Round 2 & Round 3 workflows while migrating all frontend surfaces. | Active |
 
 ## Round 3 Architecture & Phases 10–14 (`round3-dev` + Integration)
 
@@ -128,7 +136,7 @@
 |----|----------|-----------|--------|
 | DEC-047 | Implement readiness strictly as a pure deterministic module (`src/lib/readiness/*`, `READINESS_RULES_VERSION = "1.0"`) with zero LLM/Gemini calls, zero DB schema changes, and single-batch `listUserProjects` / `getSavedProjectById` parity | Eliminates AI non-determinism and quota consumption, avoids database migration risk on `dtbgdgsjlynuqvofelzv` while deriving readiness exclusively from current canonical state (open conflicts, requirements, pending client responses, stale follow-ups), and guarantees identical scores across `/dashboard`, `/workspace/[id]`, `/api/projects`, and Copy Output. | Active |
 | DEC-048 | Never trust client-submitted readiness numbers on `POST /api/export/excel`; recompute readiness server-side inside `buildClarificationWorkbook` from validated `ExcelExportPayload` fields (`requirements`, `contradictions`, `questions`, `brief`, `conflictDetectionStatus`, `analysisWarnings`, `pendingSubmittedSessionsCount`, `isThreadStale`) | Prevents forged readiness scores or status tampering in exported client workbooks while keeping Sheet 2 `Project Overview` synchronized with workspace and dashboard calculations. | Active |
-| DEC-049 | Integrate `origin/main` teammate UI redesign (Midnight Obsidian/Deep Forest/Electric Jade/`AppShell`/`CustomDropdown`/`SourceSidebarInsights`/`/hackathon`) with Round 3 (`round3-dev`) Phases 11–14 on `integration/round3-ui-functionality` | Preserves both complete visual elevation and all Round 2 + Round 3 engineering capabilities without sacrificing security, accessibility, or data accuracy. | Active |
+| DEC-049 | Integrate `origin/main` teammate UI redesign (Midnight Obsidian/Deep Forest/Electric Jade/`AppShell`/`CustomDropdown`/`SourceSidebarInsights`/`/hackathon`) with Round 3 (`round3-dev`) Phases 11–14 on `integration/round3-ui-functionality` | Preserves both complete visual elevation and all Round 2 + Round 3 engineering capabilities without sacrificing security, accessibility, or data accuracy. | Superseded (Holst Palette Active — See DEC-HOLST-01) |
 
 ## Phase 15 — Professional Client-Ready PDF and Markdown Export
 

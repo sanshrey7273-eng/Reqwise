@@ -20,9 +20,9 @@ See: `.planning/PROJECT.md` (updated 2026-12-12)
 
 ## Current Position
 
-Phase: 15 of 17 Complete (Phases 0–7, 10–15 & UI Integration Complete)
-Status: Phase 15 Complete & Pushed Incrementally to `round3-dev` — Fixed ambiguous standalone "Complete" labels (`Analysis Completed` + derived `Review Status` states), provenance-aware explanations, Readiness Transparency + Applied Safety Caps + real `STALE_FOLLOWUP_THREAD -> analyzed` DB persistence parity (`69/100 -> 64/100` across Workspace/Dashboard/Copy/Excel/PDF/Markdown), domain isolation across all 7 project snapshots, PDF pagination, `eslint`, `tsc --noEmit`, `28/28` Vitest files (`199/199` tests), `23/23` runnable Playwright tests (`3` DB-writing specs skipped cleanly), and `next build` (`35` routes).
-Last activity: 2026-12-17 — Completed Phase 15 Final Targeted PDF Quality Corrections in `D:\Reqwise-Round3`.
+Phase: 15 of 17 Complete (Phases 0–7, 10–15, UI Integration & Holst Palette Migration Complete)
+Status: Merged `origin/main` Phase 12–15 functionality (threads, contradiction resolution, readiness scoring, PDF/Markdown/Excel exports) with `frontend` Milestone 5 Holst Navy/Slate/Sage/Beige visual system.
+Last activity: 2026-12-17 — Resolved `origin/main` -> `frontend` merge conflicts preserving both Phase 15 features and Holst design system.
 
 ## Accumulated Context
 

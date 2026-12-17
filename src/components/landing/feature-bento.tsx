@@ -23,7 +23,7 @@ const CAPABILITIES = [
     description:
       "Every extracted requirement points directly to exact verbatim substrings inside your client message with validated start and end offsets.",
     icon: Highlighter,
-    accent: "#36E6A0",
+    accent: "#778D7A",
   },
   {
     index: "02",
@@ -32,7 +32,7 @@ const CAPABILITIES = [
     description:
       "Explicitly separates Confirmed facts, Unclear wording needing confirmation, and Missing gaps instead of guessing requirements.",
     icon: GitBranch,
-    accent: "#F5B942",
+    accent: "#D4C4A8",
   },
   {
     index: "03",
@@ -41,7 +41,7 @@ const CAPABILITIES = [
     description:
       "Click any requirement card, deliverable, or clarification prompt to scroll and illuminate its exact supporting passage in the original request.",
     icon: FileSearch,
-    accent: "#36E6A0",
+    accent: "#89A4C2",
   },
   {
     index: "04",
@@ -50,7 +50,7 @@ const CAPABILITIES = [
     description:
       "Explicitly detects statements like 'no payment gateway' or 'phase 2 only' and prevents them from sneaking into v1 scope checklists.",
     icon: CheckSquare,
-    accent: "#36E6A0",
+    accent: "#778D7A",
   },
   {
     index: "05",
@@ -59,7 +59,7 @@ const CAPABILITIES = [
     description:
       "Converts every Unclear and Missing discovery into ready-to-send clarification questions ranked by severity before sprint estimation.",
     icon: AlertCircle,
-    accent: "#EF6464",
+    accent: "#C97B7B",
   },
   {
     index: "06",
@@ -68,7 +68,7 @@ const CAPABILITIES = [
     description:
       "Download a multi-tab Excel workbook combining Overview, Requirements, Deliverables, Clarifications, and complete Evidence Mapping.",
     icon: FileSpreadsheet,
-    accent: "#D5C6A1",
+    accent: "#D4C4A8",
   },
 ] as const;
 
@@ -76,7 +76,7 @@ export function FeatureBento() {
   return (
     <section
       id="features"
-      className="relative scroll-mt-20 border-b border-white/[0.075] py-20 lg:py-28"
+      className="relative scroll-mt-20 border-b border-[#415A77]/28 py-20 lg:py-28"
     >
       <div className="reqwise-container">
         {/* Editorial Header */}
@@ -95,7 +95,7 @@ export function FeatureBento() {
               enableBlur={true}
               blurStrength={2}
               containerClassName="type-gap-h2"
-              textClassName="type-h2 text-[#F1F5F2]"
+              textClassName="type-h2 text-[#F4F1DE]"
             >
               Built for evidence-grounded scoping.
             </ScrollReveal>
@@ -112,7 +112,7 @@ export function FeatureBento() {
             baseRotation={0}
             enableBlur={false}
             containerClassName="max-w-lg"
-            textClassName="type-body text-[#9AA69F]"
+            textClassName="type-body text-[#C4CAD4]"
           >
             Six deterministic verification controls designed to stop scope assumptions
             before engineering sprints begin.
@@ -127,14 +127,14 @@ export function FeatureBento() {
               <MotionStaggerItem key={cap.title} className="h-full">
                 <InteractiveSpotlightCard
                   spotlightColor={cap.accent}
-                  intensity={0.16}
-                  borderGlow={0.7}
-                  className="group relative flex h-full flex-col justify-between gap-6 rounded-2xl border-white/[0.085] bg-[#0B0F0E]/86 p-6 sm:p-7"
+                  intensity={0.15}
+                  borderGlow={0.68}
+                  className="group relative flex h-full flex-col justify-between gap-6 rounded-2xl border-[#415A77]/36 bg-[#1B263B]/86 p-6 sm:p-7"
                 >
                   {/* Subtle top hairline shimmer on hover */}
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 top-0 h-px opacity-40 transition-opacity duration-300 group-hover:opacity-100"
+                    className="pointer-events-none absolute inset-x-0 top-0 h-px opacity-45 transition-opacity duration-300 group-hover:opacity-100"
                     style={{
                       background: `linear-gradient(90deg, transparent, ${cap.accent}, transparent)`,
                     }}
@@ -143,30 +143,30 @@ export function FeatureBento() {
                   <div className="space-y-5">
                     <div className="flex items-center justify-between gap-3">
                       <div
-                        className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/[0.08] bg-[#10221A]/85 transition-transform duration-300 group-hover:scale-105"
+                        className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#415A77]/42 bg-[#0D1B2A]/85 transition-transform duration-300 group-hover:scale-105"
                         style={{ color: cap.accent }}
                       >
                         <Icon className="h-5 w-5" aria-hidden="true" />
                       </div>
-                      <span className="font-mono text-[11px] font-medium tracking-[0.08em] text-[#7D8C84]">
+                      <span className="font-mono text-[11px] font-medium tracking-[0.08em] text-[#8FA2B6]">
                         {cap.index} · {cap.tag}
                       </span>
                     </div>
 
                     <div>
-                      <h3 className="type-h3 type-gap-h3 text-[#F1F5F2]">
+                      <h3 className="type-h3 type-gap-h3 text-[#F4F1DE]">
                         {cap.title}
                       </h3>
-                      <p className="type-body-sm leading-[1.68] text-[#9AA69F]">
+                      <p className="type-body-sm leading-[1.68] text-[#C4CAD4]">
                         {cap.description}
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between border-t border-white/[0.07] pt-4 font-mono text-[11px] text-[#7D8C84]">
+                  <div className="flex items-center justify-between border-t border-[#415A77]/30 pt-4 font-mono text-[11px] text-[#8FA2B6]">
                     <span>DETERMINISTIC CHECK</span>
                     <span
-                      className="h-1.5 w-1.5 rounded-full opacity-75 transition-transform duration-300 group-hover:scale-125"
+                      className="h-1.5 w-1.5 rounded-full opacity-80 transition-transform duration-300 group-hover:scale-125"
                       style={{ backgroundColor: cap.accent }}
                     />
                   </div>

@@ -14,24 +14,24 @@ const ALERT_STYLES: Record<
   { container: string; iconClass: string; titleClass: string }
 > = {
   info: {
-    container: "border-white/[0.10] bg-[#131816]/92 text-[#F1F5F2]",
-    iconClass: "text-[#36E6A0]",
-    titleClass: "text-[#F1F5F2]",
+    container: "border-[#415A77]/50 bg-[#1B263B]/90 text-[#F4F1DE]",
+    iconClass: "text-[#D4C4A8]",
+    titleClass: "text-[#F4F1DE]",
   },
   success: {
-    container: "border-[#36E6A0]/35 bg-[#0A291C]/75 text-[#C9FFE6]",
-    iconClass: "text-[#36E6A0]",
-    titleClass: "text-[#C9FFE6]",
+    container: "border-[#778D7A]/48 bg-[#162829]/88 text-[#E3ECE4]",
+    iconClass: "text-[#9DB3A0]",
+    titleClass: "text-[#E3ECE4]",
   },
   warning: {
-    container: "border-[#F5B942]/38 bg-[#2B1F06]/75 text-[#FFE2A3]",
-    iconClass: "text-[#F5B942]",
-    titleClass: "text-[#FFE2A3]",
+    container: "border-[#D4C4A8]/45 bg-[#282520]/88 text-[#F4ECD8]",
+    iconClass: "text-[#D4B483]",
+    titleClass: "text-[#F4ECD8]",
   },
   error: {
-    container: "border-[#EF6464]/45 bg-[#311010]/80 text-[#FFDAD6]",
-    iconClass: "text-[#EF6464]",
-    titleClass: "text-[#FFDAD6]",
+    container: "border-[#C97B7B]/48 bg-[#2A1C24]/90 text-[#F6DDDD]",
+    iconClass: "text-[#C97B7B]",
+    titleClass: "text-[#F6DDDD]",
   },
 };
 

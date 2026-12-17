@@ -37,7 +37,7 @@ export function LogoutButton({ className }: LogoutButtonProps) {
         buttonVariants({
           variant: "outline",
           size: "sm",
-          className: "hover:border-[#EF6464]/50",
+          className: "hover:border-[#C97B7B]/55",
         })
       }
     >

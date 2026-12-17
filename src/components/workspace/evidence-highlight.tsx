@@ -48,26 +48,26 @@ export function EvidenceHighlight({
     if (segment.isSelectedConflict) {
       styleClass =
         conflictRole === "later"
-          ? "bg-[#FB7185]/35 text-[#F1F5F2] border-b-2 border-[#FB7185] ring-1 ring-[#FB7185]/70 font-semibold rounded-[3px]"
-          : "bg-[#F59E0B]/35 text-[#F1F5F2] border-b-2 border-[#F59E0B] ring-1 ring-[#F59E0B]/70 font-semibold rounded-[3px]";
+          ? "bg-[#C97B7B]/36 text-[#F4F1DE] border-b-2 border-[#C97B7B] ring-1 ring-[#C97B7B]/70 font-semibold rounded-[3px]"
+          : "bg-[#D4B483]/36 text-[#F4F1DE] border-b-2 border-[#D4B483] ring-1 ring-[#D4B483]/70 font-semibold rounded-[3px]";
     } else if (hasReq) {
       styleClass = isConfirmed
-        ? "bg-[#36E6A0]/18 text-[#F1F5F2] border-b-2 border-dashed border-[#EF6464] hover:bg-[#EF6464]/25 rounded-[2px]"
-        : "bg-[#F5B942]/18 text-[#F1F5F2] border-b-2 border-dashed border-[#EF6464] hover:bg-[#EF6464]/25 rounded-[2px]";
+        ? "bg-[#778D7A]/22 text-[#F4F1DE] border-b-2 border-dashed border-[#C97B7B] hover:bg-[#C97B7B]/25 rounded-[2px]"
+        : "bg-[#D4C4A8]/20 text-[#F4F1DE] border-b-2 border-dashed border-[#C97B7B] hover:bg-[#C97B7B]/25 rounded-[2px]";
     } else {
       styleClass =
         conflictRole === "later"
-          ? "bg-[#FB7185]/20 text-[#F1F5F2] border-b-2 border-[#FB7185] hover:bg-[#FB7185]/30 rounded-[2px]"
-          : "bg-[#F59E0B]/20 text-[#F1F5F2] border-b-2 border-[#F59E0B] hover:bg-[#F59E0B]/30 rounded-[2px]";
+          ? "bg-[#C97B7B]/22 text-[#F4F1DE] border-b-2 border-[#C97B7B] hover:bg-[#C97B7B]/32 rounded-[2px]"
+          : "bg-[#D4B483]/22 text-[#F4F1DE] border-b-2 border-[#D4B483] hover:bg-[#D4B483]/32 rounded-[2px]";
     }
   } else {
     styleClass = isConfirmed
       ? segment.isSelected
-        ? "bg-[#36E6A0]/32 text-[#F1F5F2] border-b-2 border-[#F1F5F2] font-semibold ring-1 ring-[#36E6A0]/60 rounded-[3px]"
-        : "bg-[#36E6A0]/16 text-[#F1F5F2] border-b-2 border-[#36E6A0] hover:bg-[#36E6A0]/26 rounded-[2px]"
+        ? "bg-[#778D7A]/38 text-[#F4F1DE] border-b-2 border-[#F4F1DE] font-semibold ring-1 ring-[#778D7A]/70 rounded-[3px]"
+        : "bg-[#778D7A]/22 text-[#F4F1DE] border-b-2 border-[#9DB3A0] hover:bg-[#778D7A]/32 rounded-[2px]"
       : segment.isSelected
-        ? "bg-[#F5B942]/36 text-[#F1F5F2] border-b-2 border-[#F1F5F2] font-semibold ring-1 ring-[#F5B942]/60 rounded-[3px]"
-        : "bg-[#F5B942]/18 text-[#F1F5F2] border-b-2 border-[#F5B942] hover:bg-[#F5B942]/28 rounded-[2px]";
+        ? "bg-[#D4C4A8]/34 text-[#F4F1DE] border-b-2 border-[#F4F1DE] font-semibold ring-1 ring-[#D4C4A8]/65 rounded-[3px]"
+        : "bg-[#D4C4A8]/18 text-[#F4F1DE] border-b-2 border-[#D4B483] hover:bg-[#D4C4A8]/28 rounded-[2px]";
   }
 
   const handleClick = () => {
@@ -123,7 +123,7 @@ export function EvidenceHighlight({
       }
       title={tooltip}
       className={cn(
-        "evidence-mark inline cursor-pointer px-0.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#36E6A0]",
+        "evidence-mark inline cursor-pointer px-0.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4C4A8]",
         styleClass
       )}
     >

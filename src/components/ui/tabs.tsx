@@ -36,7 +36,7 @@ export function UnderlineTabs<T extends string = string>({
         role="tablist"
         aria-label={ariaLabel}
         className={cn(
-          "flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-white/[0.085]",
+          "flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-[#415A77]/34",
           className
         )}
       >
@@ -53,10 +53,10 @@ export function UnderlineTabs<T extends string = string>({
               tabIndex={isActive ? 0 : -1}
               onClick={() => onSelect(item.id)}
               className={cn(
-                "relative inline-flex items-center gap-2 pb-3 text-sm font-medium transition-colors duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#36E6A0]",
+                "relative inline-flex items-center gap-2 pb-3 text-sm font-medium transition-colors duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4C4A8]",
                 isActive
-                  ? "text-[#F1F5F2]"
-                  : "text-[#9AA69F] hover:text-[#F1F5F2]"
+                  ? "text-[#F4F1DE]"
+                  : "text-[#8FA2B6] hover:text-[#F4F1DE]"
               )}
             >
               <span>{item.label}</span>
@@ -65,12 +65,12 @@ export function UnderlineTabs<T extends string = string>({
                   className={cn(
                     "rounded-full px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums leading-none transition-colors duration-150",
                     item.countVariant === "danger"
-                      ? "bg-[#311010] text-[#FB7185] border border-[#FB7185]/40"
+                      ? "bg-[#2A1C24] text-[#F6DDDD] border border-[#C97B7B]/45"
                       : item.countVariant === "unclear"
-                        ? "bg-[#2B1F06] text-[#FFE2A3] border border-[#F5B942]/30"
+                        ? "bg-[#282520] text-[#F4ECD8] border border-[#D4C4A8]/40"
                         : isActive
-                          ? "bg-[#10221A] text-[#36E6A0] border border-[#36E6A0]/30"
-                          : "bg-[#1A201D] text-[#9AA69F] border border-white/[0.08]"
+                          ? "bg-[#23324D] text-[#D4C4A8] border border-[#D4C4A8]/38"
+                          : "bg-[#1B263B] text-[#C4CAD4] border border-[#415A77]/36"
                   )}
                 >
                   {item.count}
@@ -81,7 +81,7 @@ export function UnderlineTabs<T extends string = string>({
                   layoutId={layoutGroupId}
                   transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
                   aria-hidden="true"
-                  className="absolute right-0 bottom-0 left-0 h-[2px] rounded-full bg-gradient-to-r from-[#36E6A0] to-[#D5C6A1]"
+                  className="absolute right-0 bottom-0 left-0 h-[2px] rounded-full bg-gradient-to-r from-[#D4C4A8] to-[#F4F1DE]"
                 />
               )}
             </button>

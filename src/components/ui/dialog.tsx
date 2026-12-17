@@ -50,7 +50,7 @@ export function Dialog({
             onClick={(event) => {
               if (event.target === event.currentTarget) onClose();
             }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#090B0A]/80 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#091420]/84 p-4 backdrop-blur-sm"
           >
             <motion.div
               initial={{ opacity: 0, y: 12, scale: 0.985 }}
@@ -58,7 +58,7 @@ export function Dialog({
               exit={{ opacity: 0, y: 6, scale: 0.985 }}
               transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
               className={cn(
-                "w-full rounded-[14px] border border-white/[0.12] bg-[#0D1110]/96 p-5 shadow-2xl shadow-black/75 backdrop-blur-md",
+                "w-full rounded-[14px] border border-[#415A77]/50 bg-[#1B263B]/96 p-5 shadow-2xl shadow-black/75 backdrop-blur-md",
                 maxWidthClassName
               )}
             >
@@ -66,12 +66,12 @@ export function Dialog({
                 <div className="mb-4 flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     {title && (
-                      <h3 className="font-editorial text-lg font-bold leading-snug text-[#F1F5F2]">
+                      <h3 className="font-editorial text-lg font-bold leading-snug text-[#F4F1DE]">
                         {title}
                       </h3>
                     )}
                     {description && (
-                      <p className="mt-1 font-sans text-xs leading-relaxed text-[#9AA69F] [overflow-wrap:anywhere]">
+                      <p className="mt-1 font-sans text-xs leading-relaxed text-[#C4CAD4] [overflow-wrap:anywhere]">
                         {description}
                       </p>
                     )}
@@ -80,7 +80,7 @@ export function Dialog({
                     type="button"
                     onClick={onClose}
                     aria-label="Close dialog"
-                    className="rounded-[8px] p-1 text-[#9AA69F] transition-colors duration-[120ms] hover:bg-[#1A201D] hover:text-[#F1F5F2] focus-visible:outline-2 focus-visible:outline-[#36E6A0]"
+                    className="rounded-[8px] p-1 text-[#C4CAD4] transition-colors duration-[120ms] hover:bg-[#23324D] hover:text-[#F4F1DE] focus-visible:outline-2 focus-visible:outline-[#D4C4A8]"
                   >
                     <X className="h-4 w-4" aria-hidden="true" />
                   </button>

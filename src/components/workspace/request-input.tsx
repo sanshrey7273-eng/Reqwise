@@ -212,20 +212,20 @@ export function RequestInput({
     <MotionConfig reducedMotion="user">
       <section
         aria-label="Project request input"
-        className="relative rounded-[28px] border border-white/[0.08] bg-[#0B110E]/82 p-5 shadow-[0_24px_60px_-28px_rgba(0,0,0,0.88)] backdrop-blur-xl sm:p-6"
+        className="relative rounded-[28px] border border-[#415A77]/36 bg-[#1B263B]/82 p-5 shadow-[0_24px_60px_-28px_rgba(5,11,20,0.88)] backdrop-blur-xl sm:p-6"
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-24 right-10 h-52 w-52 rounded-full bg-[#36E6A0]/8 blur-3xl"
+          className="pointer-events-none absolute -top-24 right-10 h-52 w-52 rounded-full bg-[#D4C4A8]/8 blur-3xl"
         />
 
-        {/* Composer Top Bar */}
-        <div className="relative flex flex-col gap-3 border-b border-white/[0.07] pb-4 sm:flex-row sm:items-center sm:justify-between">
+        {/* Composer Top Bar — Clean inline flow, no outer wrapper boxes */}
+        <div className="relative flex flex-col gap-3 border-b border-[#415A77]/36 pb-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="font-editorial text-lg font-bold text-[#F1F5F2] sm:text-xl">
+            <h2 className="font-editorial text-lg font-bold text-[#F4F1DE] sm:text-xl">
               Client Request Input
             </h2>
-            <p className="mt-0.5 text-xs text-[#9AA69F]">
+            <p className="mt-0.5 text-xs text-[#C4CAD4]">
               Paste an exact chat or email message so every requirement links
               back to real words.
             </p>
@@ -250,9 +250,9 @@ export function RequestInput({
             <div className="sm:col-span-8">
               <label
                 htmlFor={titleId}
-                className="block text-xs font-medium text-[#A9B7AF]"
+                className="block text-xs font-medium text-[#C4CAD4]"
               >
-                Project Title <span className="text-[#7D8C84]">(optional)</span>
+                Project Title <span className="text-[#8FA2B6]">(optional)</span>
               </label>
               <Input
                 id={titleId}
@@ -262,7 +262,7 @@ export function RequestInput({
                 disabled={isLoading}
                 onChange={(e) => onProjectTitleChange(e.target.value)}
                 placeholder="e.g., Clothing Business Website"
-                className="mt-1.5 rounded-2xl border-white/[0.08] bg-[#070B09]/85"
+                className="mt-1.5 rounded-2xl border-[#415A77]/36 bg-[#0D1B2A]/85"
               />
             </div>
 
@@ -271,17 +271,17 @@ export function RequestInput({
                 className={cn(
                   "rounded-full px-3 py-1 font-mono text-[11px] tabular-nums",
                   isOversized
-                    ? "bg-[#2A1010] font-semibold text-[#FFDAD6]"
+                    ? "bg-[#2A1C24] font-semibold text-[#F6DDDD]"
                     : usagePct >= 80
-                      ? "bg-[#241B07] text-[#FFE2A3]"
-                      : "bg-white/[0.05] text-[#9AA69F]"
+                      ? "bg-[#282520] text-[#F4ECD8]"
+                      : "bg-white/[0.05] text-[#C4CAD4]"
                 )}
                 aria-live="polite"
               >
                 {charCount.toLocaleString("en-US")} /{" "}
                 {DEFAULT_MAX_REQUEST_CHARS.toLocaleString("en-US")} characters
               </span>
-              <span className="font-mono text-[10.5px] text-[#7D8C84]">
+              <span className="font-mono text-[10.5px] text-[#8FA2B6]">
                 {usagePct}%
               </span>
             </div>
@@ -290,9 +290,9 @@ export function RequestInput({
           <div>
             <label
               htmlFor={textareaId}
-              className="block text-xs font-medium text-[#F1F5F2]"
+              className="block text-xs font-medium text-[#F4F1DE]"
             >
-              Original Client Request <span className="text-[#EF6464]">*</span>
+              Original Client Request <span className="text-[#C97B7B]">*</span>
             </label>
 
             <Textarea
@@ -308,7 +308,7 @@ export function RequestInput({
                 if (!touched) setTouched(true);
               }}
               placeholder='Paste the raw client message here, e.g.: "Build a modern website for my clothing business with login. No payment gateway. Need it ASAP."'
-              className="mt-1.5 min-h-[150px] rounded-[22px] border-white/[0.08] bg-[#060908]/92 p-4 leading-[1.7] focus:border-[#36E6A0]/55"
+              className="mt-1.5 min-h-[150px] rounded-[22px] border-[#415A77]/36 bg-[#091420]/92 p-4 leading-[1.7] focus:border-[#D4C4A8]/55"
             />
 
             <div
@@ -322,8 +322,8 @@ export function RequestInput({
                 className={cn(
                   "h-full rounded-full",
                   isOversized
-                    ? "bg-[#EF6464]"
-                    : "bg-gradient-to-r from-[#36E6A0] to-[#D5C6A1]"
+                    ? "bg-[#C97B7B]"
+                    : "bg-gradient-to-r from-[#D4C4A8] to-[#D4C4A8]"
                 )}
               />
             </div>
@@ -332,10 +332,10 @@ export function RequestInput({
               <p
                 id={validationId}
                 role="alert"
-                className="mt-2 flex items-center gap-1.5 text-xs text-[#FFDAD6]"
+                className="mt-2 flex items-center gap-1.5 text-xs text-[#F6DDDD]"
               >
                 <AlertCircle
-                  className="h-3.5 w-3.5 shrink-0 text-[#EF6464]"
+                  className="h-3.5 w-3.5 shrink-0 text-[#C97B7B]"
                   aria-hidden="true"
                 />
                 {validationMessage}
@@ -344,16 +344,16 @@ export function RequestInput({
           </div>
 
           {onFollowUpDraftsChange && (
-            <div className="space-y-3 rounded-[22px] border border-white/[0.07] bg-[#070B09]/80 p-4">
+            <div className="space-y-3 rounded-[22px] border border-[#415A77]/36 bg-[#0D1B2A]/80 p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <p className="text-xs font-semibold text-[#F1F5F2]">
+                  <p className="text-xs font-semibold text-[#F4F1DE]">
                     Follow-up Client Messages{" "}
-                    <span className="font-normal text-[#7D8C84]">
+                    <span className="font-normal text-[#8FA2B6]">
                       (Optional Thread)
                     </span>
                   </p>
-                  <p className="mt-0.5 text-[11px] text-[#84928B]">
+                  <p className="mt-0.5 text-[11px] text-[#8FA2B6]">
                     Add pasted emails or chats to analyse together with Message
                     1 ({totalMessageCount}/{MAX_MESSAGES_PER_THREAD} messages •{" "}
                     {totalThreadChars.toLocaleString("en-US")}/
@@ -362,7 +362,7 @@ export function RequestInput({
                 </div>
                 <Button
                   type="button"
-                  variant="outline-emerald"
+                  variant="outline-accent"
                   size="sm"
                   onClick={handleAddFollowUp}
                   disabled={
@@ -371,7 +371,7 @@ export function RequestInput({
                   className="rounded-full"
                 >
                   <MessageSquarePlus
-                    className="h-3.5 w-3.5 text-[#36E6A0]"
+                    className="h-3.5 w-3.5 text-[#D4C4A8]"
                     aria-hidden="true"
                   />
                   Add Follow-Up Message
@@ -388,10 +388,10 @@ export function RequestInput({
                       <div
                         key={draft.id}
                         data-testid={`followup-draft-${seqNum}`}
-                        className="space-y-2.5 rounded-2xl border border-white/[0.07] bg-[#060908]/95 p-3.5"
+                        className="space-y-2.5 rounded-2xl border border-[#415A77]/36 bg-[#091420]/95 p-3.5"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="rounded-full bg-[#10221A] px-2.5 py-0.5 font-mono text-[10.5px] font-semibold text-[#36E6A0]">
+                          <span className="rounded-full bg-[#162829] px-2.5 py-0.5 font-mono text-[10.5px] font-semibold text-[#9DB3A0]">
                             Message {seqNum}
                           </span>
                           <button
@@ -399,7 +399,7 @@ export function RequestInput({
                             onClick={() => handleRemoveFollowUp(draft.id)}
                             disabled={isLoading}
                             aria-label={`Remove follow-up message ${seqNum}`}
-                            className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#EF6464]/35 px-2.5 py-1 text-[11px] text-[#EF6464] transition-colors hover:bg-[#EF6464]/15 disabled:opacity-45"
+                            className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#C97B7B]/40 px-2.5 py-1 text-[11px] text-[#C97B7B] transition-colors hover:bg-[#C97B7B]/15 disabled:opacity-45"
                           >
                             <Trash2 className="h-3 w-3" aria-hidden="true" />
                             Remove
@@ -410,7 +410,7 @@ export function RequestInput({
                           <div>
                             <label
                               htmlFor={`${draft.id}-source`}
-                              className="mb-1 block text-[11px] text-[#9AA69F]"
+                              className="mb-1 block text-[11px] text-[#C4CAD4]"
                             >
                               Message Source
                             </label>
@@ -432,7 +432,7 @@ export function RequestInput({
                           <div>
                             <label
                               htmlFor={`${draft.id}-label`}
-                              className="mb-1 block text-[11px] text-[#9AA69F]"
+                              className="mb-1 block text-[11px] text-[#C4CAD4]"
                             >
                               Message Label
                             </label>
@@ -448,7 +448,7 @@ export function RequestInput({
                                 })
                               }
                               placeholder={`Follow-up Message ${seqNum - 1}`}
-                              className="h-8 rounded-full border-white/[0.08] bg-[#0B110E] px-3 text-xs"
+                              className="h-8 rounded-full border-[#415A77]/42 bg-[#1B263B] px-3 text-xs"
                             />
                           </div>
                         </div>
@@ -457,7 +457,7 @@ export function RequestInput({
                           <div className="flex items-center justify-between gap-2">
                             <label
                               htmlFor={`${draft.id}-body`}
-                              className="block text-[11px] text-[#9AA69F]"
+                              className="block text-[11px] text-[#C4CAD4]"
                             >
                               Follow-up Message {seqNum} Body
                             </label>
@@ -465,8 +465,8 @@ export function RequestInput({
                               className={cn(
                                 "font-mono text-[11px]",
                                 bodyOversized
-                                  ? "text-[#EF6464]"
-                                  : "text-[#7D8C84]"
+                                  ? "text-[#C97B7B]"
+                                  : "text-[#8FA2B6]"
                               )}
                             >
                               {draft.body.length.toLocaleString("en-US")} /{" "}
@@ -485,7 +485,7 @@ export function RequestInput({
                               });
                             }}
                             placeholder="Paste exact follow-up email or chat wording here..."
-                            className="mt-1 rounded-2xl border-white/[0.08] bg-[#0B110E] px-3.5 py-2 text-xs leading-relaxed"
+                            className="mt-1 rounded-2xl border-[#415A77]/42 bg-[#1B263B] px-3.5 py-2 text-xs leading-relaxed"
                           />
                         </div>
                       </div>
@@ -528,26 +528,26 @@ export function RequestInput({
             <div
               role="status"
               aria-live="polite"
-              className="flex items-center justify-between gap-3 rounded-full bg-[#10221A]/90 px-4 py-2.5 text-sm text-[#F1F5F2]"
+              className="flex items-center justify-between gap-3 rounded-full bg-[#1B263B]/90 px-4 py-2.5 text-sm text-[#F4F1DE]"
             >
               <div className="flex items-center gap-2.5">
                 <Loader2
-                  className="h-4 w-4 shrink-0 animate-spin text-[#36E6A0]"
+                  className="h-4 w-4 shrink-0 animate-spin text-[#D4C4A8]"
                   aria-hidden="true"
                 />
                 <span>{LOADING_MESSAGES[loadingMessageIndex]}</span>
               </div>
-              <span className="font-mono text-[10px] text-[#36E6A0]">
+              <span className="font-mono text-[10px] text-[#D4C4A8]">
                 VERIFYING
               </span>
             </div>
           )}
 
-          {/* Footer */}
-          <div className="flex flex-col gap-3 border-t border-white/[0.06] pt-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="flex items-start gap-2 text-[11.5px] text-[#84928B] sm:max-w-xl">
+          {/* Footer: Inline privacy note + Pill Actions */}
+          <div className="flex flex-col gap-3 border-t border-[#415A77]/36 pt-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="flex items-start gap-2 text-[11.5px] text-[#8FA2B6] sm:max-w-xl">
               <ShieldAlert
-                className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D5C6A1]"
+                className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D4C4A8]"
                 aria-hidden="true"
               />
               <span>
@@ -579,7 +579,7 @@ export function RequestInput({
                 size="md"
                 isLoading={isLoading}
                 loadingText="Analysing..."
-                className="rounded-full px-6 shadow-[0_0_24px_-6px_rgba(54,230,160,0.55)]"
+                className="rounded-full px-6 shadow-[0_0_24px_-6px_rgba(212, 196, 168,0.55)]"
               >
                 <Sparkles className="h-4 w-4" aria-hidden="true" />
                 {hasExistingResult ? "Re-analyse Request" : "Analyse Request"}

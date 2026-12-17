@@ -67,7 +67,7 @@ export function ExportPreviewModal({
     >
       <div className="flex flex-col gap-3">
         {/* Top Action & View Mode Switcher */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#415A77]/36 pb-3">
           <div
             role="tablist"
             aria-label="Preview format"
@@ -81,8 +81,8 @@ export function ExportPreviewModal({
               className={cn(
                 "inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors",
                 activeTab === "document"
-                  ? "bg-[#10221A] text-[#36E6A0] shadow-[inset_0_0_0_1px_rgba(54,230,160,0.45)]"
-                  : "text-[#9AA69F] hover:text-[#F1F5F2]"
+                  ? "bg-[#23324D] text-[#D4C4A8] shadow-[inset_0_0_0_1px_rgba(212,196,168,0.45)]"
+                  : "text-[#C4CAD4] hover:text-[#F4F1DE]"
               )}
             >
               <FileText className="h-3.5 w-3.5" aria-hidden="true" />
@@ -96,8 +96,8 @@ export function ExportPreviewModal({
               className={cn(
                 "inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors",
                 activeTab === "markdown"
-                  ? "bg-[#10221A] text-[#36E6A0] shadow-[inset_0_0_0_1px_rgba(54,230,160,0.45)]"
-                  : "text-[#9AA69F] hover:text-[#F1F5F2]"
+                  ? "bg-[#23324D] text-[#D4C4A8] shadow-[inset_0_0_0_1px_rgba(212,196,168,0.45)]"
+                  : "text-[#C4CAD4] hover:text-[#F4F1DE]"
               )}
             >
               <FileCode2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -127,7 +127,7 @@ export function ExportPreviewModal({
               loadingText="Downloading..."
               className="rounded-full"
             >
-              <FileCode2 className="h-3.5 w-3.5 text-[#36E6A0]" aria-hidden="true" />
+              <FileCode2 className="h-3.5 w-3.5 text-[#D4C4A8]" aria-hidden="true" />
               Download .md
             </Button>
             <Button
@@ -139,7 +139,7 @@ export function ExportPreviewModal({
             >
               {copiedMarkdown ? (
                 <>
-                  <Check className="h-3.5 w-3.5 text-[#36E6A0]" aria-hidden="true" />
+                  <Check className="h-3.5 w-3.5 text-[#9DB3A0]" aria-hidden="true" />
                   Copied Markdown
                 </>
               ) : (
@@ -156,7 +156,7 @@ export function ExportPreviewModal({
               onClick={onDownloadExcel}
               isLoading={isExporting && activeExportKind === "excel"}
               loadingText="Exporting..."
-              className="rounded-full text-[#D5C6A1]"
+              className="rounded-full text-[#D4C4A8]"
             >
               <FileSpreadsheet className="h-3.5 w-3.5" aria-hidden="true" />
               Excel Q&amp;A
@@ -172,16 +172,16 @@ export function ExportPreviewModal({
 
         {/* Scrollable Content Viewport */}
         {activeTab === "document" ? (
-          <div className="max-h-[62vh] overflow-y-auto rounded-xl border border-white/[0.1] bg-[#FFFFFF] p-5 text-[#1F2937] shadow-inner sm:p-7">
+          <div className="max-h-[62vh] overflow-y-auto rounded-xl border border-[#415A77]/36 bg-[#FFFFFF] p-5 text-[#1F2937] shadow-inner sm:p-7">
             {/* Branded Light Print Sheet Header */}
-            <div className="rounded-lg bg-[#075C32] p-5 text-white">
-              <p className="text-[10px] font-bold tracking-[0.14em] text-[#36E6A0] uppercase">
+            <div className="rounded-lg bg-[#0D1B2A] p-5 text-[#F4F1DE]">
+              <p className="text-[10px] font-bold tracking-[0.14em] text-[#D4C4A8] uppercase">
                 REQWISE · CLIENT-READY PROJECT BRIEF
               </p>
-              <h4 className="mt-1 text-xl font-bold leading-snug text-white">
+              <h4 className="mt-1 text-xl font-bold leading-snug text-[#F4F1DE]">
                 {documentData.projectTitle}
               </h4>
-              <p className="mt-2 text-xs text-emerald-100">
+              <p className="mt-2 text-xs text-[#C4CAD4]">
                 {documentData.exportDateDisplay} · {documentData.scopeRevisionLabel} · {documentData.reviewCompletenessLabel} · {documentData.reviewStatusLabel}
               </p>
             </div>
@@ -189,13 +189,13 @@ export function ExportPreviewModal({
             {/* Readiness Strip */}
             <div className="mt-4 grid gap-3 rounded-lg border border-slate-200 bg-slate-50 p-4 sm:grid-cols-[180px_1fr]">
               <div>
-                <p className="text-2xl font-bold text-[#075C32]">
+                <p className="text-2xl font-bold text-[#0D1B2A]">
                   {documentData.readiness.score}/100
                 </p>
                 <p className="text-[10px] font-semibold tracking-wider text-slate-600 uppercase">
                   Project Readiness
                 </p>
-                <span className="mt-1.5 inline-block rounded border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">
+                <span className="mt-1.5 inline-block rounded border border-[#778D7A]/45 bg-[#E3ECE4] px-2 py-0.5 text-[11px] font-semibold text-[#162829]">
                   {documentData.readiness.status}
                 </span>
                 {documentData.readinessTransparencyNote && (
@@ -238,7 +238,7 @@ export function ExportPreviewModal({
             {/* Project Overview & Objective */}
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
               <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5">
-                <p className="text-xs font-bold text-[#075C32]">
+                <p className="text-xs font-bold text-[#0D1B2A]">
                   Project Overview{documentData.projectOverviewEdited ? " (Edited)" : ""}
                 </p>
                 <p className="mt-1.5 text-xs leading-relaxed text-slate-700">
@@ -246,7 +246,7 @@ export function ExportPreviewModal({
                 </p>
               </div>
               <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5">
-                <p className="text-xs font-bold text-[#075C32]">
+                <p className="text-xs font-bold text-[#0D1B2A]">
                   Objective{documentData.projectObjectiveEdited ? " (Edited)" : ""}
                 </p>
                 <p className="mt-1.5 text-xs leading-relaxed text-slate-700">
@@ -258,7 +258,7 @@ export function ExportPreviewModal({
             {/* Confirmed Scope & Deliverables Summary */}
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               <div>
-                <h5 className="border-b border-slate-200 pb-1 text-xs font-bold text-[#075C32]">
+                <h5 className="border-b border-slate-200 pb-1 text-xs font-bold text-[#0D1B2A]">
                   Confirmed Requirements ({documentData.confirmedRequirements.length})
                 </h5>
                 {documentData.confirmedRequirements.length > 0 ? (
@@ -268,7 +268,7 @@ export function ExportPreviewModal({
                         <span className="font-semibold text-slate-900">
                           {r.serial}. {r.title}
                         </span>{" "}
-                        <span className="text-[10px] text-emerald-700">
+                        <span className="text-[10px] text-[#415A77]">
                           [{r.sourceDetailLabel ?? r.sourceLabel}]
                         </span>
                       </li>
@@ -282,7 +282,7 @@ export function ExportPreviewModal({
               </div>
 
               <div>
-                <h5 className="border-b border-slate-200 pb-1 text-xs font-bold text-[#075C32]">
+                <h5 className="border-b border-slate-200 pb-1 text-xs font-bold text-[#0D1B2A]">
                   Deliverables ({documentData.deliverables.length}) &amp; Clarifications (
                   {documentData.clientQuestions.length})
                 </h5>
@@ -293,7 +293,7 @@ export function ExportPreviewModal({
                         className={cn(
                           "inline-block rounded px-1.5 py-0.5 text-[10px] font-semibold",
                           d.isCompleted
-                            ? "bg-emerald-100 text-emerald-800"
+                            ? "bg-[#E3ECE4] text-[#162829]"
                             : "bg-slate-100 text-slate-700"
                         )}
                       >
@@ -345,12 +345,12 @@ export function ExportPreviewModal({
             </div>
           </div>
         ) : (
-          <div className="max-h-[62vh] overflow-y-auto rounded-xl border border-white/[0.1] bg-[#080B0A] p-4">
-            <div className="mb-2 flex items-center justify-between text-[11px] text-[#8E9B94]">
+          <div className="max-h-[62vh] overflow-y-auto rounded-xl border border-[#415A77]/42 bg-[#091420] p-4">
+            <div className="mb-2 flex items-center justify-between text-[11px] text-[#8FA2B6]">
               <span>Filename: {mdFilename}</span>
               <span>UTF-8 GitHub-Compatible Markdown</span>
             </div>
-            <pre className="whitespace-pre-wrap break-words font-mono text-xs leading-relaxed text-[#E3ECE7]">
+            <pre className="whitespace-pre-wrap break-words font-mono text-xs leading-relaxed text-[#F4F1DE]">
               {markdownSource}
             </pre>
           </div>

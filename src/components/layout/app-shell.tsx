@@ -108,20 +108,20 @@ export function AppShell({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="flex min-h-screen flex-col bg-transparent text-[#F1F5F2] lg:flex-row">
+      <div className="flex min-h-screen flex-col bg-transparent text-[#F4F1DE] lg:flex-row">
         {/* Desktop Persistent 264px Animated Control Sidebar */}
-        <aside className="relative hidden w-[264px] shrink-0 flex-col justify-between border-r border-white/[0.075] bg-[#070B0A]/92 backdrop-blur-xl lg:sticky lg:top-0 lg:flex lg:h-screen">
+        <aside className="relative hidden w-[264px] shrink-0 flex-col justify-between border-r border-[#415A77]/32 bg-[#091420]/92 backdrop-blur-xl lg:sticky lg:top-0 lg:flex lg:h-screen">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#36E6A0]/40 to-transparent"
+            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#D4C4A8]/45 to-transparent"
           />
 
           <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
             {/* Brand Header */}
-            <div className="flex h-16 shrink-0 items-center justify-between border-b border-white/[0.07] px-5">
+            <div className="flex h-16 shrink-0 items-center justify-between border-b border-[#415A77]/28 px-5">
               <ReqwiseLogo href="/" size="sm" showUnderline />
               {sidebarBadge && (
-                <span className="rounded-full bg-[#D5C6A1]/12 px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.05em] text-[#D5C6A1]">
+                <span className="rounded-full bg-[#D4C4A8]/14 px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.05em] text-[#D4C4A8]">
                   {sidebarBadge}
                 </span>
               )}
@@ -135,7 +135,7 @@ export function AppShell({
                   variant: "primary",
                   size: "sm",
                   className:
-                    "w-full justify-center rounded-full shadow-[0_0_24px_-6px_rgba(54,230,160,0.45)]",
+                    "w-full justify-center rounded-full shadow-[0_8px_22px_-10px_rgba(212,196,168,0.45)]",
                 })}
               >
                 <FilePlus2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -148,7 +148,7 @@ export function AppShell({
               aria-label="Authenticated navigation"
               className="flex flex-col gap-1 px-3.5 py-4"
             >
-              <span className="px-2.5 pb-1 font-mono text-[10px] font-semibold tracking-[0.08em] text-[#6E7B74]">
+              <span className="px-2.5 pb-1 font-mono text-[10px] font-semibold tracking-[0.08em] text-[#8FA2B6]">
                 NAVIGATION
               </span>
               {NAV_ITEMS.map((item, idx) => {
@@ -169,10 +169,10 @@ export function AppShell({
                       href={item.href}
                       aria-current={isActive ? "page" : undefined}
                       className={cn(
-                        "relative flex min-h-[38px] items-center gap-3 rounded-2xl px-3 py-2 text-sm font-medium transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#36E6A0]",
+                        "relative flex min-h-[38px] items-center gap-3 rounded-2xl px-3 py-2 text-sm font-medium transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4C4A8]",
                         isActive
-                          ? "bg-[#10221A]/90 text-[#F1F5F2] shadow-[inset_0_0_0_1px_rgba(54,230,160,0.28)]"
-                          : "text-[#9AA69F] hover:translate-x-0.5 hover:bg-white/[0.04] hover:text-[#F1F5F2]"
+                          ? "bg-[#1B263B]/92 text-[#F4F1DE] shadow-[inset_0_0_0_1px_rgba(212,196,168,0.28)]"
+                          : "text-[#C4CAD4] hover:translate-x-0.5 hover:bg-[#1B263B]/55 hover:text-[#F4F1DE]"
                       )}
                     >
                       {isActive && (
@@ -183,13 +183,13 @@ export function AppShell({
                             duration: 0.22,
                             ease: [0.22, 1, 0.36, 1],
                           }}
-                          className="h-4 w-[3px] shrink-0 rounded-full bg-[#36E6A0]"
+                          className="h-4 w-[3px] shrink-0 rounded-full bg-[#D4C4A8]"
                         />
                       )}
                       <Icon
                         className={cn(
                           "h-4 w-4 shrink-0",
-                          isActive ? "text-[#36E6A0]" : "text-current"
+                          isActive ? "text-[#D4C4A8]" : "text-current"
                         )}
                         aria-hidden="true"
                       />
@@ -200,7 +200,7 @@ export function AppShell({
               })}
             </nav>
 
-            {/* Rich Middle Sidebar Stack — Fills empty space cleanly */}
+            {/* Rich Middle Sidebar Stack */}
             <div className="mt-auto space-y-3 px-3.5 pb-4">
               {sidebarWidget}
 
@@ -213,14 +213,14 @@ export function AppShell({
                   delay: 0.16,
                   ease: [0.22, 1, 0.36, 1],
                 }}
-                className="space-y-2.5 rounded-[20px] bg-gradient-to-b from-[#0E1814]/90 to-[#090D0B]/92 p-3.5"
+                className="space-y-2.5 rounded-[20px] border border-[#415A77]/30 bg-gradient-to-b from-[#1B263B]/85 to-[#0D1B2A]/92 p-3.5"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[10px] font-semibold tracking-[0.06em] text-[#8E9B94]">
+                  <span className="font-mono text-[10px] font-semibold tracking-[0.06em] text-[#8FA2B6]">
                     QUICK ACCESS
                   </span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#10221A] px-2 py-0.5 font-mono text-[9.5px] font-medium text-[#36E6A0]">
-                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#36E6A0]" />
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[#778D7A]/40 bg-[#162829] px-2 py-0.5 font-mono text-[9.5px] font-medium text-[#B8CCB9]">
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#778D7A]" />
                     READY
                   </span>
                 </div>
@@ -228,11 +228,11 @@ export function AppShell({
                 <div className="space-y-1.5">
                   <Link
                     href="/workspace/new?example=clothing"
-                    className="group flex items-center justify-between gap-2 rounded-xl bg-white/[0.035] px-2.5 py-2 text-xs text-[#D3DDD7] transition-colors hover:bg-[#10221A] hover:text-[#36E6A0]"
+                    className="group flex items-center justify-between gap-2 rounded-xl bg-[#0D1B2A]/60 px-2.5 py-2 text-xs text-[#C4CAD4] transition-colors hover:bg-[#23324D] hover:text-[#D4C4A8]"
                   >
                     <span className="flex items-center gap-2 truncate">
                       <Sparkles
-                        className="h-3.5 w-3.5 shrink-0 text-[#36E6A0]"
+                        className="h-3.5 w-3.5 shrink-0 text-[#D4C4A8]"
                         aria-hidden="true"
                       />
                       <span className="truncate">Try Clothing Sample</span>
@@ -245,11 +245,11 @@ export function AppShell({
 
                   <Link
                     href="/how-to-use"
-                    className="group flex items-center justify-between gap-2 rounded-xl bg-white/[0.035] px-2.5 py-2 text-xs text-[#D3DDD7] transition-colors hover:bg-white/[0.07] hover:text-[#F1F5F2]"
+                    className="group flex items-center justify-between gap-2 rounded-xl bg-[#0D1B2A]/60 px-2.5 py-2 text-xs text-[#C4CAD4] transition-colors hover:bg-[#23324D] hover:text-[#F4F1DE]"
                   >
                     <span className="flex items-center gap-2 truncate">
                       <FileSpreadsheet
-                        className="h-3.5 w-3.5 shrink-0 text-[#D5C6A1]"
+                        className="h-3.5 w-3.5 shrink-0 text-[#778D7A]"
                         aria-hidden="true"
                       />
                       <span className="truncate">5-Sheet .XLSX Specs</span>
@@ -261,16 +261,16 @@ export function AppShell({
                   </Link>
                 </div>
 
-                <div className="space-y-1 border-t border-white/[0.06] pt-2 text-[10.5px] text-[#7D8C84]">
+                <div className="space-y-1 border-t border-[#415A77]/28 pt-2 text-[10.5px] text-[#8FA2B6]">
                   <div className="flex items-center justify-between">
                     <span>Verification</span>
-                    <span className="font-mono text-[#A9B7AF]">
+                    <span className="font-mono text-[#C4CAD4]">
                       Exact Offsets
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span>Isolation</span>
-                    <span className="font-mono text-[#36E6A0]">
+                    <span className="font-mono text-[#D4C4A8]">
                       Supabase RLS
                     </span>
                   </div>
@@ -280,20 +280,20 @@ export function AppShell({
           </div>
 
           {/* Account Card & Sign Out Footer */}
-          <div className="shrink-0 space-y-2.5 border-t border-white/[0.07] p-3.5">
-            <div className="flex min-w-0 items-center gap-2.5 rounded-2xl bg-[#0D1311]/92 p-2.5">
+          <div className="shrink-0 space-y-2.5 border-t border-[#415A77]/28 p-3.5">
+            <div className="flex min-w-0 items-center gap-2.5 rounded-2xl border border-[#415A77]/28 bg-[#1B263B]/75 p-2.5">
               <div
                 aria-hidden="true"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#10221A] font-sans text-xs font-semibold text-[#36E6A0] ring-1 ring-[#36E6A0]/35"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#23324D] font-sans text-xs font-semibold text-[#D4C4A8] ring-1 ring-[#D4C4A8]/40"
               >
                 {initials}
               </div>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-xs font-medium text-[#F1F5F2]">
+                <p className="truncate text-xs font-medium text-[#F4F1DE]">
                   {resolvedName}
                 </p>
                 {userEmail && (
-                  <p className="truncate text-[11px] text-[#7D8C84]">
+                  <p className="truncate text-[11px] text-[#8FA2B6]">
                     {userEmail}
                   </p>
                 )}
@@ -304,19 +304,19 @@ export function AppShell({
                 variant: "outline",
                 size: "compact",
                 className:
-                  "w-full justify-center rounded-full hover:border-[#EF6464]/50",
+                  "w-full justify-center rounded-full hover:border-[#C97B7B]/55",
               })}
             />
           </div>
         </aside>
 
         {/* Mobile Top Navigation Bar + Drawer */}
-        <div className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#080B0A]/90 backdrop-blur-md lg:hidden">
+        <div className="sticky top-0 z-30 border-b border-[#415A77]/32 bg-[#0D1B2A]/92 backdrop-blur-md lg:hidden">
           <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-6">
             <div className="flex items-center gap-2.5">
               <ReqwiseLogo href="/" size="sm" />
               {sidebarBadge && (
-                <span className="rounded-full bg-[#D5C6A1]/12 px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.04em] text-[#D5C6A1]">
+                <span className="rounded-full bg-[#D4C4A8]/14 px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.04em] text-[#D4C4A8]">
                   {sidebarBadge}
                 </span>
               )}
@@ -366,7 +366,7 @@ export function AppShell({
                 animate={{ opacity: 1, height: "auto" }}
                 exit={{ opacity: 0, height: 0 }}
                 transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                className="overflow-hidden border-t border-white/[0.08] bg-[#080B0A]/96 px-4 py-3 sm:px-6"
+                className="overflow-hidden border-t border-[#415A77]/32 bg-[#0D1B2A]/96 px-4 py-3 sm:px-6"
               >
                 <div className="flex flex-col gap-1">
                   {NAV_ITEMS.map((item) => {
@@ -381,14 +381,14 @@ export function AppShell({
                         className={cn(
                           "inline-flex min-h-[40px] items-center gap-2.5 rounded-2xl px-3 py-2 text-sm font-medium",
                           isActive
-                            ? "bg-[#10221A] text-[#F1F5F2]"
-                            : "text-[#9AA69F] hover:bg-white/[0.05] hover:text-[#F1F5F2]"
+                            ? "bg-[#1B263B] text-[#F4F1DE] ring-1 ring-[#D4C4A8]/25"
+                            : "text-[#C4CAD4] hover:bg-[#1B263B]/60 hover:text-[#F4F1DE]"
                         )}
                       >
                         <Icon
                           className={cn(
                             "h-4 w-4 shrink-0",
-                            isActive ? "text-[#36E6A0]" : "text-current"
+                            isActive ? "text-[#D4C4A8]" : "text-current"
                           )}
                           aria-hidden="true"
                         />
@@ -396,13 +396,13 @@ export function AppShell({
                       </Link>
                     );
                   })}
-                  <div className="mt-2 border-t border-white/[0.08] pt-3">
+                  <div className="mt-2 border-t border-[#415A77]/30 pt-3">
                     <LogoutButton
                       className={buttonVariants({
                         variant: "outline",
                         size: "sm",
                         className:
-                          "w-full justify-center rounded-full hover:border-[#EF6464]/50",
+                          "w-full justify-center rounded-full hover:border-[#C97B7B]/55",
                       })}
                     />
                   </div>
@@ -414,26 +414,26 @@ export function AppShell({
 
         {/* Main Content Column */}
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="relative border-b border-white/[0.07] bg-[#070B0A]/80 py-3 backdrop-blur-xl">
+          <header className="relative border-b border-[#415A77]/30 bg-[#0D1B2A]/78 py-3 backdrop-blur-xl">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#36E6A0]/35 to-transparent"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#D4C4A8]/35 to-transparent"
             />
             <div className="reqwise-container-app flex flex-wrap items-center justify-between gap-4">
               <div className="flex min-w-0 flex-col gap-1.5">
                 {breadcrumb && (
-                  <div className="flex flex-wrap items-center gap-2 text-[13px] text-[#9AA69F]">
+                  <div className="flex flex-wrap items-center gap-2 text-[13px] text-[#C4CAD4]">
                     {breadcrumb}
                   </div>
                 )}
                 <div className="flex flex-wrap items-center gap-3">
-                  <h1 className="font-display text-[26px] font-normal leading-[1.14] tracking-[-0.02em] text-[#F1F5F2] sm:text-[32px]">
+                  <h1 className="font-display text-[26px] font-normal leading-[1.14] tracking-[-0.02em] text-[#F4F1DE] sm:text-[32px]">
                     {headerTitle}
                   </h1>
                   {headerBadge}
                 </div>
                 {headerSubtitle && (
-                  <p className="text-body-sm leading-[1.55] text-[#9AA69F] sm:text-sm">
+                  <p className="text-body-sm leading-[1.55] text-[#C4CAD4] sm:text-sm">
                     {headerSubtitle}
                   </p>
                 )}

@@ -42,7 +42,7 @@ export default function NewWorkspacePage({ searchParams }: NewWorkspacePageProps
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-transparent text-xs text-[#9AA69F]">
+        <div className="flex min-h-screen items-center justify-center bg-transparent text-xs text-[#C4CAD4]">
           Loading workspace...
         </div>
       }

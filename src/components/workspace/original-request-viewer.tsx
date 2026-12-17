@@ -404,20 +404,20 @@ export function OriginalRequestViewer({
     <MotionConfig reducedMotion="user">
       <section
         aria-label="Untouched original client request"
-        className="relative flex flex-col rounded-[26px] border border-white/[0.08] bg-[#090E0C]/88 p-5 shadow-[0_20px_50px_-26px_rgba(0,0,0,0.88)] backdrop-blur-xl"
+        className="relative flex flex-col rounded-[26px] border border-[#415A77]/36 bg-[#0D1B2A]/88 p-5 shadow-[0_20px_50px_-26px_rgba(5,11,20,0.88)] backdrop-blur-xl"
       >
         <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
           <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#10221A] text-[#36E6A0]">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#1B263B] text-[#D4C4A8]">
               <FileSearch className="h-3.5 w-3.5" aria-hidden="true" />
             </span>
             <div>
-              <h2 className="font-editorial text-base font-bold text-[#F1F5F2]">
+              <h2 className="font-editorial text-base font-bold text-[#F4F1DE]">
                 {isMultiMessage
                   ? `Client Conversation Thread (${threadMessages.length})`
                   : "Original Client Request"}
               </h2>
-              <p className="text-[11px] text-[#84928B]">
+              <p className="text-[11px] text-[#8FA2B6]">
                 {isMultiMessage
                   ? `${citedCount} cited quotes · ${totalThreadChars.toLocaleString("en-US")} thread chars`
                   : `${citedCount} cited quotes · ${originalRequest.length.toLocaleString("en-US")} chars`}
@@ -427,25 +427,19 @@ export function OriginalRequestViewer({
 
           <Button
             type="button"
-            variant={isCopied ? "outline-emerald" : "secondary"}
+            variant={isCopied ? "outline-accent" : "secondary"}
             size="compact"
             onClick={onCopyOriginal}
             className="rounded-full"
           >
             {isCopied ? (
               <>
-                <Check
-                  className="h-3.5 w-3.5 text-[#36E6A0]"
-                  aria-hidden="true"
-                />
+                <Check className="h-3.5 w-3.5 text-[#D4C4A8]" aria-hidden="true" />
                 {isMultiMessage ? "Copied Original" : "Copied Request"}
               </>
             ) : (
               <>
-                <Copy
-                  className="h-3.5 w-3.5 text-[#9AA69F]"
-                  aria-hidden="true"
-                />
+                <Copy className="h-3.5 w-3.5 text-[#C4CAD4]" aria-hidden="true" />
                 Copy Original Request
               </>
             )}
@@ -455,42 +449,42 @@ export function OriginalRequestViewer({
         {/* Inline Legend Pills */}
         <div
           aria-label="Evidence highlight legend"
-          className="flex flex-wrap items-center gap-1.5 pb-3 text-[11px] text-[#9AA69F]"
+          className="flex flex-wrap items-center gap-1.5 pb-3 text-[11px] text-[#C4CAD4]"
         >
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#10221A]/85 px-2.5 py-0.5 text-[#C9FFE6]">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1B263B]/85 px-2.5 py-0.5 text-[#E3ECE4]">
             <span
               aria-hidden="true"
-              className="inline-block h-1.5 w-1.5 rounded-full bg-[#36E6A0]"
+              className="inline-block h-1.5 w-1.5 rounded-full bg-[#778D7A]"
             />
             Confirmed evidence
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#241B07]/85 px-2.5 py-0.5 text-[#FFE2A3]">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#282520]/85 px-2.5 py-0.5 text-[#F4ECD8]">
             <span
               aria-hidden="true"
-              className="inline-block h-1.5 w-1.5 rounded-full bg-[#F5B942]"
+              className="inline-block h-1.5 w-1.5 rounded-full bg-[#D4B483]"
             />
             Unclear phrase
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.08] px-2.5 py-0.5 text-[#F1F5F2]">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.08] px-2.5 py-0.5 text-[#F4F1DE]">
             <span
               aria-hidden="true"
-              className="inline-block h-1.5 w-1.5 rounded-full bg-[#F1F5F2]"
+              className="inline-block h-1.5 w-1.5 rounded-full bg-[#F4F1DE]"
             />
             Selected phrase
           </span>
           {contradictions.length > 0 && (
             <>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#291B07]/90 px-2.5 py-0.5 text-[#FDE68A]">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#282520]/90 px-2.5 py-0.5 text-[#F4ECD8]">
                 <span
                   aria-hidden="true"
-                  className="inline-block h-1.5 w-1.5 rounded-full bg-[#F59E0B]"
+                  className="inline-block h-1.5 w-1.5 rounded-full bg-[#D4B483]"
                 />
                 Conflict Side A
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#2D1219]/90 px-2.5 py-0.5 text-[#FECDD3]">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#2A1C24]/90 px-2.5 py-0.5 text-[#F6DDDD]">
                 <span
                   aria-hidden="true"
-                  className="inline-block h-1.5 w-1.5 rounded-full bg-[#FB7185]"
+                  className="inline-block h-1.5 w-1.5 rounded-full bg-[#C97B7B]"
                 />
                 Conflict Side B
               </span>
@@ -526,14 +520,14 @@ export function OriginalRequestViewer({
         {threadNoticeMessage && !threadErrorMessage && (
           <div
             role="status"
-            className="mb-3 rounded-2xl border border-[#36E6A0]/35 bg-[#10221A]/80 px-3.5 py-2 text-xs text-[#C9FFE6]"
+            className="mb-3 rounded-2xl border border-[#778D7A]/45 bg-[#162829]/85 px-3.5 py-2 text-xs text-[#E3ECE4]"
           >
             {threadNoticeMessage}
           </div>
         )}
 
         {hasPendingMessages && onReanalyzeThread && !threadErrorMessage && (
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#F5B942]/40 bg-[#241B07]/85 p-3 text-xs text-[#FFE2A3]">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#D4C4A8]/45 bg-[#282520]/90 p-3 text-xs text-[#F4ECD8]">
             <span>
               New follow-up message saved. Re-analyse thread to extract updated
               requirements.
@@ -566,7 +560,7 @@ export function OriginalRequestViewer({
 
         {/* Untouched source text — Single-message OR Interactive Multi-Message Thread */}
         {!isMultiMessage ? (
-          <div className="max-h-[340px] overflow-y-auto rounded-[20px] bg-[#050807]/95 p-4 font-sans text-[14.5px] leading-[1.85] break-words whitespace-pre-wrap text-[#F1F5F2]">
+          <div className="max-h-[340px] overflow-y-auto rounded-[20px] bg-[#091420]/95 p-4 font-sans text-[14.5px] leading-[1.85] break-words whitespace-pre-wrap text-[#F4F1DE]">
             {perMessageSegments[0]?.segments.map((segment) => (
               <EvidenceHighlight
                 key={`${segment.start}-${segment.end}`}
@@ -599,10 +593,10 @@ export function OriginalRequestViewer({
                   key={msg.id}
                   data-testid={`thread-message-${msg.sequenceNumber}`}
                   className={cn(
-                    "rounded-[20px] border bg-[#050807]/95 transition-colors",
+                    "rounded-[20px] border bg-[#091420]/95 transition-colors",
                     isTargetMsg
-                      ? "border-[#36E6A0]/65 ring-1 ring-[#36E6A0]/30"
-                      : "border-white/[0.08]"
+                      ? "border-[#778D7A]/65 ring-1 ring-[#778D7A]/30"
+                      : "border-[#415A77]/36"
                   )}
                 >
                   <button
@@ -612,52 +606,52 @@ export function OriginalRequestViewer({
                     className="flex w-full cursor-pointer items-center justify-between gap-2 px-3.5 py-2.5 text-left"
                   >
                     <div className="flex min-w-0 flex-wrap items-center gap-2">
-                      <span className="rounded-full bg-[#10221A] px-2 py-0.5 font-mono text-[10.5px] font-semibold text-[#36E6A0]">
+                      <span className="rounded-full bg-[#162829] px-2 py-0.5 font-mono text-[10.5px] font-semibold text-[#9DB3A0]">
                         #{msg.sequenceNumber}
                       </span>
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#F1F5F2]">
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#F4F1DE]">
                         {msg.sourceType === "follow_up_email" ? (
                           <Mail
-                            className="h-3.5 w-3.5 text-[#36E6A0]"
+                            className="h-3.5 w-3.5 text-[#D4C4A8]"
                             aria-hidden="true"
                           />
                         ) : (
                           <MessageSquare
-                            className="h-3.5 w-3.5 text-[#36E6A0]"
+                            className="h-3.5 w-3.5 text-[#D4C4A8]"
                             aria-hidden="true"
                           />
                         )}
                         {msg.label}
                       </span>
-                      <span className="rounded-full bg-white/[0.05] px-2 py-0.5 text-[10px] text-[#9AA69F]">
+                      <span className="rounded-full bg-[#1B263B] px-2 py-0.5 text-[10px] text-[#C4CAD4]">
                         {SOURCE_TYPE_LABEL[msg.sourceType]}
                       </span>
                       {msg.analysisStatus === "pending_analysis" && (
-                        <span className="rounded-full border border-[#F5B942]/40 bg-[#2B1F06] px-2 py-0.5 text-[10px] font-semibold text-[#FFE2A3]">
+                        <span className="rounded-full border border-[#D4C4A8]/45 bg-[#282520] px-2 py-0.5 text-[10px] font-semibold text-[#F4ECD8]">
                           Pending Analysis
                         </span>
                       )}
                       {msg.createdAt && (
-                        <span className="font-mono text-[10px] text-[#7D8C84]">
+                        <span className="font-mono text-[10px] text-[#8FA2B6]">
                           {formatUtcDateLabel(msg.createdAt)}
                         </span>
                       )}
                     </div>
                     {expanded ? (
                       <ChevronUp
-                        className="h-4 w-4 shrink-0 text-[#9AA69F]"
+                        className="h-4 w-4 shrink-0 text-[#8FA2B6]"
                         aria-hidden="true"
                       />
                     ) : (
                       <ChevronDown
-                        className="h-4 w-4 shrink-0 text-[#9AA69F]"
+                        className="h-4 w-4 shrink-0 text-[#8FA2B6]"
                         aria-hidden="true"
                       />
                     )}
                   </button>
 
                   {expanded && (
-                    <div className="border-t border-white/[0.07] px-3.5 py-3 font-sans text-[14px] leading-[1.8] break-words whitespace-pre-wrap text-[#F1F5F2]">
+                    <div className="border-t border-[#415A77]/30 px-3.5 py-3 font-sans text-[14px] leading-[1.8] break-words whitespace-pre-wrap text-[#F4F1DE]">
                       {segments.map((segment) => (
                         <EvidenceHighlight
                           key={`${msg.id}-${segment.start}-${segment.end}`}
@@ -689,19 +683,19 @@ export function OriginalRequestViewer({
             className={cn(
               "mt-3.5 rounded-[20px] p-3.5 text-xs",
               selectedRequirement.status === "confirmed"
-                ? "bg-[#0D1E16]/95"
+                ? "bg-[#1B263B]/95"
                 : selectedRequirement.status === "unclear"
-                  ? "bg-[#1C1609]/95"
-                  : "bg-[#1C0E0F]/95"
+                  ? "bg-[#282520]/95"
+                  : "bg-[#2A1C24]/95"
             )}
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="font-medium text-[#F1F5F2]">
+              <div className="font-medium text-[#F4F1DE]">
                 Selected: <span>{selectedRequirement.title}</span>
               </div>
               {selectedEvidenceTarget?.evidenceStart !== undefined &&
               selectedEvidenceTarget.evidenceEnd !== undefined ? (
-                <span className="rounded-full bg-[#060908] px-2.5 py-0.5 font-mono text-[10.5px] text-[#D5C6A1]">
+                <span className="rounded-full bg-[#091420] px-2.5 py-0.5 font-mono text-[10.5px] text-[#D4C4A8]">
                   [
                   {threadMessages.find((m) => m.id === activeTargetMessageId)
                     ?.label ?? "Source"}{" "}
@@ -710,7 +704,7 @@ export function OriginalRequestViewer({
                 </span>
               ) : selectedRequirement.evidenceStart !== null &&
                 selectedRequirement.evidenceEnd !== null ? (
-                <span className="rounded-full bg-[#060908] px-2.5 py-0.5 font-mono text-[10.5px] text-[#D5C6A1]">
+                <span className="rounded-full bg-[#091420] px-2.5 py-0.5 font-mono text-[10.5px] text-[#D4C4A8]">
                   [
                   {isMultiMessage
                     ? `${threadMessages.find((m) => m.id === activeTargetMessageId)?.label ?? "Source"} `
@@ -720,23 +714,23 @@ export function OriginalRequestViewer({
                 </span>
               ) : selectedRequirement.provenanceType ===
                 "clarification_answer" ? (
-                <span className="rounded-full bg-[#0B1E2A] px-2.5 py-0.5 font-mono text-[10.5px] text-sky-300">
+                <span className="rounded-full border border-[#415A77]/55 bg-[#1B2D44] px-2.5 py-0.5 font-mono text-[10.5px] text-[#DCE6F2]">
                   (Verified via approved client clarification answer)
                 </span>
               ) : (
-                <span className="font-mono text-[10.5px] text-[#EF6464]">
+                <span className="font-mono text-[10.5px] text-[#C97B7B]">
                   (Not specified in the original request)
                 </span>
               )}
             </div>
-            <p className="mt-1.5 text-[11.5px] leading-relaxed text-[#A4B2AB]">
+            <p className="mt-1.5 text-[11.5px] leading-relaxed text-[#C4CAD4]">
               {selectedRequirement.explanation}
             </p>
           </motion.div>
         ) : (
-          <div className="mt-3.5 flex items-center gap-2 rounded-full bg-white/[0.03] px-3.5 py-2 text-[11.5px] text-[#7D8C84]">
+          <div className="mt-3.5 flex items-center gap-2 rounded-full bg-white/[0.03] px-3.5 py-2 text-[11.5px] text-[#8FA2B6]">
             <Sparkles
-              className="h-3.5 w-3.5 shrink-0 text-[#36E6A0]"
+              className="h-3.5 w-3.5 shrink-0 text-[#D4C4A8]"
               aria-hidden="true"
             />
             <span>
@@ -748,11 +742,11 @@ export function OriginalRequestViewer({
 
         {/* Saved Project Follow-Up Composer */}
         {canAppendFollowUp && onAppendFollowUp && (
-          <div className="mt-3.5 border-t border-white/[0.07] pt-3.5">
+          <div className="mt-3.5 border-t border-[#415A77]/30 pt-3.5">
             {!isComposerOpen ? (
               <Button
                 type="button"
-                variant="outline-emerald"
+                variant="outline-accent"
                 size="sm"
                 onClick={() => {
                   setDraftError(null);
@@ -767,7 +761,7 @@ export function OriginalRequestViewer({
                 className="w-full justify-center rounded-full"
               >
                 <MessageSquarePlus
-                  className="h-3.5 w-3.5 text-[#36E6A0]"
+                  className="h-3.5 w-3.5 text-[#D4C4A8]"
                   aria-hidden="true"
                 />
                 Add Follow-Up Message to Saved Project
@@ -775,14 +769,14 @@ export function OriginalRequestViewer({
             ) : (
               <form
                 onSubmit={(e) => void handleComposerSubmit(e)}
-                className="space-y-3 rounded-[22px] border border-white/[0.08] bg-[#060908]/95 p-3.5"
+                className="space-y-3 rounded-[22px] border border-[#415A77]/38 bg-[#091420]/95 p-3.5"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-xs font-semibold text-[#F1F5F2]">
+                  <h3 className="text-xs font-semibold text-[#F4F1DE]">
                     Append Follow-Up Client Message (#
                     {threadMessages.length + 1})
                   </h3>
-                  <span className="font-mono text-[11px] text-[#7D8C84]">
+                  <span className="font-mono text-[11px] text-[#8FA2B6]">
                     {totalThreadChars.toLocaleString("en-US")}/
                     {MAX_TOTAL_THREAD_CHARS.toLocaleString("en-US")} thread
                     chars
@@ -793,7 +787,7 @@ export function OriginalRequestViewer({
                   <div>
                     <label
                       htmlFor="saved-followup-source"
-                      className="mb-1 block text-[11px] text-[#9AA69F]"
+                      className="mb-1 block text-[11px] text-[#C4CAD4]"
                     >
                       Source Type
                     </label>
@@ -812,7 +806,7 @@ export function OriginalRequestViewer({
                   <div>
                     <label
                       htmlFor="saved-followup-label"
-                      className="mb-1 block text-[11px] text-[#9AA69F]"
+                      className="mb-1 block text-[11px] text-[#C4CAD4]"
                     >
                       Message Label
                     </label>
@@ -823,7 +817,7 @@ export function OriginalRequestViewer({
                       maxLength={MAX_MESSAGE_LABEL_CHARS}
                       onChange={(e) => setDraftLabel(e.target.value)}
                       placeholder="e.g., Follow-up Email #2"
-                      className="h-8 rounded-full border-white/[0.08] bg-[#0B110E] px-3 text-xs"
+                      className="h-8 rounded-full border-[#415A77]/42 bg-[#1B263B] px-3 text-xs"
                     />
                   </div>
                 </div>
@@ -832,11 +826,11 @@ export function OriginalRequestViewer({
                   <div className="flex items-center justify-between gap-2">
                     <label
                       htmlFor="saved-followup-body"
-                      className="block text-[11px] text-[#9AA69F]"
+                      className="block text-[11px] text-[#C4CAD4]"
                     >
                       Follow-Up Message Text
                     </label>
-                    <span className="font-mono text-[11px] text-[#7D8C84]">
+                    <span className="font-mono text-[11px] text-[#8FA2B6]">
                       {draftBody.length}/{DEFAULT_MAX_REQUEST_CHARS}
                     </span>
                   </div>
@@ -846,12 +840,12 @@ export function OriginalRequestViewer({
                     value={draftBody}
                     onChange={(e) => setDraftBody(e.target.value)}
                     placeholder="Paste the exact follow-up email or chat message received from the client..."
-                    className="mt-1 rounded-2xl border-white/[0.08] bg-[#0B110E] px-3.5 py-2 text-xs leading-relaxed"
+                    className="mt-1 rounded-2xl border-[#415A77]/42 bg-[#1B263B] px-3.5 py-2 text-xs leading-relaxed"
                   />
                 </div>
 
                 {draftError && (
-                  <p role="alert" className="text-xs text-[#EF6464]">
+                  <p role="alert" className="text-xs text-[#C97B7B]">
                     {draftError}
                   </p>
                 )}

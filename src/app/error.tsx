@@ -21,8 +21,8 @@ export default function GlobalErrorPage({
   }, [error]);
 
   return (
-    <div className="flex min-h-screen flex-col bg-transparent text-[#F1F5F2]">
-      <header className="border-b border-white/[0.085] bg-[#0D1110]/88 py-4 backdrop-blur-md">
+    <div className="flex min-h-screen flex-col bg-transparent text-[#F4F1DE]">
+      <header className="border-b border-[#415A77]/34 bg-[#0D1B2A]/88 py-4 backdrop-blur-md">
         <div className="reqwise-container flex items-center justify-between">
           <ReqwiseLogo href="/" size="sm" />
           <Link
@@ -37,13 +37,13 @@ export default function GlobalErrorPage({
       <main className="mx-auto flex w-full max-w-lg flex-1 flex-col items-center justify-center px-6 py-16">
         <Card
           variant="surface"
-          className="relative w-full space-y-6 overflow-hidden rounded-2xl border-[#EF6464]/40 p-8 text-center shadow-[0_28px_64px_-24px_rgba(0,0,0,0.85)]"
+          className="relative w-full space-y-6 overflow-hidden rounded-2xl border-[#C97B7B]/45 p-8 text-center shadow-[0_28px_64px_-24px_rgba(5,11,20,0.85)]"
         >
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#EF6464]/55 to-transparent"
+            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#C97B7B]/55 to-transparent"
           />
-          <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-xl border border-[#EF6464]/40 bg-[#311010] text-[#EF6464]">
+          <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-xl border border-[#C97B7B]/45 bg-[#2A1C24] text-[#C97B7B]">
             <AlertTriangle className="h-5 w-5" aria-hidden="true" />
           </div>
 
@@ -52,7 +52,7 @@ export default function GlobalErrorPage({
               fontSize="clamp(2.25rem, 5vw, 3rem)"
               fontWeight={800}
               fontFamily="inherit"
-              color="#EF6464"
+              color="#C97B7B"
               trigger="hover"
               baseIntensity={0.12}
               hoverIntensity={0.4}
@@ -72,10 +72,10 @@ export default function GlobalErrorPage({
           </div>
 
           <div className="space-y-3">
-            <span className="font-sans text-[11px] font-semibold tracking-[0.08em] text-[#EF6464] uppercase">
+            <span className="font-sans text-[11px] font-semibold tracking-[0.08em] text-[#C97B7B] uppercase">
               APPLICATION ERROR
             </span>
-            <h1 className="font-display text-3xl font-normal leading-[1.12] tracking-[-0.02em] text-[#F1F5F2]">
+            <h1 className="font-display text-3xl font-normal leading-[1.12] tracking-[-0.02em] text-[#F4F1DE]">
               Something went wrong
             </h1>
             <ScrollReveal
@@ -90,7 +90,7 @@ export default function GlobalErrorPage({
               baseRotation={0}
               enableBlur={false}
               containerClassName="pt-1"
-              textClassName="text-body-sm font-normal leading-[1.6] text-[#9AA69F]"
+              textClassName="text-body-sm font-normal leading-[1.6] text-[#C4CAD4]"
             >
               An unexpected error interrupted rendering. Retry this view or
               return to the workspace.
