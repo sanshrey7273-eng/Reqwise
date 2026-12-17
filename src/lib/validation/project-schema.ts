@@ -12,7 +12,7 @@ export const UuidSchema = z.string().uuid("Invalid identifier format.");
 export const WorkspaceDeliverableInputSchema = z.object({
   id: z.string().min(1).max(80),
   requirementId: z.string().min(1).max(80),
-  title: z.string().trim().min(1).max(200),
+  title: z.string().trim().min(1).max(300),
   isCompleted: z.boolean(),
   source: z.enum(["ai", "manual"]),
   isEdited: z.boolean().optional(),

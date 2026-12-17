@@ -282,10 +282,17 @@ export function ReadinessPanel({
           <h3 className="text-sm font-semibold text-[#F4F1DE]">
             Readiness Blockers ({report.blockers.length})
           </h3>
-          <span className="text-[11px] text-[#C4CAD4]">
-            {report.criticalBlockerCount} Critical · {report.importantBlockerCount}{" "}
-            Important
-          </span>
+          <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#C4CAD4]">
+            <span>
+              {report.criticalBlockerCount} Critical · {report.importantBlockerCount}{" "}
+              Important
+            </span>
+            {report.appliedCap && report.criticalBlockerCount > 0 && (
+              <span className="rounded border border-[#415A77]/45 bg-[#0D1B2A] px-2 py-0.5 text-[10px] text-[#D4C4A8]">
+                Note: Safety cap remains until all critical blockers resolve
+              </span>
+            )}
+          </div>
         </div>
 
         {report.blockers.length === 0 ? (
@@ -478,8 +485,11 @@ export function ReadinessPanel({
                     <span className="text-xs font-semibold text-[#F4F1DE]">
                       {rec.title}
                     </span>
-                    <span className="rounded border border-[#415A77]/42 px-1.5 py-0.5 text-[10px] uppercase text-[#C4CAD4]">
-                      {rec.priority}
+                    <span
+                      title="Recommended execution order among readiness actions"
+                      className="rounded border border-[#415A77]/42 px-1.5 py-0.5 text-[10px] uppercase text-[#C4CAD4]"
+                    >
+                      Action: {rec.priority}
                     </span>
                   </div>
                   <p className="text-[11px] text-[#C4CAD4]">{rec.reason}</p>

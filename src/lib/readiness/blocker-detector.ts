@@ -1,3 +1,8 @@
+import {
+  buildFallbackQuestion,
+  inferQuestionPriority,
+} from "@/lib/formatters/question-prioritizer";
+import { collectSafeDisputedRequirementIds } from "@/lib/verification/conflict-requirement-match";
 import type {
   ClarificationPriority,
   ProjectBrief,
@@ -115,6 +120,26 @@ export function detectProjectContext(params: {
   };
 }
 
+const GENERIC_MATCH_STOPWORDS = new Set([
+  "project",
+  "website",
+  "application",
+  "system",
+  "client",
+  "required",
+  "requirements",
+  "missing",
+  "unclear",
+  "details",
+  "clarify",
+  "scope",
+  "design",
+  "expectation",
+  "needs",
+  "need",
+  "work",
+]);
+
 function findMatchingQuestion(
   req: Requirement,
   questions: Array<
@@ -132,14 +157,16 @@ function findMatchingQuestion(
 
   const titleWords = req.title
     .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, " ")
     .split(/\s+/)
-    .filter((w) => w.length >= 4);
+    .filter((w) => w.length >= 4 && !GENERIC_MATCH_STOPWORDS.has(w));
   if (titleWords.length === 0) return null;
 
   return (
     questions.find((q) => {
       const qLower = q.question.toLowerCase();
-      return titleWords.some((word) => qLower.includes(word));
+      const matchedCount = titleWords.filter((word) => qLower.includes(word)).length;
+      return matchedCount >= Math.min(2, titleWords.length);
     }) ?? null
   );
 }
@@ -306,17 +333,54 @@ function classifyRequirementBlockerSeverity(params: {
   return "important";
 }
 
+function buildDomainSpecificWhyItBlocks(req: Requirement): string {
+  const isMissing = req.status === "missing";
+  switch (req.category) {
+    case "objective":
+      return isMissing
+        ? "Defining the primary business objective ensures page layout, copy, and key user journeys align."
+        : "Clarifying the primary business goal aligns design structure and calls to action.";
+    case "pages":
+      return isMissing
+        ? "Confirmed page or screen names determine navigation architecture and layout effort."
+        : "Specifying the exact list of included pages prevents scope drift during build.";
+    case "timeline":
+      return isMissing
+        ? "A concrete target launch date and milestone sequence are needed to schedule delivery and testing."
+        : "Ambiguous timing prevents realistic sprint planning and QA buffering.";
+    case "content_ownership":
+      return isMissing
+        ? "Unassigned copywriting, logo, and media ownership commonly delays site completion and launch."
+        : "Clarifying who supplies copy and branding assets prevents handoff bottlenecks.";
+    case "responsibilities":
+      return isMissing
+        ? "Confirming domain, hosting, SSL, and ongoing maintenance ownership prevents launch-day blockers."
+        : "Unclear technical ownership leaves deployment and post-launch maintenance unresourced.";
+    case "acceptance_criteria":
+      return isMissing
+        ? "Explicit browser, performance, and sign-off criteria establish how team and client verify completion."
+        : "Refining measurable acceptance thresholds prevents subjective QA sign-off delays.";
+    case "design":
+      return "Subjective visual wording needs brand references, colours, or layout direction before UI implementation.";
+    case "budget":
+      return "Confirming budget boundaries ensures feature and architecture decisions match cost constraints.";
+    default:
+      return isMissing
+        ? `Unresolved missing ${req.category.replace(/_/g, " ")} decision prevents complete scoping.`
+        : "Ambiguous wording leaves room for misinterpretation during estimation or delivery.";
+  }
+}
+
 function buildSuggestedQuestionForReq(
   req: Requirement,
-  priority: ClarificationPriority
+  priority: ClarificationPriority,
+  allReqs: Requirement[]
 ): ReadinessSuggestedQuestion {
+  const fallback = buildFallbackQuestion(req, allReqs);
   return {
-    question: `Could you clarify the exact requirements for "${req.title}"?`,
+    question: fallback.question,
     priority,
-    reason:
-      req.status === "missing"
-        ? `Missing ${req.category.replace(/_/g, " ")} detail needed before scoping.`
-        : `Current wording for "${req.title}" is ambiguous and needs explicit confirmation.`,
+    reason: fallback.reason,
   };
 }
 
@@ -347,29 +411,22 @@ export function detectReadinessBlockers(params: {
     requirements: params.requirements,
   });
 
-  const requirementIds = new Set(params.requirements.map((r) => r.id));
   const openConflicts = params.contradictions.filter(
     (c) => c.resolutionStatus === "open"
   );
 
-  // Track disputed requirements once even if hit by multiple open conflicts.
-  const disputedReqIds = new Set<string>();
+  // Track disputed requirements once even if hit by multiple open conflicts,
+  // filtering corrupted cross-topic clarification bindings while honoring direct links.
+  const disputedReqIds = collectSafeDisputedRequirementIds(
+    params.requirements,
+    openConflicts
+  );
 
   for (const conflict of openConflicts) {
-    const linkedReqIds = new Set<string>();
-    const directId =
-      conflict.affectedSourceRequirementId ?? conflict.affectedRequirementId;
-    if (directId && requirementIds.has(directId)) {
-      linkedReqIds.add(directId);
-      disputedReqIds.add(directId);
-    }
-    for (const ev of conflict.evidence ?? []) {
-      const evReqId = ev.relevantSourceRequirementId ?? ev.relevantRequirementId;
-      if (evReqId && requirementIds.has(evReqId)) {
-        linkedReqIds.add(evReqId);
-        disputedReqIds.add(evReqId);
-      }
-    }
+    const linkedReqIds = collectSafeDisputedRequirementIds(
+      params.requirements,
+      [conflict]
+    );
 
     const actions: ReadinessActionLink[] = [
       {
@@ -526,15 +583,18 @@ export function detectReadinessBlockers(params: {
       context,
       requirementCount: params.requirements.length,
     });
+    const inferredPriority = inferQuestionPriority(req);
     const priority: ClarificationPriority =
-      matchedQuestion?.priority ?? (severity === "critical" ? "HIGH" : "MEDIUM");
+      severity === "critical"
+        ? "HIGH"
+        : matchedQuestion?.priority ?? inferredPriority;
     const suggestedQuestion = matchedQuestion
       ? {
           question: matchedQuestion.question,
-          priority: matchedQuestion.priority,
+          priority,
           reason: matchedQuestion.reason,
         }
-      : buildSuggestedQuestionForReq(req, priority);
+      : buildSuggestedQuestionForReq(req, priority, params.requirements);
 
     blockers.push({
       id: `blocker-req-${req.id}`,
@@ -549,10 +609,7 @@ export function detectReadinessBlockers(params: {
       severity,
       category: req.category.replace(/_/g, " "),
       reason: req.explanation || req.description,
-      whyItBlocks:
-        req.status === "missing"
-          ? "Unresolved missing requirement prevents final scoping and lowers clarity score."
-          : "Ambiguous wording leaves room for misinterpretation during estimation or delivery.",
+      whyItBlocks: buildDomainSpecificWhyItBlocks(req),
       sourceRequirementIds: [req.id],
       sourceConflictIds: [],
       relatedQuestionIds: matchedQuestion ? [matchedQuestion.id] : [],
@@ -591,18 +648,16 @@ export function detectReadinessBlockers(params: {
     }
     const stableId = q.stableQuestionId ?? q.id;
     const qNorm = q.question.trim().toLowerCase();
+    const linked = reqById.get(q.requirementId);
+    if (linked && linked.status === "confirmed") {
+      continue;
+    }
     if (
       approvedQuestionIds.has(stableId) ||
       approvedQuestionIds.has(q.id) ||
       approvedQuestionTexts.has(qNorm) ||
-      approvedReqIds.has(q.requirementId)
+      (!linked && approvedReqIds.has(q.requirementId))
     ) {
-      continue;
-    }
-    // If linked directly to an already-confirmed requirement (e.g., clarification answer
-    // promoted that requirement), do not treat stale DB question rows as unresolved blockers.
-    const linked = reqById.get(q.requirementId);
-    if (linked && linked.status === "confirmed") {
       continue;
     }
     blockers.push({

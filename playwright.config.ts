@@ -2,6 +2,10 @@ import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
   testDir: "./tests/e2e",
+  timeout: 60_000,
+  expect: {
+    timeout: 10_000,
+  },
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
@@ -17,7 +21,10 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "npm run dev -- --port 3000",
+    command:
+      process.env.PW_USE_DEV === "1"
+        ? "npm run dev -- --port 3000"
+        : "npm run start -- --port 3000",
     url: "http://localhost:3000/workspace/new",
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

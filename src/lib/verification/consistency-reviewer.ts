@@ -99,7 +99,13 @@ export function reviewAnalysisConsistency(params: {
       );
       continue;
     }
-    if (parent.status !== "confirmed" || parent.category === "exclusions") {
+    if (
+      parent.status !== "confirmed" ||
+      parent.category === "exclusions" ||
+      (parent.verificationStatus !== "verified" &&
+        parent.provenanceType !== "clarification_answer" &&
+        parent.provenanceType !== "human_edit")
+    ) {
       warnings.push(
         `Removed deliverable "${item.title}" because it was linked to a non-confirmed or excluded requirement.`
       );

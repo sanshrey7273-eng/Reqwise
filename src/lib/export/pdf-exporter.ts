@@ -1,6 +1,7 @@
 import "server-only";
 
 import PDFDocument from "pdfkit";
+import { extractNonDuplicateDescription } from "@/lib/export/export-privacy";
 import { registerPdfFonts } from "@/lib/export/pdf-fonts";
 import { PdfLayoutEngine } from "@/lib/export/pdf-layout";
 import { PDF_COLORS, PDF_PAGE, type PdfStatusTone } from "@/lib/export/pdf-theme";
@@ -367,10 +368,19 @@ function drawRequirementsSection(
         width: 229.28,
         getText: (r) => {
           const extras: string[] = [r.title];
-          if (r.description && r.description !== r.title) {
-            extras.push(r.description);
+          const distinctDetails = extractNonDuplicateDescription(
+            r.title,
+            r.description
+          );
+          if (distinctDetails) {
+            extras.push(distinctDetails);
           }
-          if (r.explanation && r.explanation !== r.description) {
+          if (
+            r.explanation &&
+            r.explanation !== r.description &&
+            r.explanation !== r.title &&
+            r.explanation !== distinctDetails
+          ) {
             extras.push(`Note: ${r.explanation}`);
           }
           return extras.join("\n");

@@ -612,19 +612,21 @@ export function ConflictsPanel({
                         </span>
                       )}
                     </div>
-                    {conflict.resolutionExplanation && (
-                      <p className="mt-1 break-words text-[#C4CAD4]">
-                        <strong className="text-[#F4F1DE]">Decision note:</strong>{" "}
-                        {conflict.resolutionExplanation}
-                      </p>
-                    )}
                     {typeof conflict.resolutionValue?.finalRequirementText ===
                       "string" && (
-                      <p className="mt-1 break-words text-[#9DB3A0]">
-                        <strong>Agreed requirement:</strong>{" "}
+                      <p className="mt-1.5 rounded-md border border-[#778D7A]/40 bg-[#162829] px-2.5 py-1.5 break-words text-[#E3ECE4]">
+                        <strong className="text-[#9DB3A0]">Agreed requirement:</strong>{" "}
                         {conflict.resolutionValue.finalRequirementText}
                       </p>
                     )}
+                    {conflict.resolutionExplanation &&
+                      conflict.resolutionExplanation !==
+                        conflict.resolutionValue?.finalRequirementText && (
+                        <p className="mt-1.5 break-words text-[#C4CAD4]">
+                          <strong className="text-[#F4F1DE]">Decision rationale:</strong>{" "}
+                          {conflict.resolutionExplanation}
+                        </p>
+                      )}
                     <div className="mt-2 flex items-center gap-2 text-[11px] text-[#8FA2B6]">
                       <AlertOctagon className="h-3 w-3 shrink-0" aria-hidden="true" />
                       <span>

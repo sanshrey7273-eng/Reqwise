@@ -43,6 +43,11 @@ CORE ANALYSIS RULES:
    - Do NOT assume every project needs authentication, payments, hosting, or websites. For irrelevant non-software requests ("other" with no software scope), do NOT invent software project deliverables.
    - For optional capabilities (e.g., inventory tracking, push notifications, multi-currency, CMS), frame the missing item & question neutrally asking WHETHER the client wants them—never present optional suggestions as confirmed deliverables.
    - Never ask a question that is already answered in ANY message or approved clarification in the thread.
+   - Do NOT invent unrequested product/SKU/e-commerce terms (e.g. "product details", "roast filters", "catalog SKUs") when the project is a consulting website, portfolio, SaaS, healthcare, logistics, or service site.
+   - Keep visual styling preferences ("modern", "clean", "professional") separate from interactive usability expectations ("user-friendly", accessible, mobile-friendly) instead of bundling unrelated concerns together.
+   - For "objective", capture the actual business goal or measurable outcome; NEVER write a tautological objective like "Consulting website: Website for a consulting company" when no concrete business goal was provided.
+   - Write natural, plain-English requirement descriptions without meta-notes like "(separated into an atomic requirement from ...)".
+   - Preserve exact numbers, bounds, device targets, and exclusions stated by the client (e.g., "6 pages", "within 3 seconds", "No login or online payment"); never change inclusive bounds such as "within N" into "under N".
 9. CLARIFICATION QUESTIONS & DELIVERABLES CONSISTENCY:
    - "deliverables" MUST include an actionable task for every confirmed, verified, non-excluded capability (features, pages, concrete constraints, or core project setup) so confirmed deliverables match confirmed scope without omitting requested features or duplicating project containers unnecessarily.
    - "clarificationQuestions" may reference ONLY "unclear" or "missing" requirement IDs.

@@ -95,3 +95,71 @@ export function sanitizeMarkdownUrl(rawUrl: string): string {
   }
   return trimmed.replace(/[<>()]/g, "");
 }
+
+function normAlphaLower(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9\u0900-\u097f]+/g, " ")
+    .trim();
+}
+
+/**
+ * Removes a redundant leading repetition of `title` from `description` so
+ * tables and lists present non-overlapping details instead of repeating sentences.
+ */
+export function extractNonDuplicateDescription(
+  title: string,
+  description: string | null | undefined
+): string {
+  const cleanTitle = (title ?? "").trim();
+  const cleanDesc = (description ?? "").trim();
+  if (!cleanDesc) return "";
+  const normT = normAlphaLower(cleanTitle);
+  const normD = normAlphaLower(cleanDesc);
+  if (!normT || !normD) return cleanDesc;
+  if (normD === normT) return "";
+
+  if (normD.startsWith(normT)) {
+    const escapedTokens = cleanTitle
+      .trim()
+      .split(/[^a-zA-Z0-9\u0900-\u097f]+/)
+      .filter(Boolean)
+      .map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    if (escapedTokens.length > 0) {
+      const prefixRe = new RegExp(
+        `^\\s*${escapedTokens.join("[^a-zA-Z0-9\\u0900-\\u097f]+")}[\\s.:;—\\-–]*`,
+        "i"
+      );
+      const remainder = cleanDesc.replace(prefixRe, "").trim();
+      if (!remainder) return "";
+      if (remainder.startsWith("(") && /^\([^)]+\)\.?$/.test(remainder)) {
+        return "";
+      }
+      return remainder;
+    }
+  }
+  return cleanDesc;
+}
+
+/**
+ * Combines a requirement title and description into one clean line without
+ * repeating identical or prefix-overlapping sentences.
+ */
+export function formatDistinctRequirementLine(
+  title: string,
+  description: string | null | undefined
+): string {
+  const cleanTitle = (title ?? "").trim();
+  const cleanDesc = (description ?? "").trim();
+  if (!cleanDesc) return cleanTitle;
+  const remainder = extractNonDuplicateDescription(cleanTitle, cleanDesc);
+  if (!remainder) {
+    return cleanDesc.length >= cleanTitle.length ? cleanDesc : cleanTitle;
+  }
+  const normT = normAlphaLower(cleanTitle);
+  const normD = normAlphaLower(cleanDesc);
+  if (normD.startsWith(normT)) {
+    return cleanDesc;
+  }
+  return cleanTitle ? `${cleanTitle}: ${cleanDesc}` : cleanDesc;
+}

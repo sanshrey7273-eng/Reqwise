@@ -1,6 +1,7 @@
 import {
   escapeMarkdownInline,
   escapeMarkdownTableCell,
+  extractNonDuplicateDescription,
   sanitizeExportText,
 } from "@/lib/export/export-privacy";
 import type {
@@ -27,12 +28,27 @@ function renderRequirementsTable(rows: ExportRequirementEntry[]): string {
     "| # | Requirement | Category | Details & Rationale | Source |\n| --- | --- | --- | --- | --- |";
   const body = rows
     .map((row) => {
-      const detailParts = [row.description];
-      if (row.explanation && row.explanation !== row.description) {
+      const detailParts: string[] = [];
+      const distinctDetails = extractNonDuplicateDescription(
+        row.title,
+        row.description
+      );
+      if (distinctDetails) {
+        detailParts.push(distinctDetails);
+      }
+      if (
+        row.explanation &&
+        row.explanation !== row.description &&
+        row.explanation !== row.title &&
+        row.explanation !== distinctDetails
+      ) {
         detailParts.push(`Note: ${row.explanation}`);
       }
       if (row.isManuallyEdited) {
         detailParts.push("(Edited by Team)");
+      }
+      if (detailParts.length === 0) {
+        detailParts.push("Confirmed into scope.");
       }
       return `| ${row.serial} | ${escapeMarkdownTableCell(
         row.title

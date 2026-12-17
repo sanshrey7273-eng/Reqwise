@@ -45,7 +45,7 @@ export const ExportQuestionSchema = z.object({
 
 export const ExcelExportPayloadSchema = z.object({
   projectTitle: z.string().min(1).max(160),
-  projectSummary: z.string().min(1).max(1000),
+  projectSummary: z.string().min(1).max(1200),
   originalRequest: z.string().min(1).max(12000),
   summaryCounts: SummaryCountsSchema,
   requirements: z.array(RequirementSchema).max(60),

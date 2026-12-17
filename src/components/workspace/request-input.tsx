@@ -50,6 +50,7 @@ interface RequestInputProps {
   requestText: string;
   followUpDrafts?: FollowUpDraftItem[];
   isLoading: boolean;
+  isAuthenticated?: boolean;
   errorMessage: string | null;
   retryAfterSeconds?: number;
   hasExistingResult: boolean;
@@ -83,6 +84,7 @@ export function RequestInput({
   requestText,
   followUpDrafts = [],
   isLoading,
+  isAuthenticated = false,
   errorMessage,
   retryAfterSeconds,
   hasExistingResult,
@@ -274,14 +276,15 @@ export function RequestInput({
                     ? "bg-[#2A1C24] font-semibold text-[#F6DDDD]"
                     : usagePct >= 80
                       ? "bg-[#282520] text-[#F4ECD8]"
-                      : "bg-white/[0.05] text-[#C4CAD4]"
+                      : "bg-white/[0.06] text-[#D7DCE3]"
                 )}
                 aria-live="polite"
+                title="Current length of Message 1 (excluding follow-up messages below)"
               >
-                {charCount.toLocaleString("en-US")} /{" "}
-                {DEFAULT_MAX_REQUEST_CHARS.toLocaleString("en-US")} characters
+                Msg 1: {charCount.toLocaleString("en-US")} /{" "}
+                {DEFAULT_MAX_REQUEST_CHARS.toLocaleString("en-US")} chars
               </span>
-              <span className="font-mono text-[10.5px] text-[#8FA2B6]">
+              <span className="font-mono text-[10.5px] text-[#A3B4C6]">
                 {usagePct}%
               </span>
             </div>
@@ -551,9 +554,9 @@ export function RequestInput({
                 aria-hidden="true"
               />
               <span>
-                External AI &amp; Guest Mode Notice: Text is sent to Google
-                Gemini for structured analysis—avoid passwords or secrets. Guest
-                results stay in temporary browser memory for this tab only.
+                {isAuthenticated
+                  ? "External AI Analysis Notice: Submitted text is sent to Google Gemini for structured analysis—avoid pasting passwords, API keys, or secrets."
+                  : "External AI & Guest Mode Notice: Text is sent to Google Gemini for structured analysis—avoid passwords or secrets. Guest results stay in temporary browser memory for this tab only."}
               </span>
             </p>
 

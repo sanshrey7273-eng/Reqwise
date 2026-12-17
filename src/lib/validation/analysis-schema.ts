@@ -254,8 +254,8 @@ export const ModelEvidenceRefSchema = z.object({
 export const ModelRequirementSchema = z.object({
   id: z.string().min(1).max(64),
   category: RequirementCategorySchema,
-  title: z.string().min(1).max(160),
-  description: z.string().min(1).max(600),
+  title: z.string().min(1).max(200),
+  description: z.string().min(1).max(1200),
   status: RequirementStatusSchema,
   evidenceQuote: z.string().max(600).nullable(),
   evidenceRefs: z.array(ModelEvidenceRefSchema).max(10).optional(),
@@ -266,7 +266,7 @@ export const ModelRequirementSchema = z.object({
 export const ModelDeliverableSchema = z.object({
   id: z.string().min(1).max(64),
   requirementId: z.string().min(1).max(64),
-  title: z.string().min(1).max(200),
+  title: z.string().min(1).max(300),
 });
 
 export const ModelQuestionSchema = z.object({
@@ -362,10 +362,10 @@ export const RequirementSchema = z
   .object({
     id: z.string().min(1).max(64),
     category: RequirementCategorySchema,
-    title: z.string().min(1).max(160),
-    description: z.string().min(1).max(600),
+    title: z.string().min(1).max(200),
+    description: z.string().min(1).max(1200),
     status: RequirementStatusSchema,
-    evidenceQuote: z.string().max(600).nullable(),
+    evidenceQuote: z.string().max(1000).nullable(),
     evidenceStart: z.number().int().nonnegative().nullable(),
     evidenceEnd: z.number().int().nonnegative().nullable(),
     verificationStatus: VerificationStatusSchema,
@@ -479,22 +479,22 @@ export const ClarificationQuestionSchema = z.object({
 export const DeliverableItemSchema = z.object({
   id: z.string().min(1).max(64),
   requirementId: z.string().min(1).max(64),
-  title: z.string().min(1).max(200),
+  title: z.string().min(1).max(300),
   isCompleted: z.boolean(),
 });
 
 export const ProjectBriefSchema = z.object({
-  projectOverview: z.string().min(1).max(800),
-  objective: z.string().min(1).max(500),
-  confirmedScope: z.array(z.string().min(1).max(300)),
-  functionalRequirements: z.array(z.string().min(1).max(300)),
-  designRequirements: z.array(z.string().min(1).max(300)),
-  constraintsAndExclusions: z.array(z.string().min(1).max(300)),
-  timeline: z.string().min(1).max(300),
-  responsibilities: z.string().min(1).max(400),
-  contentOwnership: z.string().min(1).max(400),
-  acceptanceCriteria: z.string().min(1).max(500),
-  openDecisions: z.array(z.string().min(1).max(300)),
+  projectOverview: z.string().min(1).max(1200),
+  objective: z.string().min(1).max(800),
+  confirmedScope: z.array(z.string().min(1).max(500)),
+  functionalRequirements: z.array(z.string().min(1).max(500)),
+  designRequirements: z.array(z.string().min(1).max(500)),
+  constraintsAndExclusions: z.array(z.string().min(1).max(500)),
+  timeline: z.string().min(1).max(600),
+  responsibilities: z.string().min(1).max(600),
+  contentOwnership: z.string().min(1).max(600),
+  acceptanceCriteria: z.string().min(1).max(800),
+  openDecisions: z.array(z.string().min(1).max(400)),
 });
 
 export const SummaryCountsSchema = z.object({

@@ -1610,6 +1610,7 @@ export function AnalysisWorkspace({
                   requestText={requestText}
                   followUpDrafts={followUpDrafts}
                   isLoading={isLoading}
+                  isAuthenticated={isAuthenticated}
                   errorMessage={errorMessage}
                   retryAfterSeconds={retryAfterSeconds}
                   hasExistingResult={Boolean(session)}

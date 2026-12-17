@@ -9,10 +9,15 @@ import {
   buildVerifiedProjectSummary,
   computeSummaryCounts,
 } from "@/lib/formatters/brief-generator";
+import { normalizeAndConsolidateDeliverables } from "@/lib/formatters/checklist-generator";
+import {
+  isPlaceholderOrStaleLine,
+  syncResolvedPageCountAcrossAcceptance,
+} from "@/lib/workspace/clarification-sync";
+import { reconcileProjectState } from "@/lib/workspace/project-state-reconciler";
 import { AnalysisResultSchema } from "@/lib/validation/analysis-schema";
 import { calculateProjectReadiness } from "@/lib/readiness/readiness-calculator";
 import { toWorkspaceContradictionItem } from "@/lib/verification/contradiction-detector";
-import { synchronizeApprovedClarifications } from "@/lib/workspace/clarification-sync";
 import {
   listProjectContradictions,
   listWorkspaceContradictionsByProjectIds,
@@ -61,16 +66,140 @@ export interface SavedProjectRecord {
   session: WorkspaceAnalysisSession;
 }
 
-function diffBriefFields(
-  original: ProjectBrief,
-  draft: ProjectBrief
-): BriefFieldKey[] {
-  const keys = Object.keys(original) as BriefFieldKey[];
+function nextContradictionDummyRemovedUNUSED(): never {
+  throw new Error("unused");
+}
+void nextContradictionDummyRemovedUNUSED;
+
+export function computeManualEditedBriefFields(params: {
+  projectTitle: string;
+  originalBrief: ProjectBrief;
+  draftBrief: ProjectBrief;
+  autoSyncedBrief: ProjectBrief;
+  approvedBriefValues: Map<BriefFieldKey, unknown[]>;
+  requirements: Requirement[];
+  contradictions: ReturnType<typeof toWorkspaceContradictionItem>[];
+}): BriefFieldKey[] {
+  const {
+    projectTitle,
+    originalBrief,
+    draftBrief,
+    autoSyncedBrief,
+    approvedBriefValues,
+    requirements,
+    contradictions,
+  } = params;
+  const keys = Object.keys(originalBrief) as BriefFieldKey[];
   const edited: BriefFieldKey[] = [];
+
   for (const key of keys) {
-    if (JSON.stringify(original[key]) !== JSON.stringify(draft[key])) {
-      edited.push(key);
+    const draftVal = draftBrief[key];
+    const draftJson = JSON.stringify(draftVal);
+    if (draftJson === JSON.stringify(originalBrief[key])) continue;
+    if (draftJson === JSON.stringify(autoSyncedBrief[key])) continue;
+
+    // Empty arrays or pure placeholder lines on array brief sections are never manual edits
+    if (
+      Array.isArray(draftVal) &&
+      (draftVal.length === 0 ||
+        draftVal.every(
+          (item) =>
+            isPlaceholderOrStaleLine(item) ||
+            item.trim().toLowerCase() === "none"
+        ))
+    ) {
+      continue;
     }
+
+    // Auto-generated projectOverview summaries are never manual edits unless freeform-altered
+    if (key === "projectOverview" && typeof draftBrief.projectOverview === "string") {
+      const ov = draftBrief.projectOverview.trim();
+      if (
+        ov.startsWith(`${projectTitle} —`) ||
+        /\bConfirmed scope(?:\s*\(\d+\))?:/i.test(ov) ||
+        /\bUnresolved decisions:\s*\d+/i.test(ov)
+      ) {
+        continue;
+      }
+    }
+
+    // Check if value matches an approved clarification brief_field proposal (including reconciled page counts)
+    const approvedList = approvedBriefValues.get(key) ?? [];
+    if (
+      approvedList.some((approvedVal) => {
+        if (JSON.stringify(approvedVal) === draftJson) return true;
+        if (
+          key === "acceptanceCriteria" &&
+          typeof approvedVal === "string" &&
+          typeof draftBrief.acceptanceCriteria === "string"
+        ) {
+          const syncedApproved = syncResolvedPageCountAcrossAcceptance(
+            approvedVal,
+            requirements,
+            contradictions
+          );
+          if (syncedApproved === draftBrief.acceptanceCriteria) return true;
+        }
+        return false;
+      })
+    ) {
+      continue;
+    }
+
+    // Open-decisions cleared automatically ("None" or [] or system [CONFLICT PENDING])
+    if (
+      key === "openDecisions" &&
+      Array.isArray(draftBrief.openDecisions) &&
+      (draftBrief.openDecisions.length === 0 ||
+        (draftBrief.openDecisions.length === 1 &&
+          draftBrief.openDecisions[0]?.trim().toLowerCase() === "none"))
+    ) {
+      continue;
+    }
+
+    // System conflict-resolution updates to brief fields must NOT tag the field as hand-edited
+    const resolvedContradictions = contradictions.filter(
+      (c) => c.resolutionStatus === "resolved"
+    );
+    if (resolvedContradictions.length > 0) {
+      if (
+        key === "timeline" &&
+        resolvedContradictions.some((c) => {
+          const finalTxt =
+            typeof c.resolutionValue?.finalRequirementText === "string"
+              ? c.resolutionValue.finalRequirementText
+              : "__NO_MATCH__";
+          return (
+            c.subtype === "deadline" &&
+            typeof draftBrief.timeline === "string" &&
+            (draftBrief.timeline.includes(finalTxt) ||
+              /\(Human resolution\)$/i.test(draftBrief.timeline))
+          );
+        })
+      ) {
+        continue;
+      }
+      if (
+        (key === "confirmedScope" || key === "functionalRequirements" || key === "constraintsAndExclusions") &&
+        Array.isArray(draftBrief[key]) &&
+        resolvedContradictions.some((c) => {
+          const rawFinal = c.resolutionValue?.finalRequirementText;
+          const resText = typeof rawFinal === "string" ? rawFinal.trim() : "";
+          if (!resText) return false;
+          const prefix = resText.slice(0, 40).toLowerCase();
+          return (draftBrief[key] as string[]).some(
+            (line) =>
+              line.toLowerCase().includes(prefix) ||
+              line.toLowerCase().startsWith("exclude ") ||
+              line.toLowerCase().startsWith("human exclusion decision:")
+          );
+        })
+      ) {
+        continue;
+      }
+    }
+
+    edited.push(key);
   }
   return edited;
 }
@@ -411,6 +540,33 @@ async function listApprovedClarificationsForProject(
   }
 }
 
+async function listApprovedBriefFieldProposalValues(
+  supabase: SupabaseClient,
+  projectId: string
+): Promise<Map<BriefFieldKey, unknown[]>> {
+  const map = new Map<BriefFieldKey, unknown[]>();
+  try {
+    const { data, error } = await supabase
+      .from("requirement_change_proposals")
+      .select("target_identifier, proposed_value")
+      .eq("project_id", projectId)
+      .eq("review_status", "approved")
+      .eq("target_type", "brief_field");
+    if (error || !data) return map;
+    for (const row of data) {
+      const key = row.target_identifier as BriefFieldKey;
+      const pv = row.proposed_value as { value?: unknown } | null;
+      if (!key || !pv || pv.value === undefined) continue;
+      const list = map.get(key) ?? [];
+      list.push(pv.value);
+      map.set(key, list);
+    }
+    return map;
+  } catch {
+    return map;
+  }
+}
+
 export async function getSavedProjectById(
   supabase: SupabaseClient,
   projectId: string
@@ -596,6 +752,7 @@ export async function getSavedProjectById(
   const [
     persistedContradictions,
     approvedClarifications,
+    approvedBriefValues,
     pendingSubmittedSessionsMap,
   ] = await Promise.all([
     listProjectContradictions(supabase, projectId),
@@ -604,6 +761,7 @@ export async function getSavedProjectById(
       projectId,
       effectiveRequirements
     ),
+    listApprovedBriefFieldProposalValues(supabase, projectId),
     countPendingSubmittedSessionsByProjectIds(supabase, [projectId]),
   ]);
   const pendingSubmittedSessionsCount =
@@ -681,21 +839,47 @@ export async function getSavedProjectById(
     };
   });
 
-  const disputedSavedIds = new Set<string>();
-  for (const c of workspaceContradictions) {
-    if (c.resolutionStatus !== "open") continue;
-    if (c.affectedSourceRequirementId) disputedSavedIds.add(c.affectedSourceRequirementId);
-    if (c.affectedRequirementId) disputedSavedIds.add(c.affectedRequirementId);
-  }
-  const initialEditedFields = diffBriefFields(baseOriginal.brief, draftBrief);
-  const syncedSaved = synchronizeApprovedClarifications({
+  const autoReconciledBaseline = reconcileProjectState({
+    projectTitle: project.title as string,
+    requirements: effectiveRequirements,
+    brief: baseOriginal.brief,
+    editedBriefFields: [],
+    questions,
+    contradictions: workspaceContradictions,
+    approvedClarifications,
+  });
+  const initialEditedFields = computeManualEditedBriefFields({
+    projectTitle: project.title as string,
+    originalBrief: baseOriginal.brief,
+    draftBrief,
+    autoSyncedBrief: autoReconciledBaseline.brief,
+    approvedBriefValues,
+    requirements: effectiveRequirements,
+    contradictions: workspaceContradictions,
+  });
+  const reconciledSaved = reconcileProjectState({
+    projectTitle: project.title as string,
     requirements: effectiveRequirements,
     brief: draftBrief,
     editedBriefFields: initialEditedFields,
     questions,
+    contradictions: workspaceContradictions,
     approvedClarifications,
-    disputedIds: disputedSavedIds,
   });
+  const normalizedDeliverables = normalizeAndConsolidateDeliverables(
+    deliverables,
+    reconciledSaved.requirements
+  );
+
+  const originalResultReconciled: AnalysisResult = {
+    ...originalResult,
+    projectSummary: buildVerifiedProjectSummary(
+      project.title as string,
+      reconciledSaved.requirements
+    ),
+    requirements: reconciledSaved.requirements,
+    summaryCounts: reconciledSaved.summaryCounts,
+  };
 
   return {
     id: project.id as string,
@@ -707,13 +891,13 @@ export async function getSavedProjectById(
     createdAt: project.created_at as string,
     updatedAt: project.updated_at as string,
     session: {
-      originalResult,
+      originalResult: originalResultReconciled,
       briefState: {
-        draft: syncedSaved.brief,
-        editedFields: diffBriefFields(baseOriginal.brief, syncedSaved.brief),
+        draft: reconciledSaved.brief,
+        editedFields: initialEditedFields,
       },
-      deliverables,
-      questions: syncedSaved.filteredQuestions,
+      deliverables: normalizedDeliverables,
+      questions: reconciledSaved.filteredQuestions,
       ...(approvedClarifications.length > 0
         ? { approvedClarifications }
         : {}),

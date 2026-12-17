@@ -144,7 +144,7 @@ function expandCompoundFeatureIfSafe(
       ...raw,
       id: `${raw.id}-part${idx + 1}`,
       title: part.charAt(0).toUpperCase() + part.slice(1),
-      description: `${part.charAt(0).toUpperCase() + part.slice(1)} (separated into an atomic requirement from "${raw.title}").`,
+      description: `${part.charAt(0).toUpperCase() + part.slice(1)} capability explicitly requested by the client.`,
       evidenceQuote: directMatches[idx]!.evidenceQuote,
     }));
   }
@@ -160,7 +160,7 @@ function expandCompoundFeatureIfSafe(
         ...raw,
         id: `${raw.id}-part${idx + 1}`,
         title: part.charAt(0).toUpperCase() + part.slice(1),
-        description: `${part.charAt(0).toUpperCase() + part.slice(1)} (separated into an atomic requirement from "${raw.title}").`,
+        description: `${part.charAt(0).toUpperCase() + part.slice(1)} capability explicitly requested by the client.`,
         evidenceQuote: quoteMatches[idx]!.evidenceQuote,
       }));
     }
@@ -262,6 +262,7 @@ function expandCompoundFeatureForThread(
 
 export interface RequirementValidationOptions {
   messages?: ClientMessageItem[];
+  approvedRequirements?: Requirement[];
 }
 
 export interface RequirementValidationResult {
@@ -323,7 +324,41 @@ export function validateAndVerifyRequirements(
     expandCompoundFeatureForThread(raw, threadMessages, messageMap)
   );
 
+  const combinedSourceLower = combinedSourceText.toLowerCase();
+  const approvedReqs = options.approvedRequirements ?? [];
+
   for (const raw of expandedInputs) {
+    // Skip re-validating items that merely echo already-approved clarification/human requirements
+    // citing answer text outside threadMessages, preventing false "rejected evidence" warnings.
+    if (approvedReqs.length > 0 && raw.status !== "missing") {
+      const candidateQuote = (
+        raw.evidenceQuote ||
+        raw.evidenceRefs?.[0]?.evidenceQuote ||
+        ""
+      )
+        .trim()
+        .toLowerCase();
+      const isEchoedApprovedClarification = approvedReqs.some((approved) => {
+        const sameId =
+          approved.id === raw.id &&
+          (approved.provenanceType === "clarification_answer" ||
+            approved.provenanceType === "human_edit");
+        const quoteInApprovedOnly =
+          candidateQuote.length >= 10 &&
+          !combinedSourceLower.includes(candidateQuote) &&
+          (`${approved.evidenceQuote ?? ""} ${approved.description}`
+            .toLowerCase()
+            .includes(candidateQuote));
+        const unknownMsgRefOnApproved =
+          sameId &&
+          Boolean(raw.evidenceRefs?.some((r) => !messageMap.has(r.messageId)));
+        return (sameId && (quoteInApprovedOnly || !candidateQuote || unknownMsgRefOnApproved)) || quoteInApprovedOnly;
+      });
+      if (isEchoedApprovedClarification) {
+        continue;
+      }
+    }
+
     // Missing requirements must never have evidence quotes or offsets.
     if (raw.status === "missing") {
       const missingItem: Requirement = {
@@ -472,9 +507,47 @@ export function validateAndVerifyRequirements(
 
     let status = raw.status;
     let category = raw.category;
+    if (category === "design") {
+      const designCombined = `${raw.title} ${raw.description} ${primaryRef.evidenceQuote}`;
+      if (
+        /\b(?:user[\s-]?friendly|usability|intuitive|navigation|accessible|accessibility|keyboard)\b/i.test(
+          designCombined
+        ) &&
+        !/\b(?:modern|clean|professional|minimalist|sleek|colou?r|font|typography|palette|branding|imagery)\b/i.test(
+          designCombined
+        )
+      ) {
+        category = "constraints";
+      }
+    }
     let verificationStatus: Requirement["verificationStatus"] = "verified";
     let explanation = raw.explanation.trim();
     let title = raw.title.trim();
+    const cleanedDescription = raw.description
+      .trim()
+      .replace(
+        /\s*\(separated into an atomic requirement from\s+["'“][^"'”]+["'”]\)\.?/gi,
+        " capability explicitly requested by the client."
+      );
+
+    // Reject purely tautological objectives (e.g. "Consulting company website: A website for a consulting company.")
+    if (category === "objective" && status === "confirmed") {
+      const lowerSummary = `${title} ${cleanedDescription}`.toLowerCase();
+      const hasOutcomeVerb =
+        /\b(generate|increase|grow|sell|book|capture|manage|automate|convert|deliver|showcase|attract|streamline|reduce|enquir|inquir|leads?|revenue|credibility|clients?|self[\s-]?service)\b/i.test(
+          lowerSummary
+        );
+      const isGenericProjectRestatement =
+        /\b(website|web\s*app|platform|portal|application|store|site)\s+for\s+(?:a|an|our|the)?\s*[a-z0-9\s]{2,40}$/i.test(
+          cleanedDescription.replace(/[.]+$/, "").trim()
+        );
+      if (!hasOutcomeVerb && isGenericProjectRestatement) {
+        status = "unclear";
+        verificationStatus = "flagged";
+        explanation =
+          "Objective reiterates the project type without defining a concrete business goal or measurable outcome.";
+      }
+    }
 
     // Check explicit exclusion alignment across the conversation
     const matchedExclusion =
@@ -560,7 +633,7 @@ export function validateAndVerifyRequirements(
       id: raw.id,
       category,
       title,
-      description: raw.description.trim(),
+      description: cleanedDescription,
       status,
       evidenceQuote: primaryRef.evidenceQuote,
       evidenceStart: primaryRef.evidenceStart,
@@ -652,13 +725,27 @@ export function validateAndVerifyRequirements(
     }
   }
 
-  // Ensure vague timeline/design terms mentioned across messages aren't silently skipped
+    // Ensure vague timeline/design/usability terms mentioned across messages aren't silently skipped
   const requestVagueTerms = threadMessages.flatMap((msg) =>
     detectVagueQualifiers(msg.body).map((vague) => ({ ...vague, message: msg }))
   );
   for (const vague of requestVagueTerms) {
-    if (vague.category !== "timeline" && vague.category !== "design") continue;
+    if (
+      vague.category !== "timeline" &&
+      vague.category !== "design" &&
+      vague.term !== "user-friendly"
+    ) {
+      continue;
+    }
     const alreadyCovered = verified.some((r) => {
+      if (vague.term === "user-friendly") {
+        const lowerTitleDesc = `${r.title} ${r.description}`.toLowerCase();
+        const isPureUsability =
+          (lowerTitleDesc.includes("user-friendly") ||
+            lowerTitleDesc.includes("usability")) &&
+          !/\b(modern|clean|professional|sleek)\b/i.test(lowerTitleDesc);
+        return isPureUsability;
+      }
       if (r.category === vague.category) return true;
       const inTitle = r.title.toLowerCase().includes(vague.matchedText.toLowerCase());
       const inQuote = (r.evidenceQuote ?? "")
@@ -687,7 +774,9 @@ export function validateAndVerifyRequirements(
           title:
             vague.category === "timeline"
               ? `Timeline preference ("${vague.matchedText}")`
-              : `Design preference ("${vague.matchedText}")`,
+              : vague.term === "user-friendly"
+                ? `Usability expectation ("${vague.matchedText}")`
+                : `Design preference ("${vague.matchedText}")`,
           description: vague.reason,
           status: "unclear",
           evidenceQuote: match.evidenceQuote,

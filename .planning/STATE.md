@@ -16,13 +16,13 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-12)
 
 **Core value:** Separate explicitly Confirmed requirements from Unclear wording and Missing decisions with verified source evidence, never converting assumptions into facts.
-**Current focus:** **Phase 15 — Client-Ready PDF and Markdown Export + Critical Semantic & Consistency Corrections** synchronized with `origin/main` (`b6524a5`) and committed incrementally on `round3-dev` (`dtbgdgsjlynuqvofelzv`); ready for main PR review (`Phase 16+` not started).
+**Current focus:** **Phase 15.1 Closed** locally on `round3-dev` (`dtbgdgsjlynuqvofelzv`), pending owner authorization for commits/pushes or `Phase 16+`.
 
 ## Current Position
 
-Phase: 15 of 17 Complete (Phases 0–7, 10–15, UI Integration & Holst Palette Migration Complete)
-Status: Merged `origin/main` Phase 12–15 functionality (threads, contradiction resolution, readiness scoring, PDF/Markdown/Excel exports) with `frontend` Milestone 5 Holst Navy/Slate/Sage/Beige visual system.
-Last activity: 2026-12-17 — Resolved `origin/main` -> `frontend` merge conflicts preserving both Phase 15 features and Holst design system.
+Phase: 15.1 of 17 Closed (Phases 0–7, 10–15.1 Complete)
+Status: Closed Phase 15.1 after targeted fixes for Copy All reconciled functional requirements, zero false manual-edit attribution on empty/placeholder array sections, and inclusive `"within N"` performance boundary preservation (`"within 3 seconds"` never rewritten to `"under 3 seconds"`).
+Last activity: 2026-12-18 — Closed Phase 15.1 (`eslint` pass, `typecheck` pass, 8/8 affected Vitest files / 72/72 tests pass after final edit; full 30/30 Vitest & 25/25 Playwright build run completed prior to the 3 targeted closure fixes).
 
 ## Accumulated Context
 
@@ -69,8 +69,13 @@ Last activity: 2026-12-17 — Resolved `origin/main` -> `frontend` merge conflic
 - Implemented server-authoritative `POST /api/export/pdf` and `POST /api/export/markdown` (`src/lib/export/resolve-export-payload.ts`), shared `ExportMenu` portal (`z-[70]`), CSP-safe `ExportPreviewModal` (`DEC-052`), and updated `/how-to-use` guide (`0` stale disabled notices).
 - Generated all 7 `.pdf` & `.md` samples in `D:\Reqwise-Exports\Phase15-Samples`, visually inspected Playwright+`pdfjs-dist` PNG page renders and UI screenshots across viewports (`375px`..`1440px`), and closed all defects (`spaceWidth` trim bug, `ExportMenu` stacking context, `Dialog` mobile `[overflow-wrap:anywhere]`, static font paths removing Turbopack whole-project NFT tracing warning).
 
+### Phase 15.1 Complete (Comprehensive Accuracy, Consistency & Functional Correction, 2026-12-17)
+- Implemented canonical `reconcileProjectState` (`src/lib/workspace/project-state-reconciler.ts`) and `computeEvidenceCoverage` (`src/lib/workspace/evidence-coverage.ts`) across AI analysis (`analyze.ts`), clarification sync (`clarification-sync.ts`), conflict resolution (`conflict-resolution.ts`), readiness, Copy All Output (`export-text.ts`), saved-project hydration (`projects.ts`), and PDF/Markdown/Excel exports (`build-export-document.ts`, `excel-workbook.ts`).
+- Fixed requirement extraction/prompts (visual styling vs `"user-friendly"` usability split, tautological objective prevention, removal of `(separated into an atomic requirement from "...")` artifacts, domain-appropriate consulting questions), `clarify-reclassify.ts` `acceptanceCriteria` keyword/target alignment, contradiction engine milestone taxonomy (`content_delivery` / `design_draft` / `testing_uat` / `launch` / `support_maintenance`), coordinated negation (`"No login or online payment..."`) splitting into independent `accounts` + `payments` findings, multi-topic `computeSemanticSubjectSignature` disambiguation, `"Android-only"` & `"Never use WordPress"` normalizers, untruncated `1000`-char conflict resolution with targeted scope updates + `acceptanceCriteria` reconciliation, Excel `activeTab` switching (`3 -> 1`), conditional authenticated privacy notice in `RequestInput`, Approved Clarification Evidence card in `OriginalRequestViewer`, and dialog focus in `ConflictResolutionDialog`.
+- Verified final Phase 15.1 polish with `30` cross-domain benchmark cases (per-scenario `TP=9, TN=21, FP=0, FN=0, total=30`; per-conflict `TP=12, FP=0, FN=0`), `30/30` existing contradiction benchmark cases, `30/30` Vitest files (`205/205` tests), `npm run build` (`33` routes), full production-build Playwright (`npm run start -- --port 3000`: `25 passed, 3 env-gated skips in 57.8s`), exact 6-answer + follow-up 5-stage `.pdf`/`.md`/`.xlsx` exports (`D:\Reqwise-Exports\Phase15.1-Consulting-Samples`, zero duplicate requirement sentences or Design Preferences, non-truncated source labels, partial page-count acceptance criteria pending wording, full years `2026`/`2027` preserved), and live `dtbgdgsjlynuqvofelzv` Postgres + HTTP export round-trip with `PRE_COUNTS === POST_COUNTS`.
+
 ### Pending Todos
-- Owner PR review and merge to `main`, followed by `Phase 16` authorization when ready.
+- Owner review of uncommitted Phase 15.1 fixes before Git commit, push, or `Phase 16` authorization.
 
 ### Blockers/Concerns
 - **Permanent Unified DB (`dtbgdgsjlynuqvofelzv`, AWS `ap-south-1`, Free Tier):** Contains all Round 2 (`202612120001`..`202612120003` + `api_rate_limits`) + Round 3 (`202612160001`..`202612160007`) schema. Zero Phase 15 DB schema migrations required.
@@ -80,5 +85,5 @@ Last activity: 2026-12-17 — Resolved `origin/main` -> `frontend` merge conflic
 ## Session Continuity
 
 Last session: 2026-12-17
-Stopped at: Phase 15 complete, synchronized with `origin/main`, verified, and pushed incrementally to `origin/round3-dev` (`Phase 16+` not started).
+Stopped at: Phase 15.1 completed and verified locally (`round3-dev`, `http://localhost:3000` active; zero commits/pushes/deploys performed; `Phase 16+` not started).
 Resume file: None

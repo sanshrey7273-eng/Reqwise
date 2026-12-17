@@ -6,7 +6,16 @@ export interface ClauseSlice {
 
 export type RoleScope = "general" | "customer" | "admin";
 export type StageScope = "current" | "future";
-export type MilestoneScope = "general" | "homepage" | "full_launch" | "mvp";
+export type MilestoneScope =
+  | "general"
+  | "content_delivery"
+  | "design_draft"
+  | "homepage"
+  | "testing_uat"
+  | "support_maintenance"
+  | "payment_milestone"
+  | "full_launch"
+  | "mvp";
 
 export interface ClauseContext {
   roleScope: RoleScope;
@@ -238,12 +247,39 @@ export function extractClauseContext(clauseText: string): ClauseContext {
     : "current";
 
   let milestoneScope: MilestoneScope = "general";
-  if (/\b(?:homepage|home\s+page|landing\s+page|wireframes?|mockups?|prototype|design\s+draft)\b/i.test(lower)) {
+  if (
+    /\b(?:content|written\s+copy|website\s+copy|copywriting|brand\s+guidelines|service\s+descriptions|employee\s+photographs|marketing\s+team|logo|branding\s+assets?|brand\s+assets?|images?|photos?|photography|text\s+and\s+branding)\b/i.test(
+      lower
+    ) &&
+    !/\b(?:full\s+launch|go\s+live|complete\s+website|website\s+launch)\b/i.test(
+      lower
+    )
+  ) {
+    milestoneScope = "content_delivery";
+  } else if (
+    /\b(?:first\s+design|design\s+draft|wireframes?|mockups?|prototype)\b/i.test(
+      lower
+    )
+  ) {
+    milestoneScope = "design_draft";
+  } else if (/\b(?:homepage|home\s+page|landing\s+page)\b/i.test(lower)) {
     milestoneScope = "homepage";
+  } else if (
+    /\b(?:final\s+testing|uat|user\s+acceptance\s+test|qa\s+testing|testing\s+before\s+launch)\b/i.test(
+      lower
+    )
+  ) {
+    milestoneScope = "testing_uat";
+  } else if (
+    /\b(?:post[\s-]?launch\s+support|support\s+window|maintenance\s+period)\b/i.test(
+      lower
+    )
+  ) {
+    milestoneScope = "support_maintenance";
   } else if (/\b(?:mvp|beta|phase\s*1|first\s+milestone|initial\s+build)\b/i.test(lower)) {
     milestoneScope = "mvp";
   } else if (
-    /\b(?:complete\s+(?:website|site|app|application|platform|store)|full\s+(?:website|site|launch|app|release)|entire\s+(?:website|site|app)|final\s+(?:launch|delivery)|launch\s+date|deliver\s+by|go\s+live|deadline)\b/i.test(
+    /\b(?:complete\s+(?:website|site|app|application|platform|store)|full\s+(?:website|site|launch|app|release)|entire\s+(?:website|site|app)|final\s+(?:launch|delivery)|launch\s+date|full\s+launch|go[\s-]live|website\s+(?:must\s+be\s+|be\s+)?live|site\s+(?:must\s+be\s+|be\s+)?live|live\s+by|website\s+launch|launch|deliver\s+by|deadline)\b/i.test(
       lower
     )
   ) {
@@ -486,7 +522,7 @@ export function extractNumericCountClaims(
   const claims: NumericCountClaim[] = [];
   const wordAlternation = Object.keys(WORD_NUMBERS).join("|");
   const numPattern = new RegExp(
-    `(?:\\b(at\\s+least|minimum(?:\\s+of)?|min|more\\s+than|at\\s+most|maximum(?:\\s+of)?|max|up\\s+to|no\\s+more\\s+than|exactly|only)\\s+)?\\b(\\d+|${wordAlternation})\\s+(pages?|screens?|users?|products?|items?|days?|weeks?|months?|languages?|revisions?)\\b`,
+    `(?:\\b(at\\s+least|minimum(?:\\s+of)?|min|more\\s+than|at\\s+most|maximum(?:\\s+of)?|max|up\\s+to|no\\s+more\\s+than|exactly|only(?:\\s+need)?)\\s+)?\\b(\\d+|${wordAlternation})(?:\\s+|[-])(pages?|screens?|users?|products?|items?|days?|weeks?|months?|languages?|revisions?)\\b`,
     "gi"
   );
 
@@ -494,8 +530,20 @@ export function extractNumericCountClaims(
     const qual = (m[1] ?? "").toLowerCase().trim();
     const numVal = parseCountToken(m[2] ?? "");
     const rawUnit = (m[3] ?? "").toLowerCase();
-    const unit = CANONICAL_UNITS[rawUnit];
+    let unit = CANONICAL_UNITS[rawUnit];
     if (numVal === null || !unit) continue;
+
+    // Separate duration units by activity role so testing windows vs support windows
+    // or delivery timelines never false-conflict with each other.
+    if (unit === "days" || unit === "weeks" || unit === "months") {
+      if (/\b(?:support|maintenance|warranty|care|sla)\b/i.test(clause.text)) {
+        unit = `support_${unit}`;
+      } else if (/\b(?:test|testing|uat|qa|review|acceptance)\b/i.test(clause.text)) {
+        unit = `testing_${unit}`;
+      } else if (/\b(?:delivery|timeline|launch|turnaround|build|duration|deadline)\b/i.test(clause.text)) {
+        unit = `delivery_${unit}`;
+      }
+    }
 
     // Skip "Phase 2" / unrelated adjectives or "one page" when it means single-page app? No, keep if concrete page/screen/product count, skip "in 2 weeks" if not a strict count constraint unless repeated explicitly? Actually keep weeks/days only when preceded by exact/min/max/budget/within!
     let bound: NumericCountClaim["bound"] = "exact";
@@ -534,7 +582,7 @@ export function extractPlatformClaims(clause: ClauseSlice): PlatformClaim[] {
   for (const p of platforms) {
     if (!p.regex.test(lower)) continue;
     const exclusive = new RegExp(
-      `(?:${p.regex.source}\\s+(?:only|exclusively)|exclusively\\s+(?:on|for)?\\s*${p.regex.source}|only\\s+(?:support\\s+)?${p.regex.source})`,
+      `(?:${p.regex.source}[-\\s]+(?:only|exclusively)|exclusively\\s+(?:on|for)?\\s*${p.regex.source}|only\\s+(?:support\\s+)?${p.regex.source})`,
       "i"
     ).test(lower);
     const excluded = new RegExp(
@@ -684,14 +732,14 @@ export function extractTechStackClaims(clause: ClauseSlice): TechStackClaim[] {
 
     const prohibited =
       new RegExp(
-        `(?:${item.regex.source}\\s+must\\s+not\\s+be\\s+used|do\\s+not\\s+use\\s+${item.regex.source}|don't\\s+use\\s+${item.regex.source}|no\\s+${item.regex.source}|without\\s+${item.regex.source}|must\\s+not\\s+(?:use|include|build\\s+on)\\s+${item.regex.source}|prohibit(?:ed)?\\s+${item.regex.source})`,
+        `(?:${item.regex.source}\\s+must\\s+not\\s+be\\s+used|\\bnever\\s+(?:use|build\\s+(?:on|with)|adopt|choose)\\s+${item.regex.source}|\\bavoid\\s+(?:using\\s+)?${item.regex.source}|\\bcannot\\s+(?:use|build\\s+(?:on|with))\\s+${item.regex.source}|\\bdo\\s+not\\s+(?:use|build\\s+(?:on|with))\\s+${item.regex.source}|\\bdon't\\s+(?:use|build\\s+(?:on|with))\\s+${item.regex.source}|\\bno\\s+${item.regex.source}|\\bwithout\\s+${item.regex.source}|\\bmust\\s+not\\s+(?:use|include|build\\s+(?:on|with))\\s+${item.regex.source}|\\bshould\\s+not\\s+(?:use|build\\s+(?:on|with))\\s+${item.regex.source}|\\bprohibit(?:ed)?\\s+${item.regex.source})`,
         "i"
       ).test(lower);
 
     const required =
       !prohibited &&
       new RegExp(
-        `(?:must\\s+(?:use|be\\s+built\\s+(?:on|with))\\s+${item.regex.source}|use\\s+${item.regex.source}|built\\s+(?:on|with)\\s+${item.regex.source}|require(?:s|d)?\\s+${item.regex.source}|with\\s+${item.regex.source})`,
+        `(?:\\bmust\\s+(?:use|be\\s+built\\s+(?:on|with))\\s+${item.regex.source}|\\buse\\s+${item.regex.source}|\\bbuilt\\s+(?:on|with)\\s+${item.regex.source}|\\bbuild\\s+(?:[a-z]+\\s+){0,4}(?:on|with|using)\\s+${item.regex.source}|\\brequire(?:s|d)?\\s+${item.regex.source}|\\bwith\\s+${item.regex.source})`,
         "i"
       ).test(lower);
 
@@ -762,6 +810,25 @@ const FEATURE_TOPICS: FeatureTopicSpec[] = [
   },
 ];
 
+function hasCoordinatedNegationPrefix(prefix: string): boolean {
+  // Look backwards inside the current coordinate phrase before any contrasting conjunction.
+  const segments = prefix.split(/\b(?:but|however|instead|except)\b|;/i);
+  const localSpan = segments[segments.length - 1] ?? prefix;
+  const negMatch =
+    /\b(?:do\s+not\s+(?:include|add|want|require|need|build|have)|don't\s+(?:include|add|want|require|need|build|have)|should\s+not\s+(?:have|include|require)|must\s+not\s+(?:include|have|require)|not\s+(?:require|need|want|include)|no|neither|without(?:\s+ever)?|exclude|excluding|skip|omit|remove|disable)\b/i.exec(
+      localSpan
+    );
+  if (!negMatch) return false;
+  const between = localSpan
+    .slice(negMatch.index + negMatch[0].length)
+    .trim();
+  if (!between) return true;
+  // Negation propagates across lists/coordinated items like "no login or online " or "neither accounts nor payment "
+  return !/\b(?:require|required|must|should\s+(?:include|have|support)|add|enable|want|will\s+have)\b/i.test(
+    between
+  );
+}
+
 export function extractFeaturePolarityClaims(
   clause: ClauseSlice
 ): FeaturePolarityClaim[] {
@@ -773,22 +840,19 @@ export function extractFeaturePolarityClaims(
     const m = spec.termRegex.exec(lower);
     if (!m) continue;
 
-    // Look in a narrow window around the matched term for negation vs inclusion
+    // Look in a wider window before the matched term so coordinated negations
+    // like "No login or online payment functionality is required." propagate cleanly.
     const idx = m.index;
-    const prefix = lower.slice(Math.max(0, idx - 55), idx);
-    const suffix = lower.slice(idx + m[0].length, Math.min(lower.length, idx + m[0].length + 40));
+    const prefix = lower.slice(Math.max(0, idx - 80), idx);
+    const suffix = lower.slice(idx + m[0].length, Math.min(lower.length, idx + m[0].length + 55));
 
     const excludedByPrefix =
-      /\b(?:do\s+not\s+(?:include|add|want|require|need|build|have)|don't\s+(?:include|add|want|require|need|build|have)|should\s+not\s+have|must\s+not\s+(?:include|have|require)|no|without(?:\s+ever)?|exclude|skip|omit|remove|disable)\s+(?:any\s+|an\s+|a\s+|online\s+|creating\s+)*$/i.test(
-        prefix
-      ) ||
-      /\bwithout\s+creating\b/i.test(lower) && spec.topic === "accounts" ||
-      /\b(?:do\s+not\s+include|should\s+not\s+have|no\s+online\s+payments?|no\s+customer\s+accounts?|must\s+access\s+every\s+feature\s+without)\b/i.test(
-        lower
-      );
+      hasCoordinatedNegationPrefix(prefix) ||
+      (/\bwithout\s+creating\b/i.test(lower) && spec.topic === "accounts") ||
+      /\b(?:must\s+access\s+every\s+feature\s+without)\b/i.test(lower);
 
     const excludedBySuffix =
-      /^\s*(?:is|are|should\s+be|must\s+be)\s+(?:excluded|omitted|disabled|removed|not\s+included|prohibited)\b/i.test(
+      /^\s*(?:functionality|feature|features|support|option|options)?\s*(?:is|are|should\s+be|must\s+be)\s+(?:excluded|omitted|disabled|removed|prohibited|not\s+(?:required|needed|included|wanted|supported)|out\s+of\s+scope)\b/i.test(
         suffix
       );
 

@@ -172,22 +172,22 @@ export function ExportPreviewModal({
 
         {/* Scrollable Content Viewport */}
         {activeTab === "document" ? (
-          <div className="max-h-[62vh] overflow-y-auto rounded-xl border border-[#415A77]/36 bg-[#FFFFFF] p-5 text-[#1F2937] shadow-inner sm:p-7">
+          <div className="max-h-[68vh] overflow-y-auto rounded-xl border border-[#415A77]/36 bg-[#FFFFFF] p-4 text-[#1F2937] shadow-inner sm:p-5">
             {/* Branded Light Print Sheet Header */}
-            <div className="rounded-lg bg-[#0D1B2A] p-5 text-[#F4F1DE]">
+            <div className="rounded-lg bg-[#0D1B2A] px-4 py-3.5 text-[#F4F1DE]">
               <p className="text-[10px] font-bold tracking-[0.14em] text-[#D4C4A8] uppercase">
                 REQWISE · CLIENT-READY PROJECT BRIEF
               </p>
-              <h4 className="mt-1 text-xl font-bold leading-snug text-[#F4F1DE]">
+              <h4 className="mt-0.5 text-lg font-bold leading-snug text-[#F4F1DE]">
                 {documentData.projectTitle}
               </h4>
-              <p className="mt-2 text-xs text-[#C4CAD4]">
+              <p className="mt-1 text-xs text-[#C4CAD4]">
                 {documentData.exportDateDisplay} · {documentData.scopeRevisionLabel} · {documentData.reviewCompletenessLabel} · {documentData.reviewStatusLabel}
               </p>
             </div>
 
             {/* Readiness Strip */}
-            <div className="mt-4 grid gap-3 rounded-lg border border-slate-200 bg-slate-50 p-4 sm:grid-cols-[180px_1fr]">
+            <div className="mt-3 grid items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3 sm:grid-cols-[175px_1fr]">
               <div>
                 <p className="text-2xl font-bold text-[#0D1B2A]">
                   {documentData.readiness.score}/100
@@ -236,35 +236,35 @@ export function ExportPreviewModal({
             </div>
 
             {/* Project Overview & Objective */}
-            <div className="mt-5 grid gap-3 sm:grid-cols-2">
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5">
+            <div className="mt-3 grid items-start gap-2.5 sm:grid-cols-2">
+              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
                 <p className="text-xs font-bold text-[#0D1B2A]">
                   Project Overview{documentData.projectOverviewEdited ? " (Edited)" : ""}
                 </p>
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-700">
+                <p className="mt-1 text-xs leading-relaxed text-slate-700">
                   {documentData.projectOverview}
                 </p>
               </div>
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5">
+              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
                 <p className="text-xs font-bold text-[#0D1B2A]">
                   Objective{documentData.projectObjectiveEdited ? " (Edited)" : ""}
                 </p>
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-700">
+                <p className="mt-1 text-xs leading-relaxed text-slate-700">
                   {documentData.projectObjective}
                 </p>
               </div>
             </div>
 
             {/* Confirmed Scope & Deliverables Summary */}
-            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+            <div className="mt-3 grid items-start gap-3 sm:grid-cols-2">
               <div>
                 <h5 className="border-b border-slate-200 pb-1 text-xs font-bold text-[#0D1B2A]">
                   Confirmed Requirements ({documentData.confirmedRequirements.length})
                 </h5>
                 {documentData.confirmedRequirements.length > 0 ? (
-                  <ul className="mt-2 space-y-1.5 text-xs text-slate-700">
+                  <ul className="mt-1.5 space-y-1 text-xs text-slate-700">
                     {documentData.confirmedRequirements.map((r) => (
-                      <li key={r.serial} className="rounded bg-slate-50 px-2.5 py-1.5">
+                      <li key={r.serial} className="rounded bg-slate-50 px-2 py-1">
                         <span className="font-semibold text-slate-900">
                           {r.serial}. {r.title}
                         </span>{" "}
@@ -275,7 +275,7 @@ export function ExportPreviewModal({
                     ))}
                   </ul>
                 ) : (
-                  <p className="mt-2 text-xs italic text-slate-500">
+                  <p className="mt-1.5 text-xs italic text-slate-500">
                     No uncontested confirmed requirements yet.
                   </p>
                 )}
@@ -286,7 +286,7 @@ export function ExportPreviewModal({
                   Deliverables ({documentData.deliverables.length}) &amp; Clarifications (
                   {documentData.clientQuestions.length})
                 </h5>
-                <ul className="mt-2 space-y-1.5 text-xs text-slate-700">
+                <ul className="mt-1.5 space-y-1 text-xs text-slate-700">
                   {documentData.deliverables.slice(0, 6).map((d) => (
                     <li key={d.serial} className="flex items-center gap-2">
                       <span
@@ -340,12 +340,12 @@ export function ExportPreviewModal({
               </div>
             )}
 
-            <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-[11px] text-slate-600">
+            <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] text-slate-600">
               Full PDF includes sequential non-empty sections covering Readiness Breakdown, Requirements, Timeline &amp; Budget, Responsibilities, Open Decisions, Clarification Questions, Approved Answers, and Warnings.
             </div>
           </div>
         ) : (
-          <div className="max-h-[62vh] overflow-y-auto rounded-xl border border-[#415A77]/42 bg-[#091420] p-4">
+          <div className="max-h-[68vh] overflow-y-auto rounded-xl border border-[#415A77]/42 bg-[#091420] p-4">
             <div className="mb-2 flex items-center justify-between text-[11px] text-[#8FA2B6]">
               <span>Filename: {mdFilename}</span>
               <span>UTF-8 GitHub-Compatible Markdown</span>
