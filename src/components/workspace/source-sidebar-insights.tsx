@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { motion, MotionConfig } from "motion/react";
 import { cn } from "@/lib/utils";
+import { computeEvidenceCoverage } from "@/lib/workspace/evidence-coverage";
 import type { Requirement } from "@/types/analysis";
 import type {
   WorkspaceAnalysisSession,
@@ -38,14 +39,12 @@ export function SourceSidebarInsights({
       r.evidenceStart !== null &&
       r.evidenceEnd !== null
   );
+  const coverage = computeEvidenceCoverage(requirements);
   const missingCount = requirements.filter((r) => r.status === "missing").length;
   const wordCount = originalRequest.trim()
     ? originalRequest.trim().split(/\s+/).length
     : 0;
-  const coveragePct =
-    requirements.length > 0
-      ? Math.round((citedRequirements.length / requirements.length) * 100)
-      : 0;
+  const coveragePct = coverage.overallEvidenceCoveragePct;
 
   // Group requirement counts by category
   const categoryCounts = new Map<string, number>();
@@ -154,24 +153,28 @@ export function SourceSidebarInsights({
 
           <div className="mt-3 grid grid-cols-3 gap-2 text-center">
             <div className="rounded-2xl bg-[#091420]/90 px-2 py-2">
-              <p className="font-sans text-sm font-bold text-[#F4F1DE] tabular-nums">
-                {wordCount}
+              <p className="font-sans text-sm font-bold text-[#9DB3A0] tabular-nums">
+                {coverage.originalMessageCitedCount}/{requirements.length}
               </p>
-              <p className="text-[10.5px] text-[#8FA2B6]">Words</p>
+              <p className="text-[10.5px] text-[#A3B4C6]">Msg spans</p>
             </div>
             <div className="rounded-2xl bg-[#091420]/90 px-2 py-2">
               <p className="font-sans text-sm font-bold text-[#D4C4A8] tabular-nums">
-                {citedRequirements.length}
+                {coverage.clarificationAnswerCount}
               </p>
-              <p className="text-[10.5px] text-[#8FA2B6]">Cited spans</p>
+              <p className="text-[10.5px] text-[#A3B4C6]">Clarified</p>
             </div>
             <div className="rounded-2xl bg-[#091420]/90 px-2 py-2">
               <p className="font-sans text-sm font-bold text-[#C97B7B] tabular-nums">
                 {missingCount}
               </p>
-              <p className="text-[10.5px] text-[#8FA2B6]">Missing info</p>
+              <p className="text-[10.5px] text-[#A3B4C6]">Missing info</p>
             </div>
           </div>
+          <p className="mt-2 text-[10.5px] text-[#A3B4C6]">
+            {wordCount} words in Msg 1 • {coveragePct}% client-backed ({coverage.originalMessageCoveragePct}% original msg
+            {coverage.humanDecisionCount > 0 ? ` · ${coverage.humanDecisionCount} human-confirmed` : ""})
+          </p>
 
           {categories.length > 0 && (
             <div className="mt-3 border-t border-[#415A77]/36 pt-3">

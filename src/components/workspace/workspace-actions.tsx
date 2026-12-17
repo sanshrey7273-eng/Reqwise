@@ -176,6 +176,13 @@ export function WorkspaceActions({
                   size="compact"
                   onClick={handleShareClick}
                   data-testid="share-with-client-button"
+                  title={
+                    !isAuthenticated
+                      ? "Sign in and save this project to generate shareable client clarification links"
+                      : !isSavedProject
+                        ? "Save this project first so a persistent shareable client clarification link can be created"
+                        : "Open client clarification link builder and response inbox"
+                  }
                   className="rounded-full border border-[#D4C4A8]/38 bg-[#23324D]/90 text-[#F4F1DE] hover:border-[#D4C4A8]/65 hover:bg-[#1B263B]"
                 >
                   <Link2
@@ -188,8 +195,8 @@ export function WorkspaceActions({
                       : !isSavedProject
                         ? "Save to Share"
                         : pendingSubmittedSessionsCount > 0
-                          ? `Share / Inbox (${pendingSubmittedSessionsCount})`
-                          : "Share with Client"}
+                          ? `Client Link / Inbox (${pendingSubmittedSessionsCount})`
+                          : "Generate Client Link"}
                   </span>
                 </Button>
               )}

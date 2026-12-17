@@ -283,18 +283,30 @@ export function ClientClarificationsPanel({
         </div>
 
         {canPersistSessions && (
-          <button
-            type="button"
-            onClick={() => {
-              setIsBuilderOpen((prev) => !prev);
-              setGenerateError(null);
-            }}
-            disabled={questions.length === 0}
-            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#D4C4A8] px-3.5 py-1.5 text-xs font-semibold text-[#0D1B2A] transition-colors hover:bg-[#E2D5BE] disabled:opacity-40"
-          >
-            <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
-            {isBuilderOpen ? "Close Link Builder" : "Generate Client Link"}
-          </button>
+          <div className="flex flex-col items-end gap-1">
+            <button
+              type="button"
+              onClick={() => {
+                setIsBuilderOpen((prev) => !prev);
+                setGenerateError(null);
+              }}
+              disabled={questions.length === 0}
+              title={
+                questions.length === 0
+                  ? "No open clarification questions remain. All items are currently resolved or confirmed."
+                  : "Create a secure shareable link for selected client questions"
+              }
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#D4C4A8] px-3.5 py-1.5 text-xs font-semibold text-[#0D1B2A] transition-colors hover:bg-[#E2D5BE] disabled:opacity-40"
+            >
+              <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
+              {isBuilderOpen ? "Close Link Builder" : "Generate Client Link"}
+            </button>
+            {questions.length === 0 && (
+              <span className="text-[11px] text-[#9DB3A0]">
+                All clarification questions are currently resolved.
+              </span>
+            )}
+          </div>
         )}
       </div>
 

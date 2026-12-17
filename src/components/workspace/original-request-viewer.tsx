@@ -740,6 +740,54 @@ export function OriginalRequestViewer({
           </div>
         )}
 
+        {/* Approved Client Clarification Evidence (Verified Responses) */}
+        {(() => {
+          const clarificationReqs = requirements.filter(
+            (r) =>
+              r.provenanceType === "clarification_answer" &&
+              Boolean(r.evidenceQuote?.trim())
+          );
+          if (clarificationReqs.length === 0) return null;
+          return (
+            <div
+              data-testid="approved-clarification-evidence-panel"
+              className="mt-4 space-y-2 rounded-2xl border border-[#415A77]/42 bg-[#0D1B2A]/85 p-3.5"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-[#F4F1DE]">
+                  Approved Client Clarification Evidence ({clarificationReqs.length})
+                </span>
+                <span className="rounded-full border border-[#415A77]/55 bg-[#1B2D44] px-2.5 py-0.5 font-mono text-[10px] text-[#DCE6F2]">
+                  CLIENT ANSWER VERIFIED
+                </span>
+              </div>
+              <ul className="space-y-1.5">
+                {clarificationReqs.map((req) => (
+                  <li key={req.id}>
+                    <button
+                      type="button"
+                      onClick={() => onSelectRequirement(req.id)}
+                      className={cn(
+                        "w-full rounded-xl border px-3 py-2 text-left text-xs transition-colors",
+                        selectedRequirementId === req.id
+                          ? "border-[#D4C4A8]/70 bg-[#23324D] text-[#F4F1DE]"
+                          : "border-[#415A77]/35 bg-[#1B263B]/70 text-[#C4CAD4] hover:border-[#D4C4A8]/45 hover:text-[#F4F1DE]"
+                      )}
+                    >
+                      <span className="block font-medium text-[#F4F1DE]">
+                        {req.title}
+                      </span>
+                      <span className="mt-0.5 block break-words text-[11px] text-[#9DB3A0]">
+                        &ldquo;{req.evidenceQuote}&rdquo;
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        })()}
+
         {/* Saved Project Follow-Up Composer */}
         {canAppendFollowUp && onAppendFollowUp && (
           <div className="mt-3.5 border-t border-[#415A77]/30 pt-3.5">

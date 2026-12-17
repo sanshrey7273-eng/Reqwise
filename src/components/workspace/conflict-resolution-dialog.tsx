@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
   ArrowRight,
@@ -80,6 +80,20 @@ export function ConflictResolutionDialog({
   const isCustom = actionKind === "manual_clarified";
   const isAcceptRevised = actionKind === "accept_revised";
 
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const customInputRef = useRef<HTMLTextAreaElement>(null);
+  const askInputRef = useRef<HTMLTextAreaElement>(null);
+  const reasonInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const target = isAskClient
+      ? askInputRef.current
+      : isCustom || isAcceptRevised
+        ? customInputRef.current
+        : reasonInputRef.current ?? dialogRef.current;
+    target?.focus();
+  }, [isAskClient, isCustom, isAcceptRevised]);
+
   const preview: ConflictResolutionPreview | null = useMemo(() => {
     if (isAskClient) return null;
     return buildConflictResolutionPreview({
@@ -145,10 +159,12 @@ export function ConflictResolutionDialog({
 
   return (
     <div
+      ref={dialogRef}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-labelledby="conflict-resolution-dialog-title"
-      className="rounded-xl border border-[#415A77]/50 bg-[#1B263B]/96 p-4 shadow-xl sm:p-5"
+      className="rounded-xl border border-[#415A77]/50 bg-[#1B263B]/96 p-4 shadow-xl focus:outline-none sm:p-5"
     >
       <div className="flex items-start justify-between gap-3 border-b border-[#415A77]/36 pb-3">
         <div>
@@ -270,6 +286,7 @@ export function ConflictResolutionDialog({
                 Clarification Question
               </label>
               <textarea
+                ref={askInputRef}
                 id="conflict-ask-question"
                 rows={3}
                 maxLength={320}
@@ -313,14 +330,19 @@ export function ConflictResolutionDialog({
                     : "Final Agreed Requirement (Recorded as Human-Provided Decision)"}
                 </label>
                 <textarea
+                  ref={customInputRef}
                   id="custom-resolution-input"
-                  rows={2}
-                  maxLength={300}
-                  placeholder="e.g., Agreed ₹40,000 fixed budget across 6 pages delivered by 18 December 2026."
+                  rows={3}
+                  maxLength={1000}
+                  placeholder="e.g., Agreed ₹40,000 fixed budget across 4 approved pages delivered by 18 December 2026."
                   value={customText}
                   onChange={(e) => setCustomText(e.target.value)}
                   className="mt-1 w-full rounded-lg border border-[#415A77]/42 bg-[#091420]/90 p-2.5 text-xs text-[#F4F1DE] focus:border-[#D4C4A8] focus:outline-none"
                 />
+                <div className="mt-1 flex items-center justify-between text-[11px] text-[#8FA2B6]">
+                  <span>Full decision text will be preserved without truncation.</span>
+                  <span>{customText.length}/1000</span>
+                </div>
               </div>
             )}
 
@@ -334,6 +356,7 @@ export function ConflictResolutionDialog({
                   : "Decision Rationale / Notes (Optional)"}
               </label>
               <input
+                ref={reasonInputRef}
                 id="conflict-resolution-reason"
                 type="text"
                 maxLength={500}
