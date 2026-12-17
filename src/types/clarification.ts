@@ -2,6 +2,7 @@ import type { ClarificationPriority, RequirementStatus } from "@/types/analysis"
 
 export type RequirementProvenanceType =
   | "original_request"
+  | "client_message"
   | "clarification_answer"
   | "human_edit";
 

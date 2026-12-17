@@ -56,7 +56,7 @@ const SESSION_STATUS_STYLES: Record<
 > = {
   active: {
     label: "Active",
-    badgeClass: "border-[#16D364]/40 bg-[#16D364]/15 text-[#16D364]",
+    badgeClass: "border-[#36E6A0]/40 bg-[#36E6A0]/15 text-[#36E6A0]",
   },
   submitted: {
     label: "Submitted",
@@ -264,18 +264,18 @@ export function ClientClarificationsPanel({
   return (
     <section
       aria-labelledby="client-clarifications-heading"
-      className="space-y-4 rounded-xl border border-[#272B29] bg-[#141616] p-4"
+      className="space-y-4 rounded-xl border border-white/[0.08] bg-[#0B110E]/88 p-4"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3
             id="client-clarifications-heading"
-            className="flex items-center gap-2 text-sm font-semibold text-[#F4F4F5]"
+            className="flex items-center gap-2 text-sm font-semibold text-[#F1F5F2]"
           >
-            <Link2 className="h-4 w-4 text-[#16D364]" aria-hidden="true" />
+            <Link2 className="h-4 w-4 text-[#36E6A0]" aria-hidden="true" />
             Client Clarifications & Shareable Links
           </h3>
-          <p className="mt-1 text-xs text-[#A1A1AA]">
+          <p className="mt-1 text-xs text-[#9AA69F]">
             Generate secure, expiring clarification links for clients without
             requiring them to create an account. Submitted answers appear below
             for review and requirement updates.
@@ -290,7 +290,7 @@ export function ClientClarificationsPanel({
               setGenerateError(null);
             }}
             disabled={questions.length === 0}
-            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#16D364] px-3.5 py-1.5 text-xs font-semibold text-[#080909] transition-colors hover:bg-[#12B956] disabled:opacity-40"
+            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#36E6A0] px-3.5 py-1.5 text-xs font-semibold text-[#080909] transition-colors hover:bg-[#25D18C] disabled:opacity-40"
           >
             <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
             {isBuilderOpen ? "Close Link Builder" : "Generate Client Link"}
@@ -301,9 +301,9 @@ export function ClientClarificationsPanel({
       {!isAuthenticated ? (
         <div
           role="note"
-          className="rounded-lg border border-[#272B29] bg-[#0E1010] p-3 text-xs text-[#A1A1AA]"
+          className="rounded-lg border border-white/[0.08] bg-[#070B09]/92 p-3 text-xs text-[#9AA69F]"
         >
-          <p className="font-medium text-[#F4F4F5]">
+          <p className="font-medium text-[#F1F5F2]">
             Sign in and save this project to generate shareable client links
           </p>
           <p className="mt-1">
@@ -311,14 +311,14 @@ export function ClientClarificationsPanel({
             clarification sessions requires an authenticated saved project.{" "}
             <Link
               href="/login"
-              className="font-medium text-[#16D364] underline-offset-2 hover:underline"
+              className="font-medium text-[#36E6A0] underline-offset-2 hover:underline"
             >
               Sign in
             </Link>{" "}
             or{" "}
             <Link
               href="/signup"
-              className="font-medium text-[#16D364] underline-offset-2 hover:underline"
+              className="font-medium text-[#36E6A0] underline-offset-2 hover:underline"
             >
               create an account
             </Link>
@@ -328,7 +328,7 @@ export function ClientClarificationsPanel({
       ) : !projectId ? (
         <div
           role="note"
-          className="rounded-lg border border-[#F5B942]/35 bg-[#F5B942]/10 p-3 text-xs text-[#F4F4F5]"
+          className="rounded-lg border border-[#F5B942]/35 bg-[#F5B942]/10 p-3 text-xs text-[#F1F5F2]"
         >
           Save this project first using <strong>Save Project</strong> above
           before creating persistent client clarification links.
@@ -348,14 +348,14 @@ export function ClientClarificationsPanel({
           {generatedResult && (
             <div
               aria-live="polite"
-              className="space-y-2.5 rounded-lg border border-[#16D364]/45 bg-[#075C32]/20 p-3.5"
+              className="space-y-2.5 rounded-lg border border-[#36E6A0]/45 bg-[#10221A]/20 p-3.5"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-semibold text-[#16D364]">
+                  <span className="text-xs font-semibold text-[#36E6A0]">
                     Shareable Client Link Ready (Shown Once)
                   </span>
-                  <span className="rounded border border-[#272B29] bg-[#0E1010] px-2 py-0.5 text-[11px] text-[#A1A1AA]">
+                  <span className="rounded border border-white/[0.08] bg-[#070B09]/92 px-2 py-0.5 text-[11px] text-[#9AA69F]">
                     {generatedResult.isLocalOnly
                       ? "Localhost Development URL"
                       : "External Share URL"}
@@ -365,7 +365,7 @@ export function ClientClarificationsPanel({
                   type="button"
                   onClick={() => setGeneratedResult(null)}
                   aria-label="Dismiss generated link banner"
-                  className="rounded p-1 text-[#A1A1AA] hover:text-[#F4F4F5]"
+                  className="rounded p-1 text-[#9AA69F] hover:text-[#F1F5F2]"
                 >
                   <X className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
@@ -378,12 +378,12 @@ export function ClientClarificationsPanel({
                   value={generatedResult.shareUrl}
                   aria-label="Generated client clarification share URL"
                   onFocus={(e) => e.currentTarget.select()}
-                  className="min-w-0 flex-1 rounded-lg border border-[#272B29] bg-[#080909] px-3 py-2 font-mono text-xs text-[#F4F4F5] focus:border-[#16D364] focus:outline-none"
+                  className="min-w-0 flex-1 rounded-lg border border-white/[0.08] bg-[#080909] px-3 py-2 font-mono text-xs text-[#F1F5F2] focus:border-[#36E6A0] focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => onCopyShareUrl(generatedResult.shareUrl)}
-                  className="inline-flex min-h-[36px] shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#16D364] px-3.5 py-1.5 text-xs font-semibold text-[#080909] hover:bg-[#12B956]"
+                  className="inline-flex min-h-[36px] shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#36E6A0] px-3.5 py-1.5 text-xs font-semibold text-[#080909] hover:bg-[#25D18C]"
                 >
                   {isShareUrlCopied ? (
                     <>
@@ -399,7 +399,7 @@ export function ClientClarificationsPanel({
                 </button>
               </div>
 
-              <p className="text-[11px] text-[#A1A1AA]">
+              <p className="text-[11px] text-[#9AA69F]">
                 {generatedResult.notice}
               </p>
             </div>
@@ -408,13 +408,13 @@ export function ClientClarificationsPanel({
           {isBuilderOpen && (
             <form
               onSubmit={handleGenerateLink}
-              className="space-y-4 rounded-lg border border-[#272B29] bg-[#0E1010] p-3.5"
+              className="space-y-4 rounded-lg border border-white/[0.08] bg-[#070B09]/92 p-3.5"
             >
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
                   <label
                     htmlFor="clarify-client-label"
-                    className="block text-xs font-medium text-[#F4F4F5]"
+                    className="block text-xs font-medium text-[#F1F5F2]"
                   >
                     Client Label (Optional)
                   </label>
@@ -425,14 +425,14 @@ export function ClientClarificationsPanel({
                     value={clientLabel}
                     onChange={(e) => setClientLabel(e.target.value)}
                     placeholder="e.g. Founder Review — Round 1"
-                    className="mt-1 w-full rounded-lg border border-[#272B29] bg-[#141616] px-3 py-2 text-xs text-[#F4F4F5] placeholder:text-[#71717A] focus:border-[#16D364] focus:outline-none"
+                    className="mt-1 w-full rounded-lg border border-white/[0.08] bg-[#0B110E]/88 px-3 py-2 text-xs text-[#F1F5F2] placeholder:text-[#7D8C84] focus:border-[#36E6A0] focus:outline-none"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="clarify-expiry-days"
-                    className="block text-xs font-medium text-[#F4F4F5]"
+                    className="block text-xs font-medium text-[#F1F5F2]"
                   >
                     Link Expiration
                   </label>
@@ -444,7 +444,7 @@ export function ClientClarificationsPanel({
                         Number(e.target.value) as ClarificationExpiryDays
                       )
                     }
-                    className="mt-1 min-h-[36px] w-full rounded-lg border border-[#272B29] bg-[#141616] px-3 py-2 text-xs text-[#F4F4F5] focus:border-[#16D364] focus:outline-none"
+                    className="mt-1 min-h-[36px] w-full rounded-lg border border-white/[0.08] bg-[#0B110E]/88 px-3 py-2 text-xs text-[#F1F5F2] focus:border-[#36E6A0] focus:outline-none"
                   >
                     {ALLOWED_CLARIFICATION_EXPIRY_DAYS.map((days) => (
                       <option key={days} value={days}>
@@ -460,7 +460,7 @@ export function ClientClarificationsPanel({
 
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-medium text-[#F4F4F5]">
+                  <span className="text-xs font-medium text-[#F1F5F2]">
                     Select Questions ({selectedQuestions.length}/
                     {questions.length})
                   </span>
@@ -468,14 +468,14 @@ export function ClientClarificationsPanel({
                     <button
                       type="button"
                       onClick={handleSelectAll}
-                      className="rounded border border-[#272B29] bg-[#141616] px-2.5 py-1 text-[11px] font-medium text-[#A1A1AA] hover:text-[#F4F4F5]"
+                      className="rounded border border-white/[0.08] bg-[#0B110E]/88 px-2.5 py-1 text-[11px] font-medium text-[#9AA69F] hover:text-[#F1F5F2]"
                     >
                       Select All
                     </button>
                     <button
                       type="button"
                       onClick={handleDeselectAll}
-                      className="rounded border border-[#272B29] bg-[#141616] px-2.5 py-1 text-[11px] font-medium text-[#A1A1AA] hover:text-[#F4F4F5]"
+                      className="rounded border border-white/[0.08] bg-[#0B110E]/88 px-2.5 py-1 text-[11px] font-medium text-[#9AA69F] hover:text-[#F1F5F2]"
                     >
                       Deselect All
                     </button>
@@ -488,10 +488,10 @@ export function ClientClarificationsPanel({
                     return (
                       <li
                         key={q.id}
-                        className="space-y-2 rounded-lg border border-[#272B29] bg-[#141616] p-3"
+                        className="space-y-2 rounded-lg border border-white/[0.08] bg-[#0B110E]/88 p-3"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-[#F4F4F5]">
+                          <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-[#F1F5F2]">
                             <input
                               type="checkbox"
                               checked={draft.selected}
@@ -504,15 +504,15 @@ export function ClientClarificationsPanel({
                                   },
                                 }))
                               }
-                              className="h-3.5 w-3.5 accent-[#16D364]"
+                              className="h-3.5 w-3.5 accent-[#36E6A0]"
                             />
-                            <span className="rounded border border-[#272B29] bg-[#0E1010] px-1.5 py-0.5 text-[10px] font-semibold text-[#A1A1AA]">
+                            <span className="rounded border border-white/[0.08] bg-[#070B09]/92 px-1.5 py-0.5 text-[10px] font-semibold text-[#9AA69F]">
                               {q.priority}
                             </span>
                             <span>Include in link</span>
                           </label>
 
-                          <label className="inline-flex cursor-pointer items-center gap-1.5 text-[11px] text-[#A1A1AA]">
+                          <label className="inline-flex cursor-pointer items-center gap-1.5 text-[11px] text-[#9AA69F]">
                             <input
                               type="checkbox"
                               checked={draft.isRequired}
@@ -526,7 +526,7 @@ export function ClientClarificationsPanel({
                                   },
                                 }))
                               }
-                              className="h-3.5 w-3.5 accent-[#16D364] disabled:opacity-40"
+                              className="h-3.5 w-3.5 accent-[#36E6A0] disabled:opacity-40"
                             />
                             <span>
                               {draft.isRequired ? "Required" : "Optional"}
@@ -556,7 +556,7 @@ export function ClientClarificationsPanel({
                                 },
                               }))
                             }
-                            className="w-full rounded-md border border-[#272B29] bg-[#0E1010] px-2.5 py-1.5 text-xs text-[#F4F4F5] focus:border-[#16D364] focus:outline-none disabled:opacity-45"
+                            className="w-full rounded-md border border-white/[0.08] bg-[#070B09]/92 px-2.5 py-1.5 text-xs text-[#F1F5F2] focus:border-[#36E6A0] focus:outline-none disabled:opacity-45"
                           />
                         </div>
                       </li>
@@ -582,14 +582,14 @@ export function ClientClarificationsPanel({
                 <button
                   type="button"
                   onClick={() => setIsBuilderOpen(false)}
-                  className="min-h-[34px] rounded-lg border border-[#272B29] bg-[#141616] px-3 py-1.5 text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F5]"
+                  className="min-h-[34px] rounded-lg border border-white/[0.08] bg-[#0B110E]/88 px-3 py-1.5 text-xs font-medium text-[#9AA69F] hover:text-[#F1F5F2]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isGenerating || selectedQuestions.length === 0}
-                  className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg bg-[#16D364] px-4 py-1.5 text-xs font-semibold text-[#080909] hover:bg-[#12B956] disabled:opacity-45"
+                  className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg bg-[#36E6A0] px-4 py-1.5 text-xs font-semibold text-[#080909] hover:bg-[#25D18C] disabled:opacity-45"
                 >
                   {isGenerating ? (
                     <>
@@ -612,14 +612,14 @@ export function ClientClarificationsPanel({
 
           <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-2">
-              <h4 className="text-xs font-semibold text-[#A1A1AA]">
+              <h4 className="text-xs font-semibold text-[#9AA69F]">
                 Session History ({sessions.length})
               </h4>
               <button
                 type="button"
                 onClick={() => void loadSessions()}
                 disabled={isLoadingSessions}
-                className="inline-flex items-center gap-1 rounded border border-[#272B29] bg-[#0E1010] px-2 py-1 text-[11px] text-[#A1A1AA] hover:text-[#F4F4F5] disabled:opacity-50"
+                className="inline-flex items-center gap-1 rounded border border-white/[0.08] bg-[#070B09]/92 px-2 py-1 text-[11px] text-[#9AA69F] hover:text-[#F1F5F2] disabled:opacity-50"
               >
                 <RefreshCw
                   className={`h-3 w-3 ${isLoadingSessions ? "animate-spin" : ""}`}
@@ -630,9 +630,9 @@ export function ClientClarificationsPanel({
             </div>
 
             {isLoadingSessions ? (
-              <div className="flex items-center gap-2 rounded-lg border border-[#272B29] bg-[#0E1010] p-3 text-xs text-[#A1A1AA]">
+              <div className="flex items-center gap-2 rounded-lg border border-white/[0.08] bg-[#070B09]/92 p-3 text-xs text-[#9AA69F]">
                 <Loader2
-                  className="h-3.5 w-3.5 animate-spin text-[#16D364]"
+                  className="h-3.5 w-3.5 animate-spin text-[#36E6A0]"
                   aria-hidden="true"
                 />
                 Loading clarification sessions...
@@ -646,13 +646,13 @@ export function ClientClarificationsPanel({
                 <button
                   type="button"
                   onClick={() => void loadSessions()}
-                  className="rounded border border-[#EF6464]/50 px-2.5 py-1 text-[11px] font-semibold text-[#F4F4F5]"
+                  className="rounded border border-[#EF6464]/50 px-2.5 py-1 text-[11px] font-semibold text-[#F1F5F2]"
                 >
                   Retry
                 </button>
               </div>
             ) : sessions.length === 0 ? (
-              <p className="rounded-lg border border-[#272B29] bg-[#0E1010] p-3 text-xs text-[#71717A]">
+              <p className="rounded-lg border border-white/[0.08] bg-[#070B09]/92 p-3 text-xs text-[#7D8C84]">
                 No client clarification links generated for this project yet.
               </p>
             ) : (
@@ -662,11 +662,11 @@ export function ClientClarificationsPanel({
                   return (
                     <li
                       key={item.id}
-                      className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#272B29] bg-[#0E1010] px-3.5 py-2.5"
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/[0.08] bg-[#070B09]/92 px-3.5 py-2.5"
                     >
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-xs font-medium text-[#F4F4F5]">
+                          <span className="text-xs font-medium text-[#F1F5F2]">
                             {item.clientLabel || "Client Clarification Link"}
                           </span>
                           <span
@@ -674,14 +674,14 @@ export function ClientClarificationsPanel({
                           >
                             {statusStyle.label}
                           </span>
-                          <span className="text-[11px] text-[#71717A]">
+                          <span className="text-[11px] text-[#7D8C84]">
                             {item.questionCount}{" "}
                             {item.questionCount === 1
                               ? "question"
                               : "questions"}
                           </span>
                         </div>
-                        <p className="text-[11px] text-[#A1A1AA]">
+                        <p className="text-[11px] text-[#9AA69F]">
                           Created {formatUtcDateLabel(item.createdAt)} • Expires{" "}
                           {formatUtcDateLabel(item.expiresAt)}
                           {item.submittedAt
@@ -704,7 +704,7 @@ export function ClientClarificationsPanel({
                             }
                             className={`min-h-[30px] rounded-md border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
                               selectedInboxSessionId === item.id
-                                ? "border-[#16D364] bg-[#075C32]/40 text-[#16D364]"
+                                ? "border-[#36E6A0] bg-[#10221A]/40 text-[#36E6A0]"
                                 : "border-sky-400/45 bg-sky-400/15 text-sky-300 hover:bg-sky-400/25"
                             }`}
                           >
@@ -767,7 +767,7 @@ export function ClientClarificationsPanel({
           aria-labelledby="revoke-dialog-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
         >
-          <div className="w-full max-w-md space-y-4 rounded-xl border border-[#272B29] bg-[#141616] p-5 shadow-2xl">
+          <div className="w-full max-w-md space-y-4 rounded-xl border border-white/[0.08] bg-[#0B110E]/88 p-5 shadow-2xl">
             <div className="flex items-start gap-3">
               <ShieldAlert
                 className="mt-0.5 h-5 w-5 shrink-0 text-[#EF6464]"
@@ -776,13 +776,13 @@ export function ClientClarificationsPanel({
               <div>
                 <h4
                   id="revoke-dialog-title"
-                  className="text-sm font-semibold text-[#F4F4F5]"
+                  className="text-sm font-semibold text-[#F1F5F2]"
                 >
                   Revoke Client Clarification Link?
                 </h4>
-                <p className="mt-1 text-xs text-[#A1A1AA]">
+                <p className="mt-1 text-xs text-[#9AA69F]">
                   Clients using{" "}
-                  <strong className="text-[#F4F4F5]">
+                  <strong className="text-[#F1F5F2]">
                     {pendingRevokeSession.clientLabel ||
                       "this clarification link"}
                   </strong>{" "}
@@ -806,7 +806,7 @@ export function ClientClarificationsPanel({
                 type="button"
                 onClick={() => setPendingRevokeSession(null)}
                 disabled={isRevoking}
-                className="min-h-[34px] rounded-lg border border-[#272B29] bg-[#0E1010] px-3 py-1.5 text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F5]"
+                className="min-h-[34px] rounded-lg border border-white/[0.08] bg-[#070B09]/92 px-3 py-1.5 text-xs font-medium text-[#9AA69F] hover:text-[#F1F5F2]"
               >
                 Cancel
               </button>

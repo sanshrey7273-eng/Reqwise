@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input, Textarea } from "@/components/ui/input";
+import { ClientClarificationsPanel } from "@/components/workspace/client-clarifications-panel";
 import {
   CustomDropdown,
   type DropdownOption,
@@ -161,6 +162,18 @@ export function ClientQuestions({
             </>
           )}
         </Button>
+      </div>
+
+      <div id="client-clarifications-section" className="scroll-mt-24">
+        <ClientClarificationsPanel
+          isAuthenticated={isAuthenticated}
+          projectId={projectId}
+          questions={questions}
+          hasUnsavedEdits={hasUnsavedEdits}
+          copiedKey={copiedKey}
+          onCopyShareUrl={(url) => onCopyShareUrl?.(url)}
+          onProposalsApplied={onProposalsApplied}
+        />
       </div>
 
       {/* Inline Pill Question Composer + Custom Synced Priority Dropdown */}

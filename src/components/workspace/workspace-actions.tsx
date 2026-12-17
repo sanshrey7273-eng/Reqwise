@@ -10,6 +10,7 @@ import {
   FilePlus2,
   FileSpreadsheet,
   Info,
+  Link2,
   Save,
   Table2,
 } from "lucide-react";
@@ -23,8 +24,11 @@ import { cn } from "@/lib/utils";
 interface WorkspaceActionsProps {
   mode: "new" | "saved";
   isAuthenticated: boolean;
+  isSavedProject?: boolean;
   hasSession: boolean;
   hasUnsavedEdits: boolean;
+  questionCount?: number;
+  pendingSubmittedSessionsCount?: number;
   isSaving: boolean;
   saveStatusMessage: string | null;
   saveErrorMessage: string | null;
@@ -37,6 +41,8 @@ interface WorkspaceActionsProps {
   onExportExcel: () => void;
   onNewAnalysis: () => void;
   onSaveProject: () => void;
+  onShareWithClient?: () => void;
+  onAddQuestionsShortcut?: () => void;
   onCloseFallback: () => void;
 }
 
@@ -111,8 +117,11 @@ const WORKBOOK_SHEETS_PREVIEW = [
 export function WorkspaceActions({
   mode,
   isAuthenticated,
+  isSavedProject = mode === "saved",
   hasSession,
   hasUnsavedEdits,
+  questionCount = 0,
+  pendingSubmittedSessionsCount = 0,
   isSaving,
   saveStatusMessage,
   saveErrorMessage,
@@ -125,10 +134,15 @@ export function WorkspaceActions({
   onExportExcel,
   onNewAnalysis,
   onSaveProject,
+  onShareWithClient,
+  onAddQuestionsShortcut,
   onCloseFallback,
 }: WorkspaceActionsProps) {
   const [confirmingNew, setConfirmingNew] = useState(false);
   const [showGuestSavePrompt, setShowGuestSavePrompt] = useState(false);
+  const [showGuestSharePrompt, setShowGuestSharePrompt] = useState(false);
+  const [showSaveToSharePrompt, setShowSaveToSharePrompt] = useState(false);
+  const [showNoQuestionsPrompt, setShowNoQuestionsPrompt] = useState(false);
   const [showWorkbookPreview, setShowWorkbookPreview] = useState(false);
   const [activeSheetId, setActiveSheetId] =
     useState<(typeof WORKBOOK_SHEETS_PREVIEW)[number]["id"]>("clarifications");
@@ -157,6 +171,22 @@ export function WorkspaceActions({
       return;
     }
     onSaveProject();
+  }
+
+  function handleShareClick() {
+    if (!isAuthenticated) {
+      setShowGuestSharePrompt(true);
+      return;
+    }
+    if (!isSavedProject) {
+      setShowSaveToSharePrompt(true);
+      return;
+    }
+    if (questionCount === 0 && pendingSubmittedSessionsCount === 0) {
+      setShowNoQuestionsPrompt(true);
+      return;
+    }
+    onShareWithClient?.();
   }
 
   return (
@@ -205,6 +235,31 @@ export function WorkspaceActions({
                 <Save className="h-3.5 w-3.5 text-[#36E6A0]" aria-hidden="true" />
                 {mode === "saved" ? "Save Changes" : "Save Project"}
               </Button>
+
+              {onShareWithClient && (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="compact"
+                  onClick={handleShareClick}
+                  data-testid="share-with-client-button"
+                  className="rounded-full border border-[#36E6A0]/30 bg-[#10221A]/85 text-[#C9FFE6] hover:border-[#36E6A0]/60 hover:bg-[#142D22]"
+                >
+                  <Link2
+                    className="h-3.5 w-3.5 text-[#36E6A0]"
+                    aria-hidden="true"
+                  />
+                  <span>
+                    {!isAuthenticated
+                      ? "Sign In to Share"
+                      : !isSavedProject
+                        ? "Save to Share"
+                        : pendingSubmittedSessionsCount > 0
+                          ? `Share / Inbox (${pendingSubmittedSessionsCount})`
+                          : "Share with Client"}
+                  </span>
+                </Button>
+              )}
 
               <Button
                 type="button"
@@ -476,6 +531,114 @@ export function WorkspaceActions({
               Create Account
             </Link>
           </div>
+        </div>
+      </Dialog>
+
+      <Dialog
+        open={showGuestSharePrompt}
+        onClose={() => setShowGuestSharePrompt(false)}
+        ariaLabel="Sign in required to share with client"
+        title="Sign in required to share clarification links"
+        description="Client Q&A links persist securely to your project in Supabase with expiration and revocation controls. Copy your output first if you want to keep this guest session."
+      >
+        <div className="flex flex-col gap-2">
+          <Button
+            type="button"
+            variant="secondary"
+            size="md"
+            onClick={onCopyAll}
+            className="w-full rounded-full"
+          >
+            <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+            Copy Output Before Leaving
+          </Button>
+          <div className="grid grid-cols-2 gap-2 pt-1">
+            <Link
+              href="/login?next=/workspace/new"
+              className={buttonVariants({
+                variant: "primary",
+                size: "md",
+                className: "rounded-full",
+              })}
+            >
+              Sign In
+            </Link>
+            <Link
+              href="/signup"
+              className={buttonVariants({
+                variant: "outline",
+                size: "md",
+                className: "rounded-full",
+              })}
+            >
+              Create Account
+            </Link>
+          </div>
+        </div>
+      </Dialog>
+
+      <Dialog
+        open={showSaveToSharePrompt}
+        onClose={() => setShowSaveToSharePrompt(false)}
+        ariaLabel="Save project to generate client clarification link"
+        title="Save project to share with your client"
+        description="Clarification links snapshot your questions inside a saved project workspace so client replies can be tracked and approved safely."
+      >
+        <div className="flex flex-wrap justify-end gap-2">
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={() => setShowSaveToSharePrompt(false)}
+            className="rounded-full"
+          >
+            Cancel
+          </Button>
+          <Button
+            type="button"
+            variant="primary"
+            size="sm"
+            onClick={() => {
+              setShowSaveToSharePrompt(false);
+              onSaveProject();
+            }}
+            className="rounded-full"
+          >
+            <Save className="h-3.5 w-3.5" aria-hidden="true" />
+            Save Project to Share
+          </Button>
+        </div>
+      </Dialog>
+
+      <Dialog
+        open={showNoQuestionsPrompt}
+        onClose={() => setShowNoQuestionsPrompt(false)}
+        ariaLabel="Add clarification questions before sharing"
+        title="No open clarification questions yet"
+        description="Client Q&A links share the questions queued in the Client Questions tab. Add at least one question before generating a link (or review existing session history)."
+      >
+        <div className="flex flex-wrap justify-end gap-2">
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={() => setShowNoQuestionsPrompt(false)}
+            className="rounded-full"
+          >
+            Cancel
+          </Button>
+          <Button
+            type="button"
+            variant="primary"
+            size="sm"
+            onClick={() => {
+              setShowNoQuestionsPrompt(false);
+              (onAddQuestionsShortcut ?? onShareWithClient)?.();
+            }}
+            className="rounded-full"
+          >
+            Go to Client Questions
+          </Button>
         </div>
       </Dialog>
 

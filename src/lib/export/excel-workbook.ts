@@ -1,6 +1,7 @@
 import "server-only";
 
 import ExcelJS from "exceljs";
+import { calculateProjectReadiness } from "@/lib/readiness/readiness-calculator";
 import type { ExcelExportPayload } from "@/lib/validation/export-schema";
 import type { ClarificationPriority } from "@/types/analysis";
 import type { BriefFieldKey } from "@/types/workspace";
@@ -406,10 +407,67 @@ export async function buildClarificationWorkbook(
   styleTableHeaderRow(wsOverview, 2, 2);
 
   const editedSet = new Set(payload.editedBriefFields);
+  const contradictions = payload.contradictions ?? [];
+  const openContradictions = contradictions.filter(
+    (c) => c.resolutionStatus === "open"
+  );
+  const openConflictReqIds = new Set<string>();
+  for (const conflict of openContradictions) {
+    if (conflict.affectedSourceRequirementId) {
+      openConflictReqIds.add(conflict.affectedSourceRequirementId);
+    }
+    for (const ev of conflict.evidence) {
+      if (ev.relevantSourceRequirementId) {
+        openConflictReqIds.add(ev.relevantSourceRequirementId);
+      }
+    }
+  }
+
+  const readiness = calculateProjectReadiness({
+    projectTitle: payload.projectTitle,
+    originalRequest: payload.originalRequest,
+    requirements: payload.requirements,
+    contradictions: contradictions,
+    brief: payload.brief,
+    questions: payload.questions,
+    conflictDetectionStatus: payload.conflictDetectionStatus,
+    analysisWarnings: payload.analysisWarnings,
+    pendingSubmittedSessionsCount: payload.pendingSubmittedSessionsCount,
+    isThreadStale: payload.isThreadStale,
+  });
+
   const overviewEntries: Array<[string, string]> = [
     ["Project Name", safeTitle],
     ["Original Client Request", payload.originalRequest],
+    [
+      "Project Readiness Score",
+      `${readiness.score} / 100 (${readiness.status}) — ${readiness.counts.confirmed} Confirmed, ${readiness.counts.unclear} Unclear, ${readiness.counts.missing} Missing, ${readiness.counts.disputed} Disputed | Open Conflicts: ${readiness.openConflictCount} | Critical Blockers: ${readiness.criticalBlockerCount}`,
+    ],
   ];
+
+  if (readiness.blockers.length > 0) {
+    overviewEntries.push([
+      "Top Readiness Blockers",
+      readiness.blockers
+        .slice(0, 5)
+        .map((b) => `• [${b.severity.toUpperCase()}] ${b.title}: ${b.whyItBlocks}`)
+        .join("\n"),
+    ]);
+  }
+  overviewEntries.push(["Readiness Note", readiness.disclaimer]);
+
+  if (contradictions.length > 0) {
+    const summaryLines =
+      openContradictions.length > 0
+        ? [
+            `${openContradictions.length} Open Conflict(s) require human resolution before scope sign-off:`,
+            ...openContradictions.map((c) => `• ${c.title}: ${c.explanation}`),
+          ]
+        : [
+            `All ${contradictions.length} detected conflict(s) have been reviewed and resolved/dismissed.`,
+          ];
+    overviewEntries.push(["Conflict Review Status", summaryLines.join("\n")]);
+  }
 
   for (const section of BRIEF_SECTIONS) {
     const rawVal = payload.brief[section.key];
@@ -511,12 +569,33 @@ export async function buildClarificationWorkbook(
       confirmedLastRow = rowNum;
       const row = wsConfirmed.getRow(rowNum);
       const isExclusion = req.category === "exclusions";
+      const isDisputed = openConflictReqIds.has(req.id);
       const displayTitle = isExclusion
         ? `[Excluded from Scope] ${req.title}`
-        : req.title;
+        : isDisputed
+          ? `[Disputed — Open Conflict] ${req.title}`
+          : req.title;
       const sTitle = sanitizeSpreadsheetText(displayTitle);
-      const sDesc = sanitizeSpreadsheetText(req.description);
-      const sEvidence = sanitizeSpreadsheetText(req.evidenceQuote ?? "");
+      const descText = isDisputed
+        ? `${req.description}\n[Review required: unresolved client contradiction affects this requirement]`
+        : req.description;
+      const sDesc = sanitizeSpreadsheetText(descText);
+      const rawEvidenceDisplay =
+        req.evidenceReferences && req.evidenceReferences.length > 0
+          ? req.evidenceReferences
+              .map((ref) => {
+                const srcLabel =
+                  ref.messageLabel ??
+                  (ref.messageSequence ? `Message ${ref.messageSequence}` : "");
+                return srcLabel
+                  ? `[${srcLabel}] "${ref.evidenceQuote}"`
+                  : ref.evidenceQuote;
+              })
+              .join("\n")
+          : req.provenanceType === "clarification_answer" && req.evidenceQuote
+            ? `[Clarification Answer] "${req.evidenceQuote}"`
+            : (req.evidenceQuote ?? "");
+      const sEvidence = sanitizeSpreadsheetText(rawEvidenceDisplay);
       const sReqId = sanitizeSpreadsheetText(req.id);
       const sCategory = sanitizeSpreadsheetText(req.category);
 
@@ -826,12 +905,20 @@ export async function buildClarificationWorkbook(
       const rowNum = idx + 3;
       delivLastRow = rowNum;
       const row = wsDeliverables.getRow(rowNum);
+      const isConflictDisputedDeliv =
+        item.source !== "manual" && openConflictReqIds.has(item.requirementId);
       const displayTask =
         item.source === "manual"
           ? `[Manual Task] ${item.title}`
-          : item.title;
+          : isConflictDisputedDeliv
+            ? `[Pending Conflict Review] ${item.title}`
+            : item.title;
       const sTask = sanitizeSpreadsheetText(displayTask);
-      const statusText = item.isCompleted ? "Completed" : "Pending";
+      const statusText = isConflictDisputedDeliv
+        ? "Pending Review"
+        : item.isCompleted
+          ? "Completed"
+          : "Pending";
       const sourceLabel =
         item.source === "manual"
           ? "Manual item"

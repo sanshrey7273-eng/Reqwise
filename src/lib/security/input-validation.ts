@@ -1,9 +1,12 @@
 import {
   createAnalyzeRequestSchema,
   getMaxRequestChars,
+  MAX_MESSAGES_PER_THREAD,
+  MAX_TOTAL_THREAD_CHARS,
 } from "@/lib/validation/analysis-schema";
+import type { ClientMessageItem } from "@/types/analysis";
 
-export const MAX_RAW_BODY_BYTES = 32 * 1024; // 32 KB hard envelope limit
+export const MAX_RAW_BODY_BYTES = 64 * 1024; // 64 KB envelope limit supporting up to 10 messages / 24k chars
 
 const PROMPT_INJECTION_PATTERNS: RegExp[] = [
   /ignore\s+(all\s+)?(previous|prior|above|system)\s+(instructions|prompts|rules)/i,
@@ -20,6 +23,7 @@ export interface InputValidationResult {
   ok: true;
   projectTitle?: string;
   request: string;
+  messages?: ClientMessageItem[];
   injectionSuspected: boolean;
   warnings: string[];
 }
@@ -58,6 +62,46 @@ export function validateAnalyzeInput(
     };
   }
 
+  if (Array.isArray(candidate.messages)) {
+    if (candidate.messages.length > MAX_MESSAGES_PER_THREAD) {
+      return {
+        ok: false,
+        status: 413,
+        code: "PAYLOAD_TOO_LARGE",
+        message: `Conversation thread exceeds the maximum of ${MAX_MESSAGES_PER_THREAD} messages.`,
+      };
+    }
+
+    let rawTotalChars = 0;
+    for (const msg of candidate.messages) {
+      if (
+        typeof msg === "object" &&
+        msg !== null &&
+        typeof (msg as { body?: unknown }).body === "string"
+      ) {
+        const msgBody = (msg as { body: string }).body;
+        if (msgBody.length > maxChars) {
+          return {
+            ok: false,
+            status: 413,
+            code: "PAYLOAD_TOO_LARGE",
+            message: `Individual message exceeds the ${maxChars} character limit.`,
+          };
+        }
+        rawTotalChars += msgBody.length;
+      }
+    }
+
+    if (rawTotalChars > MAX_TOTAL_THREAD_CHARS) {
+      return {
+        ok: false,
+        status: 413,
+        code: "PAYLOAD_TOO_LARGE",
+        message: `Combined thread exceeds the ${MAX_TOTAL_THREAD_CHARS} character limit.`,
+      };
+    }
+  }
+
   const schema = createAnalyzeRequestSchema(maxChars);
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
@@ -70,12 +114,15 @@ export function validateAnalyzeInput(
     };
   }
 
-  // Preserve exact request text (do not trim or normalise) so source offsets stay faithful.
+  // Preserve exact request text & message bodies (do not trim or normalise) so source offsets stay faithful.
   const requestText = parsed.data.request;
   const projectTitle = parsed.data.projectTitle?.trim() || undefined;
+  const messages = parsed.data.messages;
 
   const warnings: string[] = [];
-  const injectionSuspected = detectPromptInjectionAttempt(requestText);
+  const injectionSuspected =
+    detectPromptInjectionAttempt(requestText) ||
+    Boolean(messages?.some((m) => detectPromptInjectionAttempt(m.body)));
   if (injectionSuspected) {
     warnings.push(
       "Instruction-like phrasing detected in client request and treated strictly as untrusted data."
@@ -86,6 +133,7 @@ export function validateAnalyzeInput(
     ok: true,
     projectTitle,
     request: requestText,
+    messages,
     injectionSuspected,
     warnings,
   };
@@ -171,6 +219,7 @@ export function toSafeApiError(err: unknown): SafeErrorResponse {
     if (
       msg.startsWith("ai returned invalid json") ||
       msg.startsWith("ai response failed structured schema") ||
+      msg.startsWith("ai proposal output violated schema") ||
       msg.startsWith("ai returned empty")
     ) {
       return {

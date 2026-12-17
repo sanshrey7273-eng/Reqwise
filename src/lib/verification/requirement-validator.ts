@@ -1,4 +1,6 @@
 import type {
+  ClientMessageItem,
+  EvidenceReference,
   ProjectTypeContext,
   RawModelRequirement,
   Requirement,
@@ -167,6 +169,101 @@ function expandCompoundFeatureIfSafe(
   return [raw];
 }
 
+const GENERIC_NON_SUBSTANTIVE_QUOTES = new Set([
+  "ok",
+  "okay",
+  "yes",
+  "no",
+  "thanks",
+  "thank you",
+  "hi",
+  "hello",
+  "please",
+  "sure",
+  "sounds good",
+]);
+
+function hasMinimumSemanticSubstance(
+  req: RawModelRequirement,
+  quote: string
+): boolean {
+  const normalizedQuote = quote
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!normalizedQuote) return false;
+  if (GENERIC_NON_SUBSTANTIVE_QUOTES.has(normalizedQuote)) {
+    return false;
+  }
+
+  // Allow short concrete/vague qualifiers if the model mapped a real noun/keyword or timeline/design adjective
+  const quoteWords = normalizedQuote.split(" ").filter((w) => w.length >= 2);
+  if (quoteWords.length === 0) return false;
+
+  // Guard against completely disjoint topic citations when quote is multi-word sentence fragment
+  const claimTokens = new Set(
+    `${req.title} ${req.description}`
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, " ")
+      .split(/\s+/)
+      .filter((w) => w.length >= 4)
+  );
+  if (quoteWords.length >= 4 && claimTokens.size >= 3) {
+    const hasExactWordOverlap = quoteWords.some((w) => claimTokens.has(w));
+    // Also allow common synonyms/numbers/dates/currencies cleanly
+    const hasNumericOrDomainToken = /\d|asap|fast|quick|sleek|modern|clean|simple|email|mail|chat|app|web|store|pay|shop|cart|book|auth|login|api/i.test(
+      normalizedQuote
+    );
+    if (!hasExactWordOverlap && !hasNumericOrDomainToken) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function resolveCandidateSourceMessage(
+  raw: RawModelRequirement,
+  messages: ClientMessageItem[],
+  messageMap: Map<string, ClientMessageItem>
+): ClientMessageItem {
+  if (raw.evidenceRefs && raw.evidenceRefs.length > 0) {
+    const firstValid = raw.evidenceRefs.find((r) => messageMap.has(r.messageId));
+    if (firstValid) return messageMap.get(firstValid.messageId)!;
+  }
+  if (raw.evidenceQuote) {
+    for (const msg of messages) {
+      if (matchEvidenceQuote(msg.body, raw.evidenceQuote).matched) {
+        return msg;
+      }
+    }
+  }
+  return messages[0]!;
+}
+
+function expandCompoundFeatureForThread(
+  raw: RawModelRequirement,
+  messages: ClientMessageItem[],
+  messageMap: Map<string, ClientMessageItem>
+): RawModelRequirement[] {
+  const sourceMsg = resolveCandidateSourceMessage(raw, messages, messageMap);
+  const expanded = expandCompoundFeatureIfSafe(raw, sourceMsg.body);
+  if (!raw.evidenceRefs || raw.evidenceRefs.length === 0) {
+    return expanded;
+  }
+  return expanded.map((part) => ({
+    ...part,
+    evidenceRefs:
+      part.evidenceQuote && part.id !== raw.id
+        ? [{ messageId: sourceMsg.id, evidenceQuote: part.evidenceQuote }]
+        : part.evidenceRefs,
+  }));
+}
+
+export interface RequirementValidationOptions {
+  messages?: ClientMessageItem[];
+}
+
 export interface RequirementValidationResult {
   requirements: Requirement[];
   warnings: string[];
@@ -174,27 +271,56 @@ export interface RequirementValidationResult {
 }
 
 /**
- * Validates raw model requirements against originalRequest using deterministic rules:
- * - Verifies exact/Unicode-safe quotes & offsets
- * - Rejects fabricated quotes on confirmed/unclear claims
+ * Validates raw model requirements against originalRequest (or an ordered multi-message thread)
+ * using deterministic rules:
+ * - Verifies exact/Unicode-safe quotes & offsets relative to each declared source message
+ * - Rejects unknown messageIds, cross-message mismatches, and fabricated quotes
+ * - Supports multiple EvidenceReferences per requirement across messages
  * - Downgrades vague qualifiers or ungrounded tech assumptions to unclear/flagged
  * - Preserves explicit exclusions and ensures excluded items are never confirmed scope
- * - Deduplicates requirements and merges context-aware missing decisions
+ * - Deduplicates requirements (merging multi-message evidence) and adds missing decisions
  */
 export function validateAndVerifyRequirements(
   originalRequest: string,
   projectTypeContext: ProjectTypeContext,
-  rawRequirements: RawModelRequirement[]
+  rawRequirements: RawModelRequirement[],
+  options: RequirementValidationOptions = {}
 ): RequirementValidationResult {
   const verified: Requirement[] = [];
   const warnings: string[] = [];
   const rejectedIds = new Set<string>();
-  const usedSpans: TextSpan[] = [];
   const seenKeys = new Set<string>();
 
-  const exclusions = detectExplicitExclusions(originalRequest);
+  const threadMessages: ClientMessageItem[] =
+    options.messages && options.messages.length > 0
+      ? options.messages
+      : [
+          {
+            id: "msg-1",
+            sequenceNumber: 1,
+            label: "Original Request",
+            sourceType: "original_request",
+            body: originalRequest,
+          },
+        ];
+  const isMultiMessageMode = Boolean(
+    options.messages && options.messages.length > 0
+  );
+  const messageMap = new Map(threadMessages.map((m) => [m.id, m]));
+  const usedSpansByMessage = new Map<string, TextSpan[]>();
+  for (const msg of threadMessages) {
+    usedSpansByMessage.set(msg.id, []);
+  }
+  const combinedSourceText = threadMessages.map((m) => m.body).join("\n");
+
+  const exclusions = threadMessages.flatMap((msg) =>
+    detectExplicitExclusions(msg.body).map((ex) => ({
+      ...ex,
+      message: msg,
+    }))
+  );
   const expandedInputs: RawModelRequirement[] = rawRequirements.flatMap((raw) =>
-    expandCompoundFeatureIfSafe(raw, originalRequest)
+    expandCompoundFeatureForThread(raw, threadMessages, messageMap)
   );
 
   for (const raw of expandedInputs) {
@@ -227,22 +353,122 @@ export function validateAndVerifyRequirements(
       continue;
     }
 
-    // Confirmed and unclear requirements MUST have verified source evidence.
-    const match = matchEvidenceQuote(
-      originalRequest,
-      raw.evidenceQuote,
-      usedSpans
-    );
+    // Confirmed and unclear requirements MUST have verified per-message source evidence.
+    const verifiedRefs: EvidenceReference[] = [];
+    const candidatePairs: Array<{
+      messageId: string | null;
+      quote: string;
+    }> = [];
 
-    if (!match.matched || match.evidenceStart === null || match.evidenceEnd === null) {
+    if (raw.evidenceRefs && raw.evidenceRefs.length > 0) {
+      for (const ref of raw.evidenceRefs) {
+        if (!messageMap.has(ref.messageId)) {
+          warnings.push(
+            `Rejected evidence reference for "${raw.title}" targeting unknown message "${ref.messageId}".`
+          );
+          continue;
+        }
+        candidatePairs.push({
+          messageId: ref.messageId,
+          quote: ref.evidenceQuote,
+        });
+      }
+      // Also include raw.evidenceQuote if it adds something extra and wasn't purely cross-message forged
+      if (
+        candidatePairs.length === 0 &&
+        raw.evidenceQuote &&
+        !raw.evidenceRefs.every((r) => !messageMap.has(r.messageId))
+      ) {
+        candidatePairs.push({ messageId: null, quote: raw.evidenceQuote });
+      }
+    } else if (raw.evidenceQuote) {
+      candidatePairs.push({ messageId: null, quote: raw.evidenceQuote });
+    }
+
+    for (const candidate of candidatePairs) {
+      if (candidate.messageId !== null) {
+        const targetMsg = messageMap.get(candidate.messageId);
+        if (!targetMsg) continue;
+        const msgUsedSpans = usedSpansByMessage.get(targetMsg.id) ?? [];
+        const m = matchEvidenceQuote(
+          targetMsg.body,
+          candidate.quote,
+          msgUsedSpans
+        );
+        if (
+          m.matched &&
+          m.evidenceQuote !== null &&
+          m.evidenceStart !== null &&
+          m.evidenceEnd !== null
+        ) {
+          msgUsedSpans.push({ start: m.evidenceStart, end: m.evidenceEnd });
+          const alreadyHasSpan = verifiedRefs.some(
+            (existing) =>
+              existing.messageId === targetMsg.id &&
+              existing.evidenceStart === m.evidenceStart &&
+              existing.evidenceEnd === m.evidenceEnd
+          );
+          if (!alreadyHasSpan) {
+            verifiedRefs.push({
+              messageId: targetMsg.id,
+              messageSequence: targetMsg.sequenceNumber,
+              messageLabel: targetMsg.label,
+              evidenceQuote: m.evidenceQuote,
+              evidenceStart: m.evidenceStart,
+              evidenceEnd: m.evidenceEnd,
+            });
+          }
+        } else {
+          warnings.push(
+            `Rejected evidence quote "${candidate.quote}" because it did not match Message ${targetMsg.sequenceNumber} ("${targetMsg.label}").`
+          );
+        }
+      } else {
+        // Backward-compatible single-quote lookup: scan messages sequentially until verified match
+        for (const msg of threadMessages) {
+          const msgUsedSpans = usedSpansByMessage.get(msg.id) ?? [];
+          const m = matchEvidenceQuote(
+            msg.body,
+            candidate.quote,
+            msgUsedSpans
+          );
+          if (
+            m.matched &&
+            m.evidenceQuote !== null &&
+            m.evidenceStart !== null &&
+            m.evidenceEnd !== null
+          ) {
+            msgUsedSpans.push({ start: m.evidenceStart, end: m.evidenceEnd });
+            verifiedRefs.push({
+              messageId: msg.id,
+              messageSequence: msg.sequenceNumber,
+              messageLabel: msg.label,
+              evidenceQuote: m.evidenceQuote,
+              evidenceStart: m.evidenceStart,
+              evidenceEnd: m.evidenceEnd,
+            });
+            break;
+          }
+        }
+      }
+    }
+
+    const primaryRef = verifiedRefs[0];
+    if (!primaryRef) {
       rejectedIds.add(raw.id);
       warnings.push(
-        `Rejected unverified requirement "${raw.title}" because its cited evidence was not found in the original request.`
+        `Rejected unverified requirement "${raw.title}" because its cited evidence was not found in the supplied client message(s).`
       );
       continue;
     }
 
-    usedSpans.push({ start: match.evidenceStart, end: match.evidenceEnd });
+    if (!hasMinimumSemanticSubstance(raw, primaryRef.evidenceQuote)) {
+      rejectedIds.add(raw.id);
+      warnings.push(
+        `Rejected weakly supported requirement "${raw.title}" because the cited phrase "${primaryRef.evidenceQuote}" is insufficient to substantiate the claim.`
+      );
+      continue;
+    }
 
     let status = raw.status;
     let category = raw.category;
@@ -250,9 +476,9 @@ export function validateAndVerifyRequirements(
     let explanation = raw.explanation.trim();
     let title = raw.title.trim();
 
-    // Check explicit exclusion alignment
+    // Check explicit exclusion alignment across the conversation
     const matchedExclusion =
-      isSubjectExcluded(match.evidenceQuote ?? "", exclusions) ??
+      isSubjectExcluded(primaryRef.evidenceQuote, exclusions) ??
       (raw.isExplicitExclusion || category === "exclusions"
         ? undefined
         : isSubjectExcluded(`${title} ${raw.description}`, exclusions));
@@ -263,7 +489,7 @@ export function validateAndVerifyRequirements(
     } else if (
       matchedExclusion &&
       /\b(no|without|exclude|don't|do not|skip)\b/i.test(
-        match.evidenceQuote ?? ""
+        primaryRef.evidenceQuote
       )
     ) {
       category = "exclusions";
@@ -271,9 +497,8 @@ export function validateAndVerifyRequirements(
       if (!/exclud/i.test(title)) {
         title = `${matchedExclusion.excludedSubject} (explicitly excluded)`;
       }
-      explanation = `Explicit exclusion detected in source phrase "${match.evidenceQuote}".`;
+      explanation = `Explicit exclusion detected in source phrase "${primaryRef.evidenceQuote}".`;
     } else if (matchedExclusion) {
-      // Model extracted a feature that was explicitly excluded elsewhere in the request
       rejectedIds.add(raw.id);
       warnings.push(
         `Blocked requirement "${raw.title}" because "${matchedExclusion.phrase}" explicitly excludes it.`
@@ -281,15 +506,15 @@ export function validateAndVerifyRequirements(
       continue;
     }
 
-    // Check ungrounded specifics on confirmed items
+    // Check ungrounded specifics against all messages in thread
     if (status === "confirmed") {
-      const ungroundedToken = hasUngroundedTechClaim(raw, originalRequest);
+      const ungroundedToken = hasUngroundedTechClaim(raw, combinedSourceText);
       if (ungroundedToken) {
         status = "unclear";
         verificationStatus = "flagged";
-        explanation = `Flagged for review: requirement mentions "${ungroundedToken}", which does not appear in the original request.`;
+        explanation = `Flagged for review: requirement mentions "${ungroundedToken}", which does not appear in any client message.`;
         warnings.push(
-          `Downgraded "${raw.title}" from confirmed to unclear because "${ungroundedToken}" was not present in the original request.`
+          `Downgraded "${raw.title}" from confirmed to unclear because "${ungroundedToken}" was not present in the client messages.`
         );
       }
     }
@@ -297,12 +522,10 @@ export function validateAndVerifyRequirements(
     // Check vague/subjective qualifiers
     if (status === "confirmed" && category !== "exclusions") {
       const vagueMatches = detectVagueQualifiers(
-        `${match.evidenceQuote} ${title}`,
+        `${primaryRef.evidenceQuote} ${title}`,
         category
       );
-      // Only downgrade when the matched requirement itself is a design/timeline/generic scope item
-      // driven by a vague qualifier, rather than a concrete feature whose sentence also has a vague adjective.
-      const quoteVague = detectVagueQualifiers(match.evidenceQuote ?? "", category);
+      const quoteVague = detectVagueQualifiers(primaryRef.evidenceQuote, category);
       const titleOrDescVague = detectVagueQualifiers(
         `${title} ${raw.description}`,
         category
@@ -316,7 +539,6 @@ export function validateAndVerifyRequirements(
           category === "timeline" ||
           titleOrDescVague.length > 0)
       ) {
-        // Check if the requirement's primary focus IS concrete (e.g. "Login functionality" even if quote says "modern website with login")
         const isConcreteFeature =
           category === "features" && titleOrDescVague.length === 0;
         if (!isConcreteFeature) {
@@ -331,32 +553,62 @@ export function validateAndVerifyRequirements(
       }
     }
 
+    const msg1Id = threadMessages[0]!.id;
+    const isFollowUpPrimary = primaryRef.messageId !== msg1Id;
+
     const item: Requirement = {
       id: raw.id,
       category,
       title,
       description: raw.description.trim(),
       status,
-      evidenceQuote: match.evidenceQuote,
-      evidenceStart: match.evidenceStart,
-      evidenceEnd: match.evidenceEnd,
+      evidenceQuote: primaryRef.evidenceQuote,
+      evidenceStart: primaryRef.evidenceStart,
+      evidenceEnd: primaryRef.evidenceEnd,
       verificationStatus,
       explanation,
+      ...(isMultiMessageMode
+        ? {
+            provenanceType: isFollowUpPrimary
+              ? ("client_message" as const)
+              : ("original_request" as const),
+            sourceMessageId: primaryRef.messageId,
+            evidenceReferences: verifiedRefs,
+          }
+        : {}),
     };
 
     const key = normalizeDedupKey(item);
-    const duplicate = verified.some(
+    const existingDuplicate = verified.find(
       (existing) =>
-        existing.category === item.category &&
-        areTitlesNearDuplicate(existing.title, item.title)
+        normalizeDedupKey(existing) === key ||
+        (existing.category === item.category &&
+          areTitlesNearDuplicate(existing.title, item.title))
     );
-    if (!seenKeys.has(key) && !duplicate) {
+    if (!existingDuplicate && !seenKeys.has(key)) {
       seenKeys.add(key);
       verified.push(item);
+    } else if (
+      existingDuplicate &&
+      isMultiMessageMode &&
+      item.evidenceReferences &&
+      item.evidenceReferences.length > 0
+    ) {
+      const merged = [...(existingDuplicate.evidenceReferences ?? [])];
+      for (const nextRef of item.evidenceReferences) {
+        const hasRef = merged.some(
+          (r) =>
+            r.messageId === nextRef.messageId &&
+            r.evidenceStart === nextRef.evidenceStart &&
+            r.evidenceEnd === nextRef.evidenceEnd
+        );
+        if (!hasRef) merged.push(nextRef);
+      }
+      existingDuplicate.evidenceReferences = merged;
     }
   }
 
-  // Ensure any explicit exclusions directly present in originalRequest are captured
+  // Ensure any explicit exclusions directly present in any message are captured
   for (const ex of exclusions) {
     const alreadyPresent = verified.some(
       (r) =>
@@ -364,8 +616,9 @@ export function validateAndVerifyRequirements(
         areTitlesNearDuplicate(r.title, ex.excludedSubject)
     );
     if (!alreadyPresent) {
-      const exactSlice = originalRequest.slice(ex.start, ex.end);
+      const exactSlice = ex.message.body.slice(ex.start, ex.end);
       const id = `exclusion-${verified.length + 1}`;
+      const isFollowUpEx = ex.message.id !== threadMessages[0]!.id;
       verified.push({
         id,
         category: "exclusions",
@@ -377,13 +630,32 @@ export function validateAndVerifyRequirements(
         evidenceEnd: ex.end,
         verificationStatus: "verified",
         explanation: `Explicit exclusion found in source text ("${exactSlice}").`,
+        ...(isMultiMessageMode
+          ? {
+              provenanceType: isFollowUpEx
+                ? ("client_message" as const)
+                : ("original_request" as const),
+              sourceMessageId: ex.message.id,
+              evidenceReferences: [
+                {
+                  messageId: ex.message.id,
+                  messageSequence: ex.message.sequenceNumber,
+                  messageLabel: ex.message.label,
+                  evidenceQuote: exactSlice,
+                  evidenceStart: ex.start,
+                  evidenceEnd: ex.end,
+                },
+              ],
+            }
+          : {}),
       });
     }
   }
 
-  // Ensure vague timeline/design terms mentioned in the request aren't silently skipped
-  // when neither confirmed nor unclear timeline/design exists yet.
-  const requestVagueTerms = detectVagueQualifiers(originalRequest);
+  // Ensure vague timeline/design terms mentioned across messages aren't silently skipped
+  const requestVagueTerms = threadMessages.flatMap((msg) =>
+    detectVagueQualifiers(msg.body).map((vague) => ({ ...vague, message: msg }))
+  );
   for (const vague of requestVagueTerms) {
     if (vague.category !== "timeline" && vague.category !== "design") continue;
     const alreadyCovered = verified.some((r) => {
@@ -395,17 +667,20 @@ export function validateAndVerifyRequirements(
       return inTitle || inQuote;
     });
     if (!alreadyCovered) {
+      const msgSpans = usedSpansByMessage.get(vague.message.id) ?? [];
       const match = matchEvidenceQuote(
-        originalRequest,
+        vague.message.body,
         vague.matchedText,
-        usedSpans
+        msgSpans
       );
       if (
         match.matched &&
+        match.evidenceQuote !== null &&
         match.evidenceStart !== null &&
         match.evidenceEnd !== null
       ) {
-        usedSpans.push({ start: match.evidenceStart, end: match.evidenceEnd });
+        msgSpans.push({ start: match.evidenceStart, end: match.evidenceEnd });
+        const isFollowUpVague = vague.message.id !== threadMessages[0]!.id;
         verified.push({
           id: `vague-${vague.term.toLowerCase().replace(/[^a-z0-9]/g, "")}-${verified.length + 1}`,
           category: vague.category,
@@ -420,6 +695,24 @@ export function validateAndVerifyRequirements(
           evidenceEnd: match.evidenceEnd,
           verificationStatus: "flagged",
           explanation: vague.reason,
+          ...(isMultiMessageMode
+            ? {
+                provenanceType: isFollowUpVague
+                  ? ("client_message" as const)
+                  : ("original_request" as const),
+                sourceMessageId: vague.message.id,
+                evidenceReferences: [
+                  {
+                    messageId: vague.message.id,
+                    messageSequence: vague.message.sequenceNumber,
+                    messageLabel: vague.message.label,
+                    evidenceQuote: match.evidenceQuote,
+                    evidenceStart: match.evidenceStart,
+                    evidenceEnd: match.evidenceEnd,
+                  },
+                ],
+              }
+            : {}),
         });
       }
     }

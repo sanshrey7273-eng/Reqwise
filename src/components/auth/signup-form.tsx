@@ -131,6 +131,19 @@ export function SignupForm() {
           Open the link in your inbox to activate your account and access your
           dashboard.
         </Alert>
+        {resendMessage && <Alert variant="success">{resendMessage}</Alert>}
+        {resendError && <Alert variant="error">{resendError}</Alert>}
+        <Button
+          type="button"
+          variant="outline-emerald"
+          size="md"
+          isLoading={isResending}
+          loadingText="Sending..."
+          onClick={() => void handleResendConfirmation()}
+          className="w-full"
+        >
+          Resend Confirmation Email
+        </Button>
         <Link
           href="/login"
           className={buttonVariants({

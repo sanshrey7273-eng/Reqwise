@@ -24,9 +24,22 @@ import {
 import { UnderlineTabs, type TabItem } from "@/components/ui/tabs";
 import { BriefEditor } from "@/components/workspace/brief-editor";
 import { ClientQuestions } from "@/components/workspace/client-questions";
+import { ConflictResolutionDialog } from "@/components/workspace/conflict-resolution-dialog";
+import {
+  ConflictsPanel,
+  type PendingResolutionActionKind,
+} from "@/components/workspace/conflicts-panel";
 import { DeliverablesChecklist } from "@/components/workspace/deliverables-checklist";
-import { OriginalRequestViewer } from "@/components/workspace/original-request-viewer";
-import { RequestInput } from "@/components/workspace/request-input";
+import {
+  OriginalRequestViewer,
+  type SelectedConflictTarget,
+  type SelectedEvidenceTarget,
+} from "@/components/workspace/original-request-viewer";
+import { ReadinessPanel } from "@/components/workspace/readiness-panel";
+import {
+  RequestInput,
+  type FollowUpDraftItem,
+} from "@/components/workspace/request-input";
 import { RequirementSummary } from "@/components/workspace/requirement-summary";
 import { RequirementsPanel } from "@/components/workspace/requirements-panel";
 import type { SampleProjectRequest } from "@/components/workspace/sample-requests";
@@ -40,20 +53,43 @@ import {
   formatQuestionsForCopy,
   formatSingleQuestionForCopy,
 } from "@/lib/formatters/export-text";
+import { calculateProjectReadiness } from "@/lib/readiness/readiness-calculator";
 import { analyzeClientRequestViaApi } from "@/lib/workspace/api-client";
 import { copyTextToClipboard } from "@/lib/workspace/clipboard";
+import {
+  applyConflictResolutionToSession,
+  findApprovedClarificationsForConflict,
+  type ConflictResolutionPreview,
+} from "@/lib/workspace/conflict-resolution";
 import { exportWorkspaceToExcel } from "@/lib/workspace/export-excel-client";
 import { ILLUSTRATIVE_EXAMPLE_REQUEST } from "@/lib/workspace/illustrative-sample";
-import { saveProjectViaApi } from "@/lib/workspace/project-api";
+import {
+  appendProjectMessageViaApi,
+  linkContradictionQuestionViaApi,
+  reanalyzeProjectThreadViaApi,
+  resolveProjectContradictionViaApi,
+  saveProjectViaApi,
+} from "@/lib/workspace/project-api";
 import type {
   AnalysisResult,
   ClarificationPriority,
+  ClientMessageItem,
+  EvidenceReference,
   ProjectBrief,
 } from "@/types/analysis";
 import type { RequirementChangeProposalRecord } from "@/types/clarification";
 import type {
+  ContradictionEvidenceRef,
+  WorkspaceContradictionItem,
+} from "@/types/contradiction";
+import type {
+  ReadinessActionLink,
+  ReadinessSuggestedQuestion,
+} from "@/types/readiness";
+import type {
   BriefFieldKey,
   WorkspaceAnalysisSession,
+  WorkspaceQuestion,
   WorkspaceTab,
 } from "@/types/workspace";
 
@@ -99,6 +135,7 @@ interface AnalysisWorkspaceProps {
   mode?: "new" | "saved";
   isAuthenticated?: boolean;
   initialProjectId?: string;
+  initialScopeRevision?: number;
   initialSession?: WorkspaceAnalysisSession;
   initialExample?: "clothing";
 }
@@ -107,6 +144,7 @@ export function AnalysisWorkspace({
   mode = "new",
   isAuthenticated = false,
   initialProjectId,
+  initialScopeRevision,
   initialSession,
   initialExample,
 }: AnalysisWorkspaceProps) {
@@ -129,11 +167,23 @@ export function AnalysisWorkspace({
     initialSession?.originalResult.originalRequest ??
       (shouldPrepopulateClothing ? ILLUSTRATIVE_EXAMPLE_REQUEST : "")
   );
+  const [followUpDrafts, setFollowUpDrafts] = useState<FollowUpDraftItem[]>([]);
+  const [scopeRevision, setScopeRevision] = useState<number>(
+    initialScopeRevision ?? 1
+  );
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [retryAfterSeconds, setRetryAfterSeconds] = useState<
     number | undefined
   >(undefined);
+  const [isAppendingFollowUp, setIsAppendingFollowUp] = useState(false);
+  const [isReanalyzingThread, setIsReanalyzingThread] = useState(false);
+  const [threadErrorMessage, setThreadErrorMessage] = useState<string | null>(
+    null
+  );
+  const [threadNoticeMessage, setThreadNoticeMessage] = useState<string | null>(
+    null
+  );
 
   const [session, setSession] = useState<WorkspaceAnalysisSession | null>(
     initialSession ?? null
@@ -156,6 +206,18 @@ export function AnalysisWorkspace({
   const [selectedRequirementId, setSelectedRequirementId] = useState<
     string | null
   >(null);
+  const [selectedEvidenceTarget, setSelectedEvidenceTarget] =
+    useState<SelectedEvidenceTarget | null>(null);
+  const [selectedConflictTarget, setSelectedConflictTarget] =
+    useState<SelectedConflictTarget | null>(null);
+  const [activeResolutionDraft, setActiveResolutionDraft] = useState<{
+    conflict: WorkspaceContradictionItem;
+    action: PendingResolutionActionKind;
+  } | null>(null);
+  const [isResolvingConflict, setIsResolvingConflict] = useState(false);
+  const [conflictActionError, setConflictActionError] = useState<string | null>(
+    null
+  );
   const [isGuideOpen, setIsGuideOpen] = useState(mode === "new");
   const [isInputExpanded, setIsInputExpanded] = useState(
     mode === "new" && !initialSession
@@ -192,6 +254,27 @@ export function AnalysisWorkspace({
     return false;
   }, [session, dirtySinceSave, mode, projectId]);
 
+  const displayedTitle =
+    (mode === "saved" ? savedTitle : session?.originalResult.projectTitle) ||
+    "Untitled Project";
+
+  const readinessReport = useMemo(() => {
+    if (!session) return null;
+    return calculateProjectReadiness({
+      projectTitle: displayedTitle,
+      originalRequest: session.originalResult.originalRequest,
+      requirements: session.originalResult.requirements,
+      contradictions: session.originalResult.contradictions ?? [],
+      brief: session.briefState.draft,
+      questions: session.questions,
+      messages: session.originalResult.messages,
+      approvedClarifications: session.approvedClarifications,
+      conflictDetectionStatus: session.originalResult.conflictDetectionStatus,
+      analysisWarnings: session.originalResult.analysisWarnings,
+      pendingSubmittedSessionsCount: session.pendingSubmittedSessionsCount ?? 0,
+    });
+  }, [session, displayedTitle]);
+
   async function runCopy(key: string, label: string, text: string) {
     const res = await copyTextToClipboard(text);
     if (res.ok) {
@@ -226,6 +309,14 @@ export function AnalysisWorkspace({
         editedBriefFields: session.briefState.editedFields,
         deliverables: session.deliverables,
         questions: session.questions,
+        contradictions: session.originalResult.contradictions,
+        conflictDetectionStatus: session.originalResult.conflictDetectionStatus,
+        analysisWarnings: session.originalResult.analysisWarnings,
+        pendingSubmittedSessionsCount:
+          session.pendingSubmittedSessionsCount ?? 0,
+        isThreadStale: (session.originalResult.messages ?? []).some(
+          (m) => m.analysisStatus === "pending_analysis"
+        ),
         exportedAtIso: new Date().toISOString(),
       });
 
@@ -254,9 +345,33 @@ export function AnalysisWorkspace({
     setRetryAfterSeconds(undefined);
 
     try {
+      const structuredMessages: ClientMessageItem[] | undefined =
+        followUpDrafts.length > 0
+          ? [
+              {
+                id: "msg-1",
+                sequenceNumber: 1,
+                label: "Original Request",
+                sourceType: "original_request",
+                body: requestText,
+              },
+              ...followUpDrafts.map((draft, idx) => ({
+                id: draft.id,
+                sequenceNumber: idx + 2,
+                label: draft.label.trim() || `Follow-up Message ${idx + 1}`,
+                sourceType: draft.sourceType,
+                body: draft.body,
+                ...(draft.clientSentAt
+                  ? { clientSentAt: draft.clientSentAt }
+                  : {}),
+              })),
+            ]
+          : undefined;
+
       const response = await analyzeClientRequestViaApi({
         projectTitle,
         request: requestText,
+        messages: structuredMessages,
       });
 
       if (!response.ok) {
@@ -271,8 +386,14 @@ export function AnalysisWorkspace({
       setDirtySinceSave(true);
       setSaveStatusMessage(null);
       setSaveErrorMessage(null);
+      setThreadErrorMessage(null);
+      setThreadNoticeMessage(null);
       setActiveTab("requirements");
       setSelectedRequirementId(null);
+      setSelectedEvidenceTarget(null);
+      setSelectedConflictTarget(null);
+      setActiveResolutionDraft(null);
+      setConflictActionError(null);
       setIsInputExpanded(false);
     } finally {
       inFlightRef.current = false;
@@ -300,6 +421,10 @@ export function AnalysisWorkspace({
         brief: session.briefState.draft,
         deliverables: session.deliverables,
         questions: session.questions,
+        ...(session.originalResult.messages &&
+        session.originalResult.messages.length > 0
+          ? { messages: session.originalResult.messages }
+          : {}),
       });
 
       if (!res.ok) {
@@ -309,6 +434,7 @@ export function AnalysisWorkspace({
 
       const isFirstSave = !projectId;
       setProjectId(res.projectId);
+      setScopeRevision((prev) => (isFirstSave ? 1 : prev + 1));
       setDirtySinceSave(false);
       setSaveStatusMessage(
         `Saved at ${new Date().toLocaleTimeString([], {
@@ -331,6 +457,7 @@ export function AnalysisWorkspace({
   function handleSelectSample(sample: SampleProjectRequest) {
     setProjectTitle(sample.projectTitle);
     setRequestText(sample.request);
+    setFollowUpDrafts([]);
     setErrorMessage(null);
     setRetryAfterSeconds(undefined);
   }
@@ -338,6 +465,7 @@ export function AnalysisWorkspace({
   function handleClearInput() {
     setProjectTitle("");
     setRequestText("");
+    setFollowUpDrafts([]);
     setErrorMessage(null);
     setRetryAfterSeconds(undefined);
   }
@@ -348,23 +476,355 @@ export function AnalysisWorkspace({
     setProjectTitle("");
     setSavedTitle("");
     setRequestText("");
+    setFollowUpDrafts([]);
     setDirtySinceSave(false);
     setSaveStatusMessage(null);
     setSaveErrorMessage(null);
     setErrorMessage(null);
+    setThreadErrorMessage(null);
+    setThreadNoticeMessage(null);
     setRetryAfterSeconds(undefined);
     setSelectedRequirementId(null);
+    setSelectedEvidenceTarget(null);
+    setSelectedConflictTarget(null);
+    setActiveResolutionDraft(null);
+    setConflictActionError(null);
     setActiveTab("requirements");
     setIsInputExpanded(true);
   }
 
   function handleSelectRequirementFromViewer(reqId: string) {
     setSelectedRequirementId(reqId);
+    setSelectedEvidenceTarget(null);
+    setSelectedConflictTarget(null);
     setActiveTab("requirements");
   }
 
   function handleSelectEvidenceFromCard(reqId: string) {
     setSelectedRequirementId(reqId);
+    setSelectedEvidenceTarget(null);
+    setSelectedConflictTarget(null);
+  }
+
+  function handleSelectEvidenceRefFromCard(
+    reqId: string,
+    ref: EvidenceReference
+  ) {
+    setSelectedRequirementId(reqId);
+    setSelectedConflictTarget(null);
+    setSelectedEvidenceTarget({
+      requirementId: reqId,
+      messageId: ref.messageId,
+      evidenceStart: ref.evidenceStart,
+      evidenceEnd: ref.evidenceEnd,
+    });
+  }
+
+  function handleSelectConflict(conflictId: string) {
+    setSelectedRequirementId(null);
+    setSelectedEvidenceTarget(null);
+    setSelectedConflictTarget({ conflictId });
+    setActiveTab("conflicts");
+  }
+
+  function handleHighlightConflictSide(
+    conflictId: string,
+    ev: ContradictionEvidenceRef
+  ) {
+    setSelectedRequirementId(null);
+    setSelectedEvidenceTarget(null);
+    setSelectedConflictTarget({
+      conflictId,
+      messageId: ev.messageId ?? undefined,
+      role: ev.role,
+    });
+  }
+
+  async function reloadLatestSavedProject() {
+    if (!projectId) return;
+    try {
+      const res = await fetch(
+        `/api/projects/${encodeURIComponent(projectId)}`,
+        {
+          method: "GET",
+          cache: "no-store",
+        }
+      );
+      const data = (await res.json().catch(() => ({}))) as {
+        project?: {
+          title?: string;
+          scopeRevision?: number;
+          session?: WorkspaceAnalysisSession;
+        };
+      };
+      if (res.ok && data.project?.session) {
+        setSession(data.project.session);
+        if (typeof data.project.scopeRevision === "number") {
+          setScopeRevision(data.project.scopeRevision);
+        }
+        if (data.project.title) {
+          setSavedTitle(data.project.title);
+        }
+        setDirtySinceSave(false);
+      }
+    } catch {
+      // Leave local recovery notice visible
+    }
+  }
+
+  async function handleConfirmConflictResolution(
+    preview: ConflictResolutionPreview
+  ) {
+    if (!session) return;
+    setIsResolvingConflict(true);
+    setConflictActionError(null);
+    try {
+      if (isAuthenticated && projectId) {
+        const res = await resolveProjectContradictionViaApi(projectId, {
+          contradictionId: preview.conflictId,
+          expectedScopeRevision: scopeRevision,
+          resolutionAction: preview.action,
+          customRequirementText:
+            preview.action === "manual_clarified" ||
+            preview.action === "accept_revised"
+              ? preview.proposedFinalRequirementText
+              : undefined,
+          resolutionExplanation: preview.resolutionExplanation,
+        });
+
+        if (!res.ok) {
+          if (res.status === 409) {
+            await reloadLatestSavedProject();
+            setActiveResolutionDraft(null);
+          }
+          setConflictActionError(res.message);
+          return;
+        }
+
+        setSession(res.project.session);
+        setScopeRevision(res.newScopeRevision);
+        setSavedTitle(res.project.title);
+        setDirtySinceSave(false);
+        setSaveStatusMessage("Conflict decision saved atomically.");
+        setActiveResolutionDraft(null);
+        setSelectedConflictTarget({ conflictId: preview.conflictId });
+        router.refresh();
+        return;
+      }
+
+      setSession((prev) =>
+        prev ? applyConflictResolutionToSession(prev, preview) : prev
+      );
+      setDirtySinceSave(true);
+      setActiveResolutionDraft(null);
+      setSelectedConflictTarget({ conflictId: preview.conflictId });
+    } finally {
+      setIsResolvingConflict(false);
+    }
+  }
+
+  async function handleConfirmConflictAskClient(payload: {
+    conflict: WorkspaceContradictionItem;
+    question: string;
+    priority: ClarificationPriority;
+    reason: string;
+  }) {
+    if (!session) return;
+    setIsResolvingConflict(true);
+    setConflictActionError(null);
+    try {
+      if (isAuthenticated && projectId) {
+        const res = await linkContradictionQuestionViaApi(projectId, {
+          contradictionId: payload.conflict.id,
+          expectedScopeRevision: scopeRevision,
+          question: payload.question,
+          priority: payload.priority,
+          reason: payload.reason,
+        });
+
+        if (!res.ok) {
+          if (res.status === 409) {
+            await reloadLatestSavedProject();
+            setActiveResolutionDraft(null);
+          }
+          setConflictActionError(res.message);
+          return;
+        }
+
+        setSession(res.project.session);
+        setScopeRevision(res.newScopeRevision);
+        setDirtySinceSave(false);
+        setActiveResolutionDraft(null);
+        router.refresh();
+        return;
+      }
+
+      setSession((prev) => {
+        if (!prev) return prev;
+        const normalizedNew = payload.question.trim().toLowerCase();
+        const existing = prev.questions.find(
+          (q) => q.question.trim().toLowerCase() === normalizedNew
+        );
+        const targetQuestionId =
+          existing?.id ?? `conflict-q-${Date.now()}`;
+        const nextQuestions: WorkspaceQuestion[] = existing
+          ? prev.questions
+          : [
+              ...prev.questions,
+              {
+                id: targetQuestionId,
+                requirementId:
+                  payload.conflict.affectedSourceRequirementId ?? "manual",
+                question: payload.question.trim(),
+                priority: payload.priority,
+                reason: payload.reason,
+                source: "manual",
+                isEdited: true,
+              },
+            ];
+        const nextContradictions = (
+          prev.originalResult.contradictions ?? []
+        ).map((c) =>
+          c.id === payload.conflict.id
+            ? { ...c, linkedQuestionId: targetQuestionId }
+            : c
+        );
+        return {
+          ...prev,
+          originalResult: {
+            ...prev.originalResult,
+            contradictions: nextContradictions,
+          },
+          questions: nextQuestions,
+        };
+      });
+      setDirtySinceSave(true);
+      setActiveResolutionDraft(null);
+    } finally {
+      setIsResolvingConflict(false);
+    }
+  }
+
+  async function handleRetryThreadReanalysis(revisionOverride?: number) {
+    if (!projectId || !isAuthenticated || isReanalyzingThread) return;
+    setIsReanalyzingThread(true);
+    setThreadErrorMessage(null);
+
+    try {
+      const targetRevision = revisionOverride ?? scopeRevision;
+      const res = await reanalyzeProjectThreadViaApi(projectId, targetRevision);
+      if (!res.ok) {
+        setThreadErrorMessage(res.message);
+        setThreadNoticeMessage(null);
+        if (res.status === 409) {
+          router.refresh();
+        }
+        return;
+      }
+
+      const refreshedSession = res.project.session;
+      if (typeof res.project.scopeRevision === "number") {
+        setScopeRevision(res.project.scopeRevision);
+      } else {
+        setScopeRevision((prev) => prev + 1);
+      }
+
+      setSession((prev) => {
+        if (!prev || !dirtySinceSave) {
+          return refreshedSession;
+        }
+        const mergedDraft: ProjectBrief = {
+          ...refreshedSession.briefState.draft,
+        };
+        const mergedEditedFields = new Set(
+          refreshedSession.briefState.editedFields
+        );
+        for (const editedKey of prev.briefState.editedFields) {
+          (mergedDraft as Record<BriefFieldKey, string | string[]>)[editedKey] =
+            prev.briefState.draft[editedKey];
+          mergedEditedFields.add(editedKey);
+        }
+        return {
+          ...refreshedSession,
+          briefState: {
+            draft: mergedDraft,
+            editedFields: Array.from(mergedEditedFields),
+          },
+        };
+      });
+
+      setThreadNoticeMessage(
+        "Thread re-analysed cleanly. All previous approved requirements remain preserved."
+      );
+      setTimeout(() => {
+        setThreadNoticeMessage((prev) =>
+          prev?.includes("Thread re-analysed") ? null : prev
+        );
+      }, 4500);
+      router.refresh();
+    } finally {
+      setIsReanalyzingThread(false);
+    }
+  }
+
+  async function handleAppendFollowUp(payload: {
+    sourceType: "follow_up_email" | "client_chat" | "other";
+    label: string;
+    body: string;
+  }): Promise<boolean> {
+    if (!projectId || !isAuthenticated || isAppendingFollowUp) return false;
+    setIsAppendingFollowUp(true);
+    setThreadErrorMessage(null);
+    setThreadNoticeMessage(null);
+
+    let savedRev: number | undefined;
+    try {
+      const appendRes = await appendProjectMessageViaApi(projectId, payload);
+      if (!appendRes.ok) {
+        setThreadErrorMessage(appendRes.message);
+        return false;
+      }
+
+      savedRev = appendRes.scopeRevision;
+      setScopeRevision(appendRes.scopeRevision);
+      setSession((prev) => {
+        if (!prev) return prev;
+        const currentMessages: ClientMessageItem[] =
+          prev.originalResult.messages &&
+          prev.originalResult.messages.length > 0
+            ? prev.originalResult.messages
+            : [
+                {
+                  id: "msg-1",
+                  sequenceNumber: 1,
+                  label: "Original Request",
+                  sourceType: "original_request",
+                  body: prev.originalResult.originalRequest,
+                  analysisStatus: "analyzed",
+                },
+              ];
+        return {
+          ...prev,
+          originalResult: {
+            ...prev.originalResult,
+            messages: [...currentMessages, appendRes.message],
+            analysisWarnings: [
+              ...prev.originalResult.analysisWarnings,
+              ...appendRes.warnings,
+            ].filter((w, i, arr) => arr.indexOf(w) === i),
+          },
+        };
+      });
+
+      setThreadNoticeMessage(
+        `Saved "${appendRes.message.label}". Re-analysing complete thread...`
+      );
+    } finally {
+      setIsAppendingFollowUp(false);
+    }
+
+    await handleRetryThreadReanalysis(savedRev);
+    return true;
   }
 
   async function handleProposalsApplied(
@@ -383,6 +843,7 @@ export function AnalysisWorkspace({
       const data = (await res.json().catch(() => ({}))) as {
         project?: {
           title?: string;
+          scopeRevision?: number;
           session?: WorkspaceAnalysisSession;
         };
       };
@@ -390,6 +851,10 @@ export function AnalysisWorkspace({
       if (!res.ok || !data.project?.session) {
         router.refresh();
         return;
+      }
+
+      if (typeof data.project.scopeRevision === "number") {
+        setScopeRevision(data.project.scopeRevision);
       }
 
       const serverSession = data.project.session;
@@ -446,6 +911,109 @@ export function AnalysisWorkspace({
       router.refresh();
     } catch {
       router.refresh();
+    }
+  }
+
+  function handleReadinessAction(
+    action: ReadinessActionLink,
+    suggestedQuestion?: ReadinessSuggestedQuestion
+  ) {
+    switch (action.type) {
+      case "view_requirement":
+        setSelectedConflictTarget(null);
+        setSelectedEvidenceTarget(null);
+        setSelectedRequirementId(action.targetId ?? null);
+        setActiveTab("requirements");
+        break;
+      case "review_conflict":
+        setSelectedRequirementId(null);
+        setSelectedEvidenceTarget(null);
+        setSelectedConflictTarget(
+          action.targetId ? { conflictId: action.targetId } : null
+        );
+        setActiveTab("conflicts");
+        break;
+      case "view_evidence":
+        if (
+          action.messageId &&
+          typeof action.evidenceStart === "number" &&
+          typeof action.evidenceEnd === "number"
+        ) {
+          const matchedConflict = (
+            session?.originalResult.contradictions ?? []
+          ).find((c) => c.id === action.targetId);
+          if (matchedConflict) {
+            setSelectedRequirementId(null);
+            setSelectedEvidenceTarget(null);
+            setSelectedConflictTarget({
+              conflictId: matchedConflict.id,
+              messageId: action.messageId,
+            });
+            setActiveTab("conflicts");
+          } else {
+            setSelectedConflictTarget(null);
+            setSelectedRequirementId(action.targetId ?? null);
+            setSelectedEvidenceTarget({
+              requirementId: action.targetId ?? "",
+              messageId: action.messageId,
+              evidenceStart: action.evidenceStart,
+              evidenceEnd: action.evidenceEnd,
+            });
+          }
+          originalPanelRef.current?.scrollIntoView({ behavior: "smooth" });
+        } else {
+          setSelectedRequirementId(action.targetId ?? null);
+          setActiveTab("requirements");
+        }
+        break;
+      case "ask_client":
+        if (suggestedQuestion && session) {
+          const normalized = suggestedQuestion.question.trim().toLowerCase();
+          const alreadyExists = session.questions.some(
+            (q) => q.question.trim().toLowerCase() === normalized
+          );
+          if (!alreadyExists) {
+            setDirtySinceSave(true);
+            setSession((prev) => {
+              if (!prev) return prev;
+              const nextQ: WorkspaceQuestion = {
+                id: `readiness-q-${Date.now()}`,
+                requirementId: "manual",
+                question: suggestedQuestion.question,
+                priority: suggestedQuestion.priority,
+                reason: suggestedQuestion.reason,
+                source: "manual",
+              };
+              return {
+                ...prev,
+                questions: [...prev.questions, nextQ],
+              };
+            });
+          }
+        }
+        setActiveTab("questions");
+        break;
+      case "review_client_response":
+      case "view_question":
+        setActiveTab("questions");
+        break;
+      case "open_brief":
+        setActiveTab("brief");
+        if (action.targetId && typeof window !== "undefined") {
+          window.requestAnimationFrame(() => {
+            const el = document.getElementById(`brief-${action.targetId}`);
+            el?.scrollIntoView({ behavior: "smooth", block: "center" });
+            el?.focus();
+          });
+        }
+        break;
+      case "reanalyze_thread":
+        if (isAuthenticated && projectId) {
+          void handleRetryThreadReanalysis();
+        } else {
+          originalPanelRef.current?.scrollIntoView({ behavior: "smooth" });
+        }
+        break;
     }
   }
 
@@ -594,9 +1162,29 @@ export function AnalysisWorkspace({
     });
   }
 
-  const displayedTitle =
-    (mode === "saved" ? savedTitle : session?.originalResult.projectTitle) ||
-    "Untitled Project";
+  function handleShareWithClientNavigation(focusManualInput = false) {
+    setActiveTab("questions");
+    if (typeof window !== "undefined") {
+      window.requestAnimationFrame(() => {
+        if (focusManualInput) {
+          const inputEl = document.getElementById("manual-question-input");
+          inputEl?.scrollIntoView({ behavior: "smooth", block: "center" });
+          inputEl?.focus();
+          return;
+        }
+        const sectionEl = document.getElementById(
+          "client-clarifications-section"
+        );
+        sectionEl?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+  }
+
+  const openConflictsCount = session
+    ? (session.originalResult.contradictions ?? []).filter(
+        (c) => c.resolutionStatus === "open"
+      ).length
+    : 0;
 
   const workspaceTabs: Array<TabItem<WorkspaceTab>> = session
     ? [
@@ -604,6 +1192,17 @@ export function AnalysisWorkspace({
           id: "requirements",
           label: "Requirements",
           count: session.originalResult.requirements.length,
+        },
+        {
+          id: "readiness",
+          label: "Readiness",
+          count: readinessReport ? `${readinessReport.score}%` : null,
+        },
+        {
+          id: "conflicts",
+          label: "Conflicts",
+          count: openConflictsCount,
+          countVariant: openConflictsCount > 0 ? "danger" : "neutral",
         },
         { id: "brief", label: "Project Brief" },
         {
@@ -630,7 +1229,7 @@ export function AnalysisWorkspace({
         <div className="reqwise-container flex flex-wrap items-center justify-between gap-3 py-3">
           <div className="flex items-center gap-3">
             <ReqwiseLogo
-              href="/"
+              href={isAuthenticated ? "/dashboard" : "/"}
               size="sm"
               showUnderline
             />
@@ -648,7 +1247,10 @@ export function AnalysisWorkspace({
                 className: "rounded-full",
               })}
             >
-              <BookOpen className="h-3.5 w-3.5 text-[#D5C6A1]" aria-hidden="true" />
+              <BookOpen
+                className="h-3.5 w-3.5 text-[#D5C6A1]"
+                aria-hidden="true"
+              />
               How to Use
             </Link>
             {isAuthenticated ? (
@@ -758,8 +1360,8 @@ export function AnalysisWorkspace({
                   Analyse a Client Request
                 </ScrollReveal>
                 <p className="text-body-sm leading-[1.55] text-[#A2AFA8] sm:text-[14.5px]">
-                  Paste a raw client message below to separate clear facts,
-                  unclear wording, and missing details.
+                  Paste a raw client message or thread below to separate clear
+                  facts, contradictions, unclear wording, and readiness gaps.
                 </p>
               </div>
 
@@ -768,7 +1370,7 @@ export function AnalysisWorkspace({
                   Quote Verification
                 </span>
                 <span className="rounded-full bg-white/[0.05] px-3 py-1 font-medium text-[#C5D1CA]">
-                  Requirement Breakdown
+                  Conflict &amp; Readiness Engine
                 </span>
                 <span className="rounded-full bg-[#19160E]/90 px-3 py-1 font-medium text-[#E5D7B7]">
                   5-Sheet Excel Export
@@ -780,8 +1382,13 @@ export function AnalysisWorkspace({
           <WorkspaceActions
             mode={mode}
             isAuthenticated={isAuthenticated}
+            isSavedProject={Boolean(projectId)}
             hasSession={Boolean(session)}
             hasUnsavedEdits={hasUnsavedEdits}
+            questionCount={session?.questions.length ?? 0}
+            pendingSubmittedSessionsCount={
+              session?.pendingSubmittedSessionsCount ?? 0
+            }
             isSaving={isSaving}
             saveStatusMessage={saveStatusMessage}
             saveErrorMessage={saveErrorMessage}
@@ -801,12 +1408,16 @@ export function AnalysisWorkspace({
                 editedBriefFields: session.briefState.editedFields,
                 deliverables: session.deliverables,
                 questions: session.questions,
+                pendingSubmittedSessionsCount:
+                  session.pendingSubmittedSessionsCount ?? 0,
               });
               void runCopy("all", "Complete Analysis", formatted);
             }}
             onExportExcel={() => void handleExportExcel()}
             onNewAnalysis={handleNewAnalysis}
             onSaveProject={() => void handleSaveProject()}
+            onShareWithClient={() => handleShareWithClientNavigation(false)}
+            onAddQuestionsShortcut={() => handleShareWithClientNavigation(true)}
             onCloseFallback={() => setClipboardFallback(null)}
           />
 
@@ -891,12 +1502,14 @@ export function AnalysisWorkspace({
                 <RequestInput
                   projectTitle={projectTitle}
                   requestText={requestText}
+                  followUpDrafts={followUpDrafts}
                   isLoading={isLoading}
                   errorMessage={errorMessage}
                   retryAfterSeconds={retryAfterSeconds}
                   hasExistingResult={Boolean(session)}
                   onProjectTitleChange={setProjectTitle}
                   onRequestTextChange={setRequestText}
+                  onFollowUpDraftsChange={setFollowUpDrafts}
                   onSelectSample={handleSelectSample}
                   onClear={handleClearInput}
                   onSubmit={() => {
@@ -911,13 +1524,20 @@ export function AnalysisWorkspace({
 
           {session && (
             <div className="space-y-4">
-              {/* Unified Full-Width Results Overview + Tab Bar (Eliminates vertical offset & empty left-column voids) */}
-              <div className="space-y-4 rounded-[26px] bg-[#0B120F]/88 p-5 shadow-[0_20px_50px_-26px_rgba(0,0,0,0.88)] backdrop-blur-xl">
+              {/* Unified Full-Width Results Overview + Tab Bar */}
+              <div className="space-y-4 rounded-[26px] border border-white/[0.08] bg-[#0B120F]/88 p-5 shadow-[0_20px_50px_-26px_rgba(0,0,0,0.88)] backdrop-blur-xl">
                 <RequirementSummary
                   projectTitle={displayedTitle}
                   projectSummary={session.originalResult.projectSummary}
                   summaryCounts={session.originalResult.summaryCounts}
                   analysisWarnings={session.originalResult.analysisWarnings}
+                  openConflictsCount={openConflictsCount}
+                  conflictDetectionStatus={
+                    session.originalResult.conflictDetectionStatus
+                  }
+                  readiness={readinessReport ?? undefined}
+                  onReviewConflicts={() => setActiveTab("conflicts")}
+                  onViewReadiness={() => setActiveTab("readiness")}
                 />
 
                 <UnderlineTabs
@@ -974,10 +1594,22 @@ export function AnalysisWorkspace({
                 >
                   <OriginalRequestViewer
                     originalRequest={session.originalResult.originalRequest}
+                    messages={session.originalResult.messages}
                     requirements={session.originalResult.requirements}
+                    contradictions={
+                      session.originalResult.contradictions ?? []
+                    }
                     selectedRequirementId={selectedRequirementId}
+                    selectedEvidenceTarget={selectedEvidenceTarget}
+                    selectedConflictTarget={selectedConflictTarget}
                     copiedKey={copiedKey}
+                    canAppendFollowUp={Boolean(isAuthenticated && projectId)}
+                    isAppendingFollowUp={isAppendingFollowUp}
+                    isReanalyzingThread={isReanalyzingThread}
+                    threadErrorMessage={threadErrorMessage}
+                    threadNoticeMessage={threadNoticeMessage}
                     onSelectRequirement={handleSelectRequirementFromViewer}
+                    onSelectConflict={handleSelectConflict}
                     onCopyOriginal={() => {
                       void runCopy(
                         "original",
@@ -985,6 +1617,8 @@ export function AnalysisWorkspace({
                         session.originalResult.originalRequest
                       );
                     }}
+                    onAppendFollowUp={handleAppendFollowUp}
+                    onReanalyzeThread={() => handleRetryThreadReanalysis()}
                   />
 
                   <SourceSidebarInsights
@@ -995,10 +1629,7 @@ export function AnalysisWorkspace({
                   />
                 </div>
 
-                <div
-                  ref={resultsPanelRef}
-                  className="min-w-0 lg:col-span-8"
-                >
+                <div ref={resultsPanelRef} className="min-w-0 lg:col-span-8">
                   <div
                     role="tabpanel"
                     id={`tabpanel-${activeTab}`}
@@ -1008,9 +1639,14 @@ export function AnalysisWorkspace({
                       {activeTab === "requirements" && (
                         <RequirementsPanel
                           requirements={session.originalResult.requirements}
+                          contradictions={
+                            session.originalResult.contradictions ?? []
+                          }
                           selectedRequirementId={selectedRequirementId}
                           copiedKey={copiedKey}
                           onSelectEvidence={handleSelectEvidenceFromCard}
+                          onSelectEvidenceRef={handleSelectEvidenceRefFromCard}
+                          onViewConflict={handleSelectConflict}
                           onCopyQuote={(reqId, quote) => {
                             void runCopy(
                               `quote-${reqId}`,
@@ -1019,6 +1655,75 @@ export function AnalysisWorkspace({
                             );
                           }}
                         />
+                      )}
+
+                      {activeTab === "readiness" && readinessReport && (
+                        <ReadinessPanel
+                          report={readinessReport}
+                          onExecuteAction={handleReadinessAction}
+                        />
+                      )}
+
+                      {activeTab === "conflicts" && (
+                        <div className="space-y-4">
+                          {activeResolutionDraft && (
+                            <ConflictResolutionDialog
+                              key={`${activeResolutionDraft.conflict.id}-${activeResolutionDraft.action}`}
+                              conflict={activeResolutionDraft.conflict}
+                              actionKind={activeResolutionDraft.action}
+                              session={session}
+                              isSubmitting={isResolvingConflict}
+                              errorMessage={conflictActionError}
+                              onConfirmResolution={
+                                handleConfirmConflictResolution
+                              }
+                              onConfirmAskClient={
+                                handleConfirmConflictAskClient
+                              }
+                              onSwitchAction={(nextAction) =>
+                                setActiveResolutionDraft((prev) =>
+                                  prev ? { ...prev, action: nextAction } : prev
+                                )
+                              }
+                              onCancel={() => {
+                                setActiveResolutionDraft(null);
+                                setConflictActionError(null);
+                              }}
+                            />
+                          )}
+                          <ConflictsPanel
+                            contradictions={
+                              session.originalResult.contradictions ?? []
+                            }
+                            conflictDetectionStatus={
+                              session.originalResult.conflictDetectionStatus
+                            }
+                            selectedConflictId={
+                              selectedConflictTarget?.conflictId ?? null
+                            }
+                            approvedClarificationsByConflictId={Object.fromEntries(
+                              (session.originalResult.contradictions ?? []).map(
+                                (c) => [
+                                  c.id,
+                                  findApprovedClarificationsForConflict(
+                                    c,
+                                    session
+                                  ),
+                                ]
+                              )
+                            )}
+                            isLoading={isLoading || isReanalyzingThread}
+                            errorMessage={conflictActionError}
+                            onHighlightConflictSide={
+                              handleHighlightConflictSide
+                            }
+                            onStartResolution={(conflict, action) => {
+                              setConflictActionError(null);
+                              setActiveResolutionDraft({ conflict, action });
+                            }}
+                            onJumpToQuestions={() => setActiveTab("questions")}
+                          />
+                        </div>
                       )}
 
                       {activeTab === "brief" && (
@@ -1071,6 +1776,9 @@ export function AnalysisWorkspace({
                           questions={session.questions}
                           requirements={session.originalResult.requirements}
                           copiedKey={copiedKey}
+                          isAuthenticated={isAuthenticated}
+                          projectId={projectId}
+                          hasUnsavedEdits={hasUnsavedEdits}
                           onEditQuestion={handleEditQuestion}
                           onAddManualQuestion={handleAddManualQuestion}
                           onRemoveQuestion={handleRemoveQuestion}
@@ -1092,6 +1800,14 @@ export function AnalysisWorkspace({
                               text
                             );
                           }}
+                          onCopyShareUrl={(shareUrl) => {
+                            void runCopy(
+                              "clarify-share-url",
+                              "Client Clarification Link",
+                              shareUrl
+                            );
+                          }}
+                          onProposalsApplied={handleProposalsApplied}
                         />
                       )}
                     </MotionTabContent>

@@ -73,6 +73,7 @@ async function SavedWorkspaceContent({
       mode="saved"
       isAuthenticated={true}
       initialProjectId={saved.id}
+      initialScopeRevision={saved.scopeRevision}
       initialSession={saved.session}
     />
   );

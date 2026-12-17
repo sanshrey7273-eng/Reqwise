@@ -2,6 +2,8 @@ import { z } from "zod";
 import {
   AnalysisResultSchema,
   ClarificationPrioritySchema,
+  ClientMessageItemSchema,
+  MAX_MESSAGES_PER_THREAD,
   ProjectBriefSchema,
 } from "@/lib/validation/analysis-schema";
 
@@ -35,6 +37,7 @@ export const SaveProjectRequestSchema = z.object({
   brief: ProjectBriefSchema,
   deliverables: z.array(WorkspaceDeliverableInputSchema).max(100),
   questions: z.array(WorkspaceQuestionInputSchema).max(100),
+  messages: z.array(ClientMessageItemSchema).max(MAX_MESSAGES_PER_THREAD).optional(),
 }).strict();
 
 export const RenameProjectRequestSchema = z.object({

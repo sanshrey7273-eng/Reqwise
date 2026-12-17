@@ -4,6 +4,7 @@ import { useEffect, useId, useState } from "react";
 import {
   AlertCircle,
   Loader2,
+  MessageSquarePlus,
   RotateCcw,
   ShieldAlert,
   Sparkles,
@@ -23,9 +24,20 @@ import {
 } from "@/components/workspace/sample-requests";
 import {
   DEFAULT_MAX_REQUEST_CHARS,
+  MAX_MESSAGE_LABEL_CHARS,
+  MAX_MESSAGES_PER_THREAD,
   MAX_PROJECT_TITLE_CHARS,
+  MAX_TOTAL_THREAD_CHARS,
 } from "@/lib/validation/analysis-schema";
 import { cn } from "@/lib/utils";
+
+export interface FollowUpDraftItem {
+  id: string;
+  sourceType: "follow_up_email" | "client_chat" | "other";
+  label: string;
+  body: string;
+  clientSentAt?: string;
+}
 
 const LOADING_MESSAGES = [
   "Analysing your client request...",
@@ -36,12 +48,14 @@ const LOADING_MESSAGES = [
 interface RequestInputProps {
   projectTitle: string;
   requestText: string;
+  followUpDrafts?: FollowUpDraftItem[];
   isLoading: boolean;
   errorMessage: string | null;
   retryAfterSeconds?: number;
   hasExistingResult: boolean;
   onProjectTitleChange: (value: string) => void;
   onRequestTextChange: (value: string) => void;
+  onFollowUpDraftsChange?: (drafts: FollowUpDraftItem[]) => void;
   onSelectSample: (sample: SampleProjectRequest) => void;
   onClear: () => void;
   onSubmit: () => void;
@@ -57,15 +71,24 @@ const SAMPLE_OPTIONS: DropdownOption<string>[] = SAMPLE_PROJECT_REQUESTS.map(
   })
 );
 
+const FOLLOWUP_SOURCE_OPTIONS: DropdownOption<FollowUpDraftItem["sourceType"]>[] =
+  [
+    { value: "follow_up_email", label: "Follow-up Email" },
+    { value: "client_chat", label: "Client Chat" },
+    { value: "other", label: "Other Client Message" },
+  ];
+
 export function RequestInput({
   projectTitle,
   requestText,
+  followUpDrafts = [],
   isLoading,
   errorMessage,
   retryAfterSeconds,
   hasExistingResult,
   onProjectTitleChange,
   onRequestTextChange,
+  onFollowUpDraftsChange,
   onSelectSample,
   onClear,
   onSubmit,
@@ -95,15 +118,72 @@ export function RequestInput({
     100,
     Math.round((charCount / DEFAULT_MAX_REQUEST_CHARS) * 100)
   );
+  const totalThreadChars =
+    charCount +
+    followUpDrafts.reduce((sum, item) => sum + item.body.length, 0);
+  const totalMessageCount = 1 + followUpDrafts.length;
   const isEmpty = requestText.trim().length === 0;
-  const isOversized = charCount > DEFAULT_MAX_REQUEST_CHARS;
-  const validationMessage = isOversized
-    ? `Request exceeds the ${DEFAULT_MAX_REQUEST_CHARS.toLocaleString("en-US")} character limit (${charCount.toLocaleString("en-US")} characters). Please shorten it before analysing.`
-    : touched && isEmpty
-      ? "Please paste a client request or select a sample before analysing."
-      : null;
+  const hasEmptyFollowUp = followUpDrafts.some(
+    (d) => d.body.trim().length === 0 || d.label.trim().length === 0
+  );
+  const oversizedFollowUp = followUpDrafts.find(
+    (d) => d.body.length > DEFAULT_MAX_REQUEST_CHARS
+  );
+  const isOversized =
+    charCount > DEFAULT_MAX_REQUEST_CHARS ||
+    Boolean(oversizedFollowUp) ||
+    totalThreadChars > MAX_TOTAL_THREAD_CHARS ||
+    totalMessageCount > MAX_MESSAGES_PER_THREAD;
 
-  const canSubmit = !isLoading && !isEmpty && !isOversized;
+  const validationMessage =
+    charCount > DEFAULT_MAX_REQUEST_CHARS
+      ? `Request exceeds the ${DEFAULT_MAX_REQUEST_CHARS.toLocaleString("en-US")} character limit (${charCount.toLocaleString("en-US")} characters). Please shorten it before analysing.`
+      : oversizedFollowUp
+        ? `"${oversizedFollowUp.label || "Follow-up message"}" exceeds the ${DEFAULT_MAX_REQUEST_CHARS.toLocaleString("en-US")} character per-message limit.`
+        : totalThreadChars > MAX_TOTAL_THREAD_CHARS
+          ? `Combined conversation exceeds the ${MAX_TOTAL_THREAD_CHARS.toLocaleString("en-US")} character thread limit (${totalThreadChars.toLocaleString("en-US")} characters).`
+          : totalMessageCount > MAX_MESSAGES_PER_THREAD
+            ? `Thread exceeds the maximum of ${MAX_MESSAGES_PER_THREAD} messages.`
+            : touched && isEmpty
+              ? "Please paste a client request or select a sample before analysing."
+              : touched && hasEmptyFollowUp
+                ? "Each added follow-up message requires both a label and non-empty text (or remove unused drafts)."
+                : null;
+
+  const canSubmit = !isLoading && !isEmpty && !hasEmptyFollowUp && !isOversized;
+
+  function handleAddFollowUp() {
+    if (!onFollowUpDraftsChange) return;
+    if (1 + followUpDrafts.length >= MAX_MESSAGES_PER_THREAD) return;
+    const nextNum = followUpDrafts.length + 2;
+    const newId = `msg-${nextNum}-${Date.now().toString(36)}`;
+    onFollowUpDraftsChange([
+      ...followUpDrafts,
+      {
+        id: newId,
+        sourceType: "follow_up_email",
+        label: `Follow-up Message ${followUpDrafts.length + 1}`,
+        body: "",
+      },
+    ]);
+  }
+
+  function handleUpdateFollowUp(
+    id: string,
+    patch: Partial<FollowUpDraftItem>
+  ) {
+    if (!onFollowUpDraftsChange) return;
+    onFollowUpDraftsChange(
+      followUpDrafts.map((item) =>
+        item.id === id ? { ...item, ...patch } : item
+      )
+    );
+  }
+
+  function handleRemoveFollowUp(id: string) {
+    if (!onFollowUpDraftsChange) return;
+    onFollowUpDraftsChange(followUpDrafts.filter((item) => item.id !== id));
+  }
 
   function handleFormSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -132,14 +212,14 @@ export function RequestInput({
     <MotionConfig reducedMotion="user">
       <section
         aria-label="Project request input"
-        className="relative rounded-[28px] bg-[#0B110E]/82 p-5 shadow-[0_24px_60px_-28px_rgba(0,0,0,0.88)] backdrop-blur-xl sm:p-6"
+        className="relative rounded-[28px] border border-white/[0.08] bg-[#0B110E]/82 p-5 shadow-[0_24px_60px_-28px_rgba(0,0,0,0.88)] backdrop-blur-xl sm:p-6"
       >
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-24 right-10 h-52 w-52 rounded-full bg-[#36E6A0]/8 blur-3xl"
         />
 
-        {/* Composer Top Bar — Clean inline flow, no outer wrapper boxes */}
+        {/* Composer Top Bar */}
         <div className="relative flex flex-col gap-3 border-b border-white/[0.07] pb-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="font-editorial text-lg font-bold text-[#F1F5F2] sm:text-xl">
@@ -151,7 +231,7 @@ export function RequestInput({
             </p>
           </div>
 
-          <div className="w-full sm:w-72 shrink-0">
+          <div className="w-full shrink-0 sm:w-72">
             <CustomDropdown
               id={sampleId}
               options={SAMPLE_OPTIONS}
@@ -166,7 +246,6 @@ export function RequestInput({
         </div>
 
         <form onSubmit={handleFormSubmit} className="mt-4 space-y-4" noValidate>
-          {/* Fluid Two-Row Single Canvas (Zero inner rectangular card boxes) */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-12 sm:items-end">
             <div className="sm:col-span-8">
               <label
@@ -199,8 +278,8 @@ export function RequestInput({
                 )}
                 aria-live="polite"
               >
-                {charCount.toLocaleString()} /{" "}
-                {DEFAULT_MAX_REQUEST_CHARS.toLocaleString()} characters
+                {charCount.toLocaleString("en-US")} /{" "}
+                {DEFAULT_MAX_REQUEST_CHARS.toLocaleString("en-US")} characters
               </span>
               <span className="font-mono text-[10.5px] text-[#7D8C84]">
                 {usagePct}%
@@ -221,6 +300,7 @@ export function RequestInput({
               rows={6}
               value={requestText}
               disabled={isLoading}
+              aria-invalid={Boolean(validationMessage)}
               hasError={Boolean(validationMessage)}
               aria-describedby={validationMessage ? validationId : undefined}
               onChange={(e) => {
@@ -263,6 +343,159 @@ export function RequestInput({
             )}
           </div>
 
+          {onFollowUpDraftsChange && (
+            <div className="space-y-3 rounded-[22px] border border-white/[0.07] bg-[#070B09]/80 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p className="text-xs font-semibold text-[#F1F5F2]">
+                    Follow-up Client Messages{" "}
+                    <span className="font-normal text-[#7D8C84]">
+                      (Optional Thread)
+                    </span>
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-[#84928B]">
+                    Add pasted emails or chats to analyse together with Message
+                    1 ({totalMessageCount}/{MAX_MESSAGES_PER_THREAD} messages •{" "}
+                    {totalThreadChars.toLocaleString("en-US")}/
+                    {MAX_TOTAL_THREAD_CHARS.toLocaleString("en-US")} chars).
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  variant="outline-emerald"
+                  size="sm"
+                  onClick={handleAddFollowUp}
+                  disabled={
+                    isLoading || totalMessageCount >= MAX_MESSAGES_PER_THREAD
+                  }
+                  className="rounded-full"
+                >
+                  <MessageSquarePlus
+                    className="h-3.5 w-3.5 text-[#36E6A0]"
+                    aria-hidden="true"
+                  />
+                  Add Follow-Up Message
+                </Button>
+              </div>
+
+              {followUpDrafts.length > 0 && (
+                <div className="space-y-3">
+                  {followUpDrafts.map((draft, idx) => {
+                    const seqNum = idx + 2;
+                    const bodyOversized =
+                      draft.body.length > DEFAULT_MAX_REQUEST_CHARS;
+                    return (
+                      <div
+                        key={draft.id}
+                        data-testid={`followup-draft-${seqNum}`}
+                        className="space-y-2.5 rounded-2xl border border-white/[0.07] bg-[#060908]/95 p-3.5"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="rounded-full bg-[#10221A] px-2.5 py-0.5 font-mono text-[10.5px] font-semibold text-[#36E6A0]">
+                            Message {seqNum}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveFollowUp(draft.id)}
+                            disabled={isLoading}
+                            aria-label={`Remove follow-up message ${seqNum}`}
+                            className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#EF6464]/35 px-2.5 py-1 text-[11px] text-[#EF6464] transition-colors hover:bg-[#EF6464]/15 disabled:opacity-45"
+                          >
+                            <Trash2 className="h-3 w-3" aria-hidden="true" />
+                            Remove
+                          </button>
+                        </div>
+
+                        <div className="grid gap-2.5 sm:grid-cols-2">
+                          <div>
+                            <label
+                              htmlFor={`${draft.id}-source`}
+                              className="mb-1 block text-[11px] text-[#9AA69F]"
+                            >
+                              Message Source
+                            </label>
+                            <CustomDropdown<FollowUpDraftItem["sourceType"]>
+                              id={`${draft.id}-source`}
+                              options={FOLLOWUP_SOURCE_OPTIONS}
+                              value={draft.sourceType}
+                              onChange={(val) =>
+                                handleUpdateFollowUp(draft.id, {
+                                  sourceType: val,
+                                })
+                              }
+                              disabled={isLoading}
+                              nativeSelectLabel={`Message Source for Message ${seqNum}`}
+                              size="sm"
+                            />
+                          </div>
+
+                          <div>
+                            <label
+                              htmlFor={`${draft.id}-label`}
+                              className="mb-1 block text-[11px] text-[#9AA69F]"
+                            >
+                              Message Label
+                            </label>
+                            <Input
+                              id={`${draft.id}-label`}
+                              type="text"
+                              value={draft.label}
+                              maxLength={MAX_MESSAGE_LABEL_CHARS}
+                              disabled={isLoading}
+                              onChange={(e) =>
+                                handleUpdateFollowUp(draft.id, {
+                                  label: e.target.value,
+                                })
+                              }
+                              placeholder={`Follow-up Message ${seqNum - 1}`}
+                              className="h-8 rounded-full border-white/[0.08] bg-[#0B110E] px-3 text-xs"
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <div className="flex items-center justify-between gap-2">
+                            <label
+                              htmlFor={`${draft.id}-body`}
+                              className="block text-[11px] text-[#9AA69F]"
+                            >
+                              Follow-up Message {seqNum} Body
+                            </label>
+                            <span
+                              className={cn(
+                                "font-mono text-[11px]",
+                                bodyOversized
+                                  ? "text-[#EF6464]"
+                                  : "text-[#7D8C84]"
+                              )}
+                            >
+                              {draft.body.length.toLocaleString("en-US")} /{" "}
+                              {DEFAULT_MAX_REQUEST_CHARS.toLocaleString("en-US")}
+                            </span>
+                          </div>
+                          <Textarea
+                            id={`${draft.id}-body`}
+                            rows={3}
+                            value={draft.body}
+                            disabled={isLoading}
+                            onChange={(e) => {
+                              if (!touched) setTouched(true);
+                              handleUpdateFollowUp(draft.id, {
+                                body: e.target.value,
+                              });
+                            }}
+                            placeholder="Paste exact follow-up email or chat wording here..."
+                            className="mt-1 rounded-2xl border-white/[0.08] bg-[#0B110E] px-3.5 py-2 text-xs leading-relaxed"
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+
           {errorMessage && (
             <Alert
               variant="error"
@@ -285,7 +518,9 @@ export function RequestInput({
               {errorMessage}
               {retryAfterSeconds
                 ? ` Retry suggested in ~${retryAfterSeconds}s.`
-                : ""}
+                : !errorMessage.toLowerCase().includes("retry")
+                  ? " Your input is preserved — please retry shortly."
+                  : ""}
             </Alert>
           )}
 
@@ -308,7 +543,7 @@ export function RequestInput({
             </div>
           )}
 
-          {/* Footer: Inline privacy note + Pill Actions */}
+          {/* Footer */}
           <div className="flex flex-col gap-3 border-t border-white/[0.06] pt-3 sm:flex-row sm:items-center sm:justify-between">
             <p className="flex items-start gap-2 text-[11.5px] text-[#84928B] sm:max-w-xl">
               <ShieldAlert
@@ -316,8 +551,9 @@ export function RequestInput({
                 aria-hidden="true"
               />
               <span>
-                Text is sent to Google Gemini for analysis—avoid passwords or
-                secrets. Guest sessions stay in this tab only.
+                External AI &amp; Guest Mode Notice: Text is sent to Google
+                Gemini for structured analysis—avoid passwords or secrets. Guest
+                results stay in temporary browser memory for this tab only.
               </span>
             </p>
 
@@ -327,7 +563,10 @@ export function RequestInput({
                 variant="ghost"
                 size="sm"
                 onClick={handleClearClick}
-                disabled={isLoading || (!projectTitle && !requestText)}
+                disabled={
+                  isLoading ||
+                  (!projectTitle && !requestText && followUpDrafts.length === 0)
+                }
                 className="rounded-full px-4"
               >
                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
