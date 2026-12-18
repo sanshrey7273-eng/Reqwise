@@ -73,6 +73,8 @@ export function getRateLimitConfig() {
       process.env.REQWISE_RATE_PUBLIC_CLARIFY_SUBMIT_RPH,
       20
     ),
+    judgeLoginRpm: parsePositiveInt(process.env.REQWISE_RATE_JUDGE_LOGIN_RPM, 10),
+    judgeLoginRph: parsePositiveInt(process.env.REQWISE_RATE_JUDGE_LOGIN_RPH, 40),
     geminiGlobalRpm: parsePositiveInt(process.env.REQWISE_GEMINI_GLOBAL_RPM, 12),
     geminiGlobalRpd: parsePositiveInt(process.env.REQWISE_GEMINI_GLOBAL_RPD, 400),
     geminiGlobalTpm: parsePositiveInt(process.env.REQWISE_GEMINI_GLOBAL_TPM, 200_000),
@@ -571,6 +573,30 @@ export function buildPublicClarifySubmitRateLimitRules(
       windowSeconds: 3600,
       errorCode: "RATE_LIMIT_EXCEEDED",
       message: "Hourly clarification submission limit reached. Please try again later.",
+    },
+  ];
+}
+
+export function buildJudgeDemoLoginRateLimitRules(
+  actorKey: string
+): RateLimitRule[] {
+  const cfg = getRateLimitConfig();
+  return [
+    {
+      scopeKey: `judge_demo_login:m:${actorKey}`,
+      bucketType: "minute",
+      maxRequests: cfg.judgeLoginRpm,
+      windowSeconds: 60,
+      errorCode: "RATE_LIMIT_EXCEEDED",
+      message: "Too many demo login attempts. Please wait a minute and try again.",
+    },
+    {
+      scopeKey: `judge_demo_login:h:${actorKey}`,
+      bucketType: "hour",
+      maxRequests: cfg.judgeLoginRph,
+      windowSeconds: 3600,
+      errorCode: "RATE_LIMIT_EXCEEDED",
+      message: "Hourly demo login limit reached. Please try again later.",
     },
   ];
 }

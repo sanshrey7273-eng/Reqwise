@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { DashboardClient } from "@/components/dashboard/dashboard-client";
+import { isJudgeDemoUser } from "@/lib/auth/permissions";
 import { listUserProjects } from "@/lib/supabase/projects";
 import { getVerifiedServerUser } from "@/lib/supabase/server";
 
@@ -103,6 +104,7 @@ async function DashboardContent() {
     <DashboardClient
       fullName={fullName}
       email={auth.user.email ?? ""}
+      isJudgeDemo={isJudgeDemoUser(auth.user)}
       initialProjects={projects}
       initialError={loadError}
     />

@@ -311,7 +311,7 @@ export function PublicClarificationPortal({
               aria-hidden="true"
             />
             <div>
-              <h1 className="text-base font-semibold text-[#F4F1DE]">
+              <h1 className="font-sans text-base font-semibold tracking-[-0.01em] text-[#F4F1DE]">
                 Loading Client Clarification
               </h1>
               <p className="mt-0.5 text-xs text-[#C4CAD4]">
@@ -332,7 +332,7 @@ export function PublicClarificationPortal({
                 aria-hidden="true"
               />
               <div>
-                <h1 className="text-base font-semibold text-[#F4F1DE]">
+                <h1 className="font-sans text-base font-semibold tracking-[-0.01em] text-[#F4F1DE]">
                   Unable to Load Clarification Link
                 </h1>
                 <p className="mt-1 text-xs text-[#F6DDDD]">
@@ -362,7 +362,7 @@ export function PublicClarificationPortal({
                   aria-hidden="true"
                 />
                 <div>
-                  <h1 className="text-base font-semibold text-[#F4F1DE]">
+                  <h1 className="font-sans text-base font-semibold tracking-[-0.01em] text-[#F4F1DE]">
                     Clarification Link Expired
                   </h1>
                   <p className="mt-1 text-xs text-[#C4CAD4]">
@@ -381,7 +381,7 @@ export function PublicClarificationPortal({
                   aria-hidden="true"
                 />
                 <div>
-                  <h1 className="text-base font-semibold text-[#F4F1DE]">
+                  <h1 className="font-sans text-base font-semibold tracking-[-0.01em] text-[#F4F1DE]">
                     Clarification Link Unavailable
                   </h1>
                   <p className="mt-1 text-xs text-[#C4CAD4]">
@@ -397,7 +397,7 @@ export function PublicClarificationPortal({
                   aria-hidden="true"
                 />
                 <div>
-                  <h1 className="text-base font-semibold text-[#F4F1DE]">
+                  <h1 className="font-sans text-base font-semibold tracking-[-0.01em] text-[#F4F1DE]">
                     Clarification Responses Already Submitted
                   </h1>
                   <p className="mt-1 text-xs text-[#C4CAD4]">
@@ -413,7 +413,7 @@ export function PublicClarificationPortal({
                   aria-hidden="true"
                 />
                 <div>
-                  <h1 className="text-base font-semibold text-[#F4F1DE]">
+                  <h1 className="font-sans text-base font-semibold tracking-[-0.01em] text-[#F4F1DE]">
                     {nonActiveData.code === "RATE_LIMIT_EXCEEDED"
                       ? "Too Many Requests"
                       : nonActiveData.code === "SERVICE_UNAVAILABLE" ||
@@ -442,7 +442,7 @@ export function PublicClarificationPortal({
                 aria-hidden="true"
               />
               <div>
-                <h1 className="text-base font-semibold text-[#F4F1DE]">
+                <h1 className="font-sans text-base font-semibold tracking-[-0.01em] text-[#F4F1DE]">
                   Clarification Responses Submitted
                 </h1>
                 <p className="mt-1 text-xs text-[#E3ECE4]">
@@ -467,7 +467,7 @@ export function PublicClarificationPortal({
                   <p className="text-xs font-medium uppercase tracking-wide text-[#D4C4A8]">
                     Client Clarification
                   </p>
-                  <h1 className="mt-1 text-xl font-semibold text-[#F4F1DE]">
+                  <h1 className="mt-1 font-sans text-[22px] font-semibold leading-snug tracking-[-0.015em] text-[#F4F1DE]">
                     {activeSession.projectTitle}
                   </h1>
                   {activeSession.clientLabel && (
@@ -482,13 +482,18 @@ export function PublicClarificationPortal({
                 </span>
               </div>
 
-              <p className="text-xs leading-relaxed text-[#C4CAD4]">
+              <p className="text-[13px] leading-relaxed text-[#C4CAD4]">
                 Please review each clarification question below and choose{" "}
-                <strong className="text-[#F4F1DE]">Answered</strong>,{" "}
-                <strong className="text-[#F4F1DE]">Needs Discussion</strong>, or{" "}
-                <strong className="text-[#F4F1DE]">Not Applicable</strong>. No
-                account is required. Your wording is preserved verbatim without
-                storing drafts in browser storage.
+                <strong className="font-medium text-[#F4F1DE]">Answered</strong>,{" "}
+                <strong className="font-medium text-[#F4F1DE]">
+                  Needs Discussion
+                </strong>
+                , or{" "}
+                <strong className="font-medium text-[#F4F1DE]">
+                  Not Applicable
+                </strong>
+                . No account is required. Your wording is preserved verbatim
+                without storing drafts in browser storage.
               </p>
 
               <div

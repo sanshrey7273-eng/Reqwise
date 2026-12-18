@@ -39,6 +39,7 @@ interface SettingsClientProps {
   initialFullName: string;
   email: string;
   createdAt: string;
+  isJudgeDemo?: boolean;
 }
 
 const UTC_CREATED_DATE = new Intl.DateTimeFormat("en-US", {
@@ -67,6 +68,7 @@ export function SettingsClient({
   initialFullName,
   email,
   createdAt,
+  isJudgeDemo = false,
 }: SettingsClientProps) {
   const [fullName, setFullName] = useState(initialFullName);
   const [isSavingProfile, setIsSavingProfile] = useState(false);
@@ -85,6 +87,13 @@ export function SettingsClient({
     e.preventDefault();
     setProfileMessage(null);
     setProfileError(null);
+
+    if (isJudgeDemo) {
+      setProfileError(
+        "The shared Judge Demo profile is locked so every reviewer has a consistent sign-in experience."
+      );
+      return;
+    }
 
     const trimmed = fullName.trim();
     if (!trimmed) {
@@ -120,6 +129,13 @@ export function SettingsClient({
     e.preventDefault();
     setPasswordMessage(null);
     setPasswordError(null);
+
+    if (isJudgeDemo) {
+      setPasswordError(
+        "Changing the shared Judge Demo password is disabled so all judges can sign in."
+      );
+      return;
+    }
 
     if (newPassword.length < 8) {
       setPasswordError("New password must be at least 8 characters long.");
@@ -210,15 +226,25 @@ export function SettingsClient({
       activeNav="settings"
       userDisplayName={displayName}
       userEmail={email}
-      sidebarBadge="ACCOUNT"
+      sidebarBadge={isJudgeDemo ? "JUDGE DEMO" : "ACCOUNT"}
       sidebarWidget={sidebarSecurityWidget}
       headerTitle="Account Settings"
       headerSubtitle="Manage your profile identity, password credentials, and review how saved project data stays isolated."
       headerBadge={
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1B263B]/90 px-3 py-1 font-mono text-[10.5px] font-medium text-[#D4C4A8]">
-          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#778D7A]" />
-          ACTIVE SESSION
-        </span>
+        isJudgeDemo ? (
+          <span
+            data-testid="settings-judge-badge"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#D4C4A8]/40 bg-[#1B263B]/90 px-3 py-1 font-mono text-[10.5px] font-medium text-[#D4C4A8]"
+          >
+            <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+            JUDGE DEMO
+          </span>
+        ) : (
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1B263B]/90 px-3 py-1 font-mono text-[10.5px] font-medium text-[#D4C4A8]">
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#778D7A]" />
+            ACTIVE SESSION
+          </span>
+        )
       }
       headerActions={
         <Link
@@ -281,6 +307,13 @@ export function SettingsClient({
               </div>
 
               <form onSubmit={handleProfileSubmit} className="mt-3 space-y-3">
+                {isJudgeDemo && (
+                  <Alert variant="info" className="rounded-2xl py-2 text-xs">
+                    Judge Demo account identity is locked to keep demo access
+                    reliable. You can create, edit, and export demo projects in
+                    your workspace.
+                  </Alert>
+                )}
                 {profileError && (
                   <Alert variant="error" className="rounded-2xl py-2">
                     {profileError}
@@ -309,7 +342,7 @@ export function SettingsClient({
                       type="text"
                       maxLength={100}
                       value={fullName}
-                      disabled={isSavingProfile}
+                      disabled={isSavingProfile || isJudgeDemo}
                       onChange={(e) => setFullName(e.target.value)}
                       className="mt-1 rounded-2xl border-[#415A77]/36 bg-[#0D1B2A]/92 py-1.5 text-xs"
                     />
@@ -351,6 +384,7 @@ export function SettingsClient({
                     variant="primary"
                     size="compact"
                     isLoading={isSavingProfile}
+                    disabled={isSavingProfile || isJudgeDemo}
                     loadingText="Saving..."
                     className="rounded-full px-5 shadow-[0_0_20px_-6px_rgba(212, 196, 168,0.45)]"
                   >
@@ -381,7 +415,7 @@ export function SettingsClient({
                   </div>
                 </div>
                 <span className="rounded-full bg-white/[0.05] px-2 py-0.5 font-mono text-[9.5px] text-[#D4C4A8]">
-                  AUTHENTICATED
+                  {isJudgeDemo ? "JUDGE DEMO" : "AUTHENTICATED"}
                 </span>
               </div>
 
@@ -458,6 +492,12 @@ export function SettingsClient({
               </div>
 
               <form onSubmit={handlePasswordSubmit} className="mt-3 space-y-3">
+                {isJudgeDemo && (
+                  <Alert variant="info" className="rounded-2xl py-2 text-xs">
+                    Password updates are disabled for the shared Judge Demo
+                    account.
+                  </Alert>
+                )}
                 {passwordError && (
                   <Alert variant="error" className="rounded-2xl py-2">
                     {passwordError}
@@ -498,7 +538,7 @@ export function SettingsClient({
                         type={showNewPassword ? "text" : "password"}
                         autoComplete="new-password"
                         value={newPassword}
-                        disabled={isUpdatingPassword}
+                        disabled={isUpdatingPassword || isJudgeDemo}
                         onChange={(e) => setNewPassword(e.target.value)}
                         placeholder="At least 8 characters"
                         className="rounded-2xl border-[#415A77]/36 bg-[#0D1B2A]/92 py-1.5 pr-9 text-xs"
@@ -544,7 +584,7 @@ export function SettingsClient({
                         type={showConfirmPassword ? "text" : "password"}
                         autoComplete="new-password"
                         value={confirmPassword}
-                        disabled={isUpdatingPassword}
+                        disabled={isUpdatingPassword || isJudgeDemo}
                         onChange={(e) => setConfirmPassword(e.target.value)}
                         placeholder="Re-enter password"
                         className="rounded-2xl border-[#415A77]/36 bg-[#0D1B2A]/92 py-1.5 pr-9 text-xs"
@@ -608,6 +648,7 @@ export function SettingsClient({
                     variant="outline-accent"
                     size="compact"
                     isLoading={isUpdatingPassword}
+                    disabled={isUpdatingPassword || isJudgeDemo}
                     loadingText="Updating..."
                     className="rounded-full px-5"
                   >
