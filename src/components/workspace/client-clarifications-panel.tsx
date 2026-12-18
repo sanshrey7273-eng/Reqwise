@@ -6,9 +6,11 @@ import {
   AlertCircle,
   Check,
   Copy,
+  ExternalLink,
   Link2,
   Loader2,
   RefreshCw,
+  RotateCw,
   ShieldAlert,
   X,
 } from "lucide-react";
@@ -20,6 +22,7 @@ import {
 } from "@/lib/validation/clarification-schema";
 import {
   createClarificationSessionViaApi,
+  getClarificationSessionDetailViaApi,
   listClarificationSessionsViaApi,
   revokeClarificationSessionViaApi,
 } from "@/lib/workspace/clarification-api";
@@ -72,6 +75,63 @@ const SESSION_STATUS_STYLES: Record<
   },
 };
 
+const SESSION_LINK_STORAGE_PREFIX = "reqwise:clarify-links:";
+
+function readStoredSessionLinks(
+  projectId: string | undefined
+): Record<string, string> {
+  if (!projectId || typeof window === "undefined") return {};
+  try {
+    const raw = window.sessionStorage.getItem(
+      `${SESSION_LINK_STORAGE_PREFIX}${projectId}`
+    );
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return {};
+    }
+    const clean: Record<string, string> = {};
+    for (const [k, v] of Object.entries(parsed)) {
+      if (typeof v === "string" && v.includes("/clarify/")) {
+        clean[k] = v;
+      }
+    }
+    return clean;
+  } catch {
+    return {};
+  }
+}
+
+function writeStoredSessionLinks(
+  projectId: string | undefined,
+  links: Record<string, string>
+): void {
+  if (!projectId || typeof window === "undefined") return;
+  try {
+    if (Object.keys(links).length === 0) {
+      window.sessionStorage.removeItem(
+        `${SESSION_LINK_STORAGE_PREFIX}${projectId}`
+      );
+    } else {
+      window.sessionStorage.setItem(
+        `${SESSION_LINK_STORAGE_PREFIX}${projectId}`,
+        JSON.stringify(links)
+      );
+    }
+  } catch {
+    // Ignore storage quota/privacy mode failures
+  }
+}
+
+function pickRemainingExpiryDays(expiresAtIso: string): ClarificationExpiryDays {
+  const remainingMs = Date.parse(expiresAtIso) - Date.now();
+  const remainingDays = Math.max(1, Math.ceil(remainingMs / 86_400_000));
+  for (const allowed of ALLOWED_CLARIFICATION_EXPIRY_DAYS) {
+    if (allowed >= remainingDays) return allowed;
+  }
+  return DEFAULT_CLARIFICATION_EXPIRY_DAYS;
+}
+
 export function ClientClarificationsPanel({
   isAuthenticated,
   projectId,
@@ -109,6 +169,14 @@ export function ClientClarificationsPanel({
   >(null);
   const [isRevoking, setIsRevoking] = useState(false);
   const [revokeError, setRevokeError] = useState<string | null>(null);
+  const [shareUrlsBySessionId, setShareUrlsBySessionId] = useState<
+    Record<string, string>
+  >({});
+  const [copiedSessionId, setCopiedSessionId] = useState<string | null>(null);
+  const [reissuingSessionId, setReissuingSessionId] = useState<string | null>(
+    null
+  );
+  const [reissueError, setReissueError] = useState<string | null>(null);
 
   const isLoadingSessions =
     isRefreshingSessions ||
@@ -139,6 +207,18 @@ export function ClientClarificationsPanel({
       }
       setSessionsError(null);
       setSessions(res.sessions);
+      const activeIds = new Set(
+        res.sessions.filter((s) => s.status === "active").map((s) => s.id)
+      );
+      const stored = readStoredSessionLinks(targetProjectId);
+      const filtered: Record<string, string> = {};
+      for (const [sid, url] of Object.entries(stored)) {
+        if (activeIds.has(sid)) {
+          filtered[sid] = url;
+        }
+      }
+      writeStoredSessionLinks(targetProjectId, filtered);
+      setShareUrlsBySessionId(filtered);
       setLoadedProjectId(targetProjectId);
     }
 
@@ -165,6 +245,20 @@ export function ClientClarificationsPanel({
     }
 
     setSessions(res.sessions);
+    const activeIds = new Set(
+      res.sessions.filter((s) => s.status === "active").map((s) => s.id)
+    );
+    setShareUrlsBySessionId((prev) => {
+      const merged = { ...readStoredSessionLinks(projectId), ...prev };
+      const filtered: Record<string, string> = {};
+      for (const [sid, url] of Object.entries(merged)) {
+        if (activeIds.has(sid)) {
+          filtered[sid] = url;
+        }
+      }
+      writeStoredSessionLinks(projectId, filtered);
+      return filtered;
+    });
   }, [canPersistSessions, projectId]);
 
   function handleSelectAll() {
@@ -233,8 +327,92 @@ export function ClientClarificationsPanel({
 
     setGeneratedResult(res.data);
     setSessions((prev) => [res.data.session, ...prev]);
+    setShareUrlsBySessionId((prev) => {
+      const next = {
+        ...prev,
+        [res.data.session.id]: res.data.shareUrl,
+      };
+      writeStoredSessionLinks(projectId, next);
+      return next;
+    });
     setClientLabel("");
     setIsBuilderOpen(false);
+  }
+
+  async function handleCopySessionUrl(sessionId: string, shareUrl: string) {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareUrl);
+        setCopiedSessionId(sessionId);
+        window.setTimeout(() => {
+          setCopiedSessionId((prev) => (prev === sessionId ? null : prev));
+        }, 2000);
+        return;
+      }
+    } catch {
+      // Fallback to workspace clipboard handler below
+    }
+    onCopyShareUrl(shareUrl);
+  }
+
+  async function handleReissueSessionLink(item: ClarificationSessionDto) {
+    if (!projectId || reissuingSessionId) return;
+    setReissuingSessionId(item.id);
+    setReissueError(null);
+
+    try {
+      const detailRes = await getClarificationSessionDetailViaApi(
+        projectId,
+        item.id
+      );
+      if (!detailRes.ok || detailRes.detail.questions.length === 0) {
+        setReissueError(
+          detailRes.ok
+            ? "Session has no questions to share."
+            : detailRes.message
+        );
+        return;
+      }
+
+      const createRes = await createClarificationSessionViaApi(projectId, {
+        clientLabel: item.clientLabel ?? null,
+        expiryDays: pickRemainingExpiryDays(item.expiresAt),
+        questions: detailRes.detail.questions.map((q) => ({
+          stableQuestionId: q.stableQuestionId,
+          questionText: q.questionText,
+          isRequired: q.isRequired,
+        })),
+      });
+
+      if (!createRes.ok) {
+        setReissueError(createRes.message);
+        return;
+      }
+
+      const revokeRes = await revokeClarificationSessionViaApi(
+        projectId,
+        item.id
+      );
+
+      setGeneratedResult(createRes.data);
+      setSessions((prev) => {
+        const mapped = prev.map((entry) =>
+          entry.id === item.id && revokeRes.ok ? revokeRes.session : entry
+        );
+        return [createRes.data.session, ...mapped];
+      });
+      setShareUrlsBySessionId((prev) => {
+        const next = { ...prev };
+        if (revokeRes.ok) {
+          delete next[item.id];
+        }
+        next[createRes.data.session.id] = createRes.data.shareUrl;
+        writeStoredSessionLinks(projectId, next);
+        return next;
+      });
+    } finally {
+      setReissuingSessionId(null);
+    }
   }
 
   async function handleConfirmRevoke() {
@@ -256,6 +434,16 @@ export function ClientClarificationsPanel({
     setSessions((prev) =>
       prev.map((item) => (item.id === res.session.id ? res.session : item))
     );
+    setShareUrlsBySessionId((prev) => {
+      if (!(res.session.id in prev)) return prev;
+      const next = { ...prev };
+      delete next[res.session.id];
+      writeStoredSessionLinks(projectId, next);
+      return next;
+    });
+    if (generatedResult?.session.id === res.session.id) {
+      setGeneratedResult(null);
+    }
     setPendingRevokeSession(null);
   }
 
@@ -397,6 +585,15 @@ export function ClientClarificationsPanel({
                     </>
                   )}
                 </button>
+                <a
+                  href={generatedResult.shareUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[36px] shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#D4C4A8]/55 bg-[#1B263B] px-3.5 py-1.5 text-xs font-semibold text-[#F4F1DE] transition-colors hover:border-[#D4C4A8] hover:bg-[#23324D]"
+                >
+                  <ExternalLink className="h-3.5 w-3.5 text-[#D4C4A8]" aria-hidden="true" />
+                  Open Link
+                </a>
               </div>
 
               <p className="text-[11px] text-[#C4CAD4]">
@@ -629,6 +826,19 @@ export function ClientClarificationsPanel({
               </button>
             </div>
 
+            {reissueError && (
+              <div
+                role="alert"
+                className="flex items-start gap-2 rounded-lg border border-[#C97B7B]/45 bg-[#C97B7B]/10 px-3 py-2 text-xs text-[#C97B7B]"
+              >
+                <AlertCircle
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0"
+                  aria-hidden="true"
+                />
+                <span>{reissueError}</span>
+              </div>
+            )}
+
             {isLoadingSessions ? (
               <div className="flex items-center gap-2 rounded-lg border border-[#415A77] bg-[#1B263B] p-3 text-xs text-[#C4CAD4]">
                 <Loader2
@@ -659,6 +869,9 @@ export function ClientClarificationsPanel({
               <ul className="space-y-2">
                 {sessions.map((item) => {
                   const statusStyle = SESSION_STATUS_STYLES[item.status];
+                  const knownShareUrl = shareUrlsBySessionId[item.id];
+                  const isRowCopied = copiedSessionId === item.id;
+                  const isRowReissuing = reissuingSessionId === item.id;
                   return (
                     <li
                       key={item.id}
@@ -714,16 +927,90 @@ export function ClientClarificationsPanel({
                           </button>
                         )}
                         {item.status === "active" && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setRevokeError(null);
-                              setPendingRevokeSession(item);
-                            }}
-                            className="min-h-[30px] rounded-md border border-[#C97B7B]/45 bg-[#C97B7B]/10 px-2.5 py-1 text-[11px] font-semibold text-[#C97B7B] hover:bg-[#C97B7B]/20"
-                          >
-                            Revoke Link
-                          </button>
+                          <>
+                            {knownShareUrl ? (
+                              <>
+                                <a
+                                  href={knownShareUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex min-h-[30px] items-center gap-1 rounded-md border border-[#D4C4A8]/55 bg-[#D4C4A8]/12 px-2.5 py-1 text-[11px] font-semibold text-[#F4F1DE] transition-colors hover:border-[#D4C4A8] hover:bg-[#D4C4A8]/22"
+                                >
+                                  <ExternalLink
+                                    className="h-3 w-3 text-[#D4C4A8]"
+                                    aria-hidden="true"
+                                  />
+                                  Open Link
+                                </a>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    void handleCopySessionUrl(
+                                      item.id,
+                                      knownShareUrl
+                                    )
+                                  }
+                                  className="inline-flex min-h-[30px] items-center gap-1 rounded-md border border-[#415A77]/65 bg-[#0D1B2A]/80 px-2.5 py-1 text-[11px] font-semibold text-[#D4C4A8] transition-colors hover:border-[#D4C4A8]/60 hover:text-[#F4F1DE]"
+                                >
+                                  {isRowCopied ? (
+                                    <>
+                                      <Check
+                                        className="h-3 w-3 text-[#9DB4A0]"
+                                        aria-hidden="true"
+                                      />
+                                      Copied Link
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Copy
+                                        className="h-3 w-3"
+                                        aria-hidden="true"
+                                      />
+                                      Copy Link
+                                    </>
+                                  )}
+                                </button>
+                              </>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  void handleReissueSessionLink(item)
+                                }
+                                disabled={Boolean(reissuingSessionId)}
+                                title="Raw links are only shown once at creation for security. Click to issue a fresh active link and open or copy it."
+                                className="inline-flex min-h-[30px] items-center gap-1 rounded-md border border-[#D4C4A8]/55 bg-[#D4C4A8]/12 px-2.5 py-1 text-[11px] font-semibold text-[#F4F1DE] transition-colors hover:border-[#D4C4A8] hover:bg-[#D4C4A8]/22 disabled:opacity-50"
+                              >
+                                {isRowReissuing ? (
+                                  <>
+                                    <Loader2
+                                      className="h-3 w-3 animate-spin text-[#D4C4A8]"
+                                      aria-hidden="true"
+                                    />
+                                    Issuing Link...
+                                  </>
+                                ) : (
+                                  <>
+                                    <RotateCw
+                                      className="h-3 w-3 text-[#D4C4A8]"
+                                      aria-hidden="true"
+                                    />
+                                    Get Fresh Link
+                                  </>
+                                )}
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setRevokeError(null);
+                                setPendingRevokeSession(item);
+                              }}
+                              className="min-h-[30px] rounded-md border border-[#C97B7B]/45 bg-[#C97B7B]/10 px-2.5 py-1 text-[11px] font-semibold text-[#C97B7B] hover:bg-[#C97B7B]/20"
+                            >
+                              Revoke Link
+                            </button>
+                          </>
                         )}
                       </div>
                     </li>
