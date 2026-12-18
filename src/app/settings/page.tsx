@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { SettingsClient } from "@/components/settings/settings-client";
+import { isJudgeDemoUser } from "@/lib/auth/permissions";
 import { getVerifiedServerUser } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -87,6 +88,7 @@ async function SettingsContent() {
       initialFullName={fullName}
       email={auth.user.email ?? ""}
       createdAt={createdAt}
+      isJudgeDemo={isJudgeDemoUser(auth.user)}
     />
   );
 }

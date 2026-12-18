@@ -118,10 +118,10 @@ export function AppShell({
 
           <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
             {/* Brand Header */}
-            <div className="flex h-16 shrink-0 items-center justify-between border-b border-[#415A77]/28 px-5">
+            <div className="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-[#415A77]/28 px-4">
               <ReqwiseLogo href="/" size="sm" showUnderline />
               {sidebarBadge && (
-                <span className="rounded-full bg-[#D4C4A8]/14 px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.05em] text-[#D4C4A8]">
+                <span className="shrink-0 whitespace-nowrap rounded-full border border-[#D4C4A8]/28 bg-[#D4C4A8]/12 px-2 py-0.5 font-mono text-[9.5px] font-medium tracking-[0.04em] text-[#D4C4A8]">
                   {sidebarBadge}
                 </span>
               )}
@@ -316,7 +316,7 @@ export function AppShell({
             <div className="flex items-center gap-2.5">
               <ReqwiseLogo href="/" size="sm" />
               {sidebarBadge && (
-                <span className="rounded-full bg-[#D4C4A8]/14 px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.04em] text-[#D4C4A8]">
+                <span className="shrink-0 whitespace-nowrap rounded-full border border-[#D4C4A8]/28 bg-[#D4C4A8]/12 px-2 py-0.5 font-mono text-[9.5px] font-medium tracking-[0.04em] text-[#D4C4A8]">
                   {sidebarBadge}
                 </span>
               )}

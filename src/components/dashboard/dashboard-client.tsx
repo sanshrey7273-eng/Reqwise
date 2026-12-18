@@ -48,6 +48,7 @@ type ScopeFilter = "all" | "needs-clarification" | "clear-scope";
 interface DashboardClientProps {
   fullName: string;
   email: string;
+  isJudgeDemo?: boolean;
   initialProjects: DashboardProjectSummary[];
   initialError?: string | null;
 }
@@ -68,6 +69,7 @@ function formatShortDate(iso: string): string {
 export function DashboardClient({
   fullName,
   email,
+  isJudgeDemo = false,
   initialProjects,
   initialError = null,
 }: DashboardClientProps) {
@@ -262,7 +264,7 @@ export function DashboardClient({
       activeNav="dashboard"
       userDisplayName={greetingName}
       userEmail={email}
-      sidebarBadge="WORKSPACE"
+      sidebarBadge={isJudgeDemo ? "JUDGE DEMO" : "WORKSPACE"}
       sidebarWidget={sidebarPulseWidget}
       headerTitle={`Welcome back, ${greetingName}`}
       headerSubtitle="Track saved projects, review unclear wording, and jump straight into any project brief."
@@ -271,6 +273,14 @@ export function DashboardClient({
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1B263B]/90 px-3 py-1 font-mono text-[10.5px] text-[#D4C4A8]">
             <RefreshCw className="h-3 w-3 animate-spin" aria-hidden="true" />
             SYNCING
+          </span>
+        ) : isJudgeDemo ? (
+          <span
+            data-testid="judge-session-badge"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#D4C4A8]/40 bg-[#1B263B]/90 px-3 py-1 font-mono text-[10.5px] text-[#D4C4A8]"
+          >
+            <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+            JUDGE DEMO
           </span>
         ) : (
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.05] px-3 py-1 font-mono text-[10.5px] text-[#C4CAD4]">

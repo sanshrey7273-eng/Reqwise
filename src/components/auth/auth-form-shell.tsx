@@ -63,8 +63,8 @@ export function AuthFormShell({
   return (
     <div className="min-h-screen bg-transparent text-[#F4F1DE]">
       <div className="grid min-h-screen lg:grid-cols-12">
-        {/* Desktop Left Showcase Panel — fits cleanly inside 100vh without clipping */}
-        <aside className="relative hidden flex-col justify-between overflow-hidden border-r border-[#415A77]/32 bg-[#091420]/90 px-8 py-4 backdrop-blur-xl lg:col-span-7 lg:flex xl:px-12 xl:py-6">
+        {/* Desktop Left Showcase Panel — fits cleanly even in 720px laptop viewports */}
+        <aside className="relative hidden flex-col justify-between overflow-hidden border-r border-[#415A77]/32 bg-[#091420]/90 px-8 py-4 backdrop-blur-xl lg:col-span-6 lg:flex xl:px-10 xl:py-5">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#D4C4A8]/48 to-transparent"
@@ -99,7 +99,7 @@ export function AuthFormShell({
           </div>
 
           {/* Center Rich Content */}
-          <div className="relative z-10 my-auto max-w-2xl space-y-3 py-2 xl:space-y-4 xl:py-4">
+          <div className="relative z-10 my-auto max-w-2xl space-y-2.5 py-1 xl:space-y-3">
             <div className="flex flex-wrap items-center gap-2.5">
               <div className="inline-flex items-center gap-2 rounded-full border border-[#778D7A]/45 bg-[#162829]/90 px-3 py-1">
                 <span
@@ -168,7 +168,7 @@ export function AuthFormShell({
                       intensity={0.14}
                       borderGlow={0.68}
                       spotlightSize={220}
-                      className="flex h-full flex-col gap-1.5 rounded-xl border-[#415A77]/36 bg-[#1B263B]/88 p-3 xl:gap-2 xl:p-4"
+                      className="flex h-full flex-col gap-1.5 rounded-xl border-[#415A77]/36 bg-[#1B263B]/88 p-2.5 xl:p-3.5"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#D4C4A8]/35 bg-[#0D1B2A]/85 text-[#D4C4A8]">
@@ -193,8 +193,8 @@ export function AuthFormShell({
             </MotionStaggerGroup>
           </div>
 
-          {/* Grounded Footer Bar inside 100vh */}
-          <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-t border-[#415A77]/30 pt-3 text-xs text-[#8FA2B6] xl:pt-4">
+          {/* Grounded Footer Bar inside viewport */}
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-t border-[#415A77]/30 pt-2.5 text-xs text-[#8FA2B6] xl:pt-3">
             <span>Built by Team Deploy_or_Die</span>
             <div className="flex items-center gap-4">
               <span className="font-mono text-[10.5px] text-[#8FA2B6]">
@@ -211,9 +211,9 @@ export function AuthFormShell({
         </aside>
 
         {/* Form Column */}
-        <div className="flex flex-col lg:col-span-5">
+        <div className="flex flex-col lg:col-span-6">
           <header className="border-b border-[#415A77]/32 bg-[#0D1B2A]/88 backdrop-blur-md lg:border-b-0 lg:bg-transparent lg:backdrop-blur-none">
-            <div className="mx-auto flex w-full max-w-lg items-center justify-between px-5 py-3 sm:px-6">
+            <div className="mx-auto flex w-full max-w-[540px] items-center justify-between px-5 py-2.5 sm:px-6">
               <div className="lg:hidden">
                 <ReqwiseLogo href="/" size="sm" />
               </div>
@@ -250,13 +250,13 @@ export function AuthFormShell({
             </div>
           </header>
 
-          <main className="relative mx-auto flex w-full max-w-[460px] flex-1 flex-col justify-center px-5 py-3">
+          <main className="relative mx-auto flex w-full max-w-[540px] flex-1 flex-col justify-center px-5 py-2 sm:px-6">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute top-1/2 left-1/2 h-80 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#415A77]/22 blur-3xl"
             />
             <MotionPageEntrance>
-              <div className="relative overflow-hidden rounded-2xl border border-[#415A77]/42 bg-[#1B263B]/92 p-5 shadow-[0_28px_64px_-24px_rgba(5,11,20,0.88)] backdrop-blur-xl sm:p-6">
+              <div className="relative overflow-hidden rounded-2xl border border-[#415A77]/42 bg-[#1B263B]/92 p-4 shadow-[0_28px_64px_-24px_rgba(5,11,20,0.88)] backdrop-blur-xl sm:p-5">
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#D4C4A8]/60 to-transparent"
@@ -267,13 +267,13 @@ export function AuthFormShell({
                     RLS PROTECTED
                   </span>
                 </div>
-                <h1 className="mt-1.5 mb-1 font-display text-[24px] font-normal leading-[1.12] tracking-[-0.02em] text-[#F4F1DE] sm:text-[27px]">
+                <h1 className="mt-1 mb-0.5 font-sans text-[21px] font-semibold leading-[1.2] tracking-[-0.02em] text-[#F4F1DE] sm:text-[23px]">
                   {title}
                 </h1>
-                <p className="text-body-sm leading-[1.5] text-[#C4CAD4]">
+                <p className="text-[12.5px] leading-[1.45] text-[#C4CAD4]">
                   {subtitle}
                 </p>
-                <div className="mt-4">{children}</div>
+                <div className="mt-3">{children}</div>
               </div>
             </MotionPageEntrance>
 

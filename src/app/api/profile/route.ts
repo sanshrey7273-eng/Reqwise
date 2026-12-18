@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { getUserPermissions } from "@/lib/auth/permissions";
 import {
   buildMutationRateLimitRules,
   enforceRateLimitRules,
@@ -71,6 +72,18 @@ export async function PATCH(request: NextRequest): Promise<NextResponse> {
     return noStoreJson(
       { error: "Authentication required.", code: "UNAUTHORIZED" },
       401
+    );
+  }
+
+  const permissions = getUserPermissions(auth.user);
+  if (!permissions.canMutateSharedCredentials) {
+    return noStoreJson(
+      {
+        error:
+          "Shared Judge Demo profile credentials are protected to keep demo access working for all reviewers.",
+        code: "DEMO_ACCOUNT_PROTECTED",
+      },
+      403
     );
   }
 
